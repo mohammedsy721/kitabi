@@ -1,0 +1,327 @@
+import '../../../../core/config/app_config.dart';
+import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/mock/mock_database.dart';
+import '../../../../core/network/api_exception.dart';
+import '../../../../core/network/dio_client.dart';
+import '../models/order_enums.dart';
+import '../models/order_item_model.dart';
+import '../models/order_model.dart';
+import 'orders_repository.dart';
+
+/// In-memory mock implementation of [OrdersRepository] backed by [MockDatabase].
+///
+/// Enforces the critical business rule that transitioning an order to
+/// [OrderStatus.sent] deducts book stock quantities in [MockDatabase] strictly
+/// once (`stockDeducted == false -> true`) after validating availability.
+class MockOrdersRepository implements OrdersRepository {
+  MockOrdersRepository({
+    MockDatabase? database,
+    LocaleCodeProvider? localeProvider,
+    this.simulatedDelay = const Duration(milliseconds: 400),
+  }) : _database = database ?? MockDatabase.instance,
+       _localeProvider = localeProvider ?? (() => AppConfig.defaultLocaleCode);
+
+  final MockDatabase _database;
+  final LocaleCodeProvider _localeProvider;
+  final Duration simulatedDelay;
+
+  @override
+  Future<OrderModel> createOrder({
+    required String location,
+    required String paymentInfo,
+    required List<OrderItemModel> items,
+    int? borrowerId,
+    String? borrowerName,
+    String? borrowerPhone,
+  }) async {
+    await Future<void>.delayed(simulatedDelay);
+    _database.ensureSeeded();
+
+    if (items.isEmpty) {
+      throw ApiException(
+        type: ApiErrorType.validation,
+        statusCode: 422,
+        message: AppLocalizations.translateForLocale(
+          _localeProvider(),
+          'error_validation',
+        ),
+      );
+    }
+
+    // Validate stock availability for every requested item against MockDatabase.
+    final bookMapById = <int, Map<String, dynamic>>{
+      for (final book in _database.books.value) (book['id'] as int): book,
+    };
+
+    for (final item in items) {
+      final bookMap = bookMapById[item.bookId];
+      final available = _parseInt(bookMap?['available_quantity']);
+      if (bookMap == null || available < item.quantity) {
+        throw ApiException(
+          type: ApiErrorType.validation,
+          statusCode: 422,
+          message: _insufficientStockMessage(item.bookTitle),
+        );
+      }
+    }
+
+    final activeUser = _database.currentUser.value;
+    final resolvedBorrowerId =
+        borrowerId ?? _parseInt(activeUser?['id'], fallback: 1);
+    final resolvedBorrowerName =
+        (borrowerName?.trim().isNotEmpty == true
+            ? borrowerName!.trim()
+            : activeUser?['name']?.toString().trim()) ??
+        'أحمد القارئ / Ahmad Reader';
+    final resolvedBorrowerPhone =
+        (borrowerPhone?.trim().isNotEmpty == true
+            ? borrowerPhone!.trim()
+            : activeUser?['phone']?.toString().trim()) ??
+        '0911111111';
+
+    final nextOrderId =
+        _database.orders.value.fold<int>(
+          0,
+          (maxId, record) =>
+              _parseInt(record['id']) > maxId ? _parseInt(record['id']) : maxId,
+        ) +
+        1;
+
+    var nextItemId =
+        _database.orders.value.fold<int>(0, (maxItemId, orderRecord) {
+          final orderItems = orderRecord['items'];
+          if (orderItems is! List) return maxItemId;
+          var localMax = maxItemId;
+          for (final rawItem in orderItems) {
+            if (rawItem is Map) {
+              final candidate = _parseInt(rawItem['id']);
+              if (candidate > localMax) localMax = candidate;
+            }
+          }
+          return localMax;
+        }) +
+        1;
+
+    final persistedItems = items
+        .map((item) => item.copyWith(id: nextItemId++))
+        .toList(growable: false);
+
+    final totalPrice = persistedItems.fold<double>(
+      0,
+      (sum, item) => sum + item.lineTotal,
+    );
+
+    final order = OrderModel(
+      id: nextOrderId,
+      orderNumber: 'KTB-${1000 + nextOrderId}',
+      borrowerId: resolvedBorrowerId,
+      borrowerName: resolvedBorrowerName,
+      borrowerPhone: resolvedBorrowerPhone,
+      location: location.trim(),
+      paymentInfo: paymentInfo.trim(),
+      status: OrderStatus.preparing,
+      paymentStatus: PaymentStatus.unpaid,
+      stockDeducted: false,
+      items: List<OrderItemModel>.unmodifiable(persistedItems),
+      totalPrice: totalPrice,
+      createdAt: DateTime.now(),
+    );
+
+    _database.orders.value = <Map<String, dynamic>>[
+      order.toJson(),
+      ..._database.orders.value,
+    ];
+
+    // Step 6: Immediately alert Library Owner & refresh Borrower return reminders.
+    _database.addOwnerNewOrderNotification(
+      orderId: order.id,
+      orderNumber: order.orderNumber,
+      borrowerName: order.borrowerName,
+      totalBooksCount: order.totalBooksCount,
+    );
+    _database.syncBorrowerReturnReminders(borrowerId: order.borrowerId);
+
+    return order;
+  }
+
+  @override
+  Future<List<OrderModel>> getBorrowerOrders({int? borrowerId}) async {
+    await Future<void>.delayed(simulatedDelay);
+    _database.ensureSeeded();
+
+    final effectiveBorrowerId =
+        borrowerId ??
+        (_database.currentUser.value != null
+            ? _parseInt(_database.currentUser.value!['id'])
+            : null);
+
+    final orders = _database.orders.value
+        .map((record) => OrderModel.fromJson(record))
+        .where(
+          (order) =>
+              effectiveBorrowerId == null ||
+              order.borrowerId == effectiveBorrowerId,
+        )
+        .toList();
+
+    orders.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return orders;
+  }
+
+  @override
+  Future<OrderModel> getOrderById(int id) async {
+    await Future<void>.delayed(simulatedDelay);
+    _database.ensureSeeded();
+
+    for (final record in _database.orders.value) {
+      final order = OrderModel.fromJson(record);
+      if (order.id == id) {
+        return order;
+      }
+    }
+
+    throw ApiException(
+      type: ApiErrorType.notFound,
+      statusCode: 404,
+      message: AppLocalizations.translateForLocale(
+        _localeProvider(),
+        'order_details_not_found',
+      ),
+    );
+  }
+
+  @override
+  Future<OrderModel> updateOrderStatus({
+    required int orderId,
+    required OrderStatus status,
+    bool asOwner = false,
+  }) async {
+    await Future<void>.delayed(simulatedDelay);
+    _database.ensureSeeded();
+
+    final currentOrders = _database.orders.value;
+    final targetIndex = currentOrders.indexWhere(
+      (record) => _parseInt(record['id']) == orderId,
+    );
+
+    if (targetIndex == -1) {
+      throw ApiException(
+        type: ApiErrorType.notFound,
+        statusCode: 404,
+        message: AppLocalizations.translateForLocale(
+          _localeProvider(),
+          'order_details_not_found',
+        ),
+      );
+    }
+
+    final existingOrder = OrderModel.fromJson(currentOrders[targetIndex]);
+    var nextStockDeducted = existingOrder.stockDeducted;
+
+    // Critical Business Rule: Deduct stock strictly once when entering `sent`
+    // using the centralized atomic helper on MockDatabase.
+    if (status == OrderStatus.sent && !existingOrder.stockDeducted) {
+      _database.deductStockForOrderItems(
+        existingOrder.items
+            .map(
+              (item) => (
+                bookId: item.bookId,
+                bookTitle: item.bookTitle,
+                quantity: item.quantity,
+              ),
+            )
+            .toList(growable: false),
+        insufficientStockExceptionBuilder: (title) => ApiException(
+          type: ApiErrorType.validation,
+          statusCode: 422,
+          message: _insufficientStockMessage(title),
+        ),
+      );
+      nextStockDeducted = true;
+    }
+
+    final updatedOrder = existingOrder.copyWith(
+      status: status,
+      stockDeducted: nextStockDeducted,
+    );
+
+    final updatedOrders = <Map<String, dynamic>>[...currentOrders];
+    updatedOrders[targetIndex] = updatedOrder.toJson();
+    _database.orders.value = updatedOrders;
+
+    return updatedOrder;
+  }
+
+  @override
+  Future<List<OrderModel>> getAllOwnerOrders({
+    OrderStatus? status,
+    PaymentStatus? paymentStatus,
+  }) async {
+    await Future<void>.delayed(simulatedDelay);
+    _database.ensureSeeded();
+
+    final orders = _database.orders.value
+        .map((record) => OrderModel.fromJson(record))
+        .where((order) {
+          if (status != null && order.status != status) return false;
+          if (paymentStatus != null && order.paymentStatus != paymentStatus) {
+            return false;
+          }
+          return true;
+        })
+        .toList();
+
+    orders.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return orders;
+  }
+
+  @override
+  Future<OrderModel> updatePaymentStatus(
+    int orderId,
+    PaymentStatus newPaymentStatus,
+  ) async {
+    await Future<void>.delayed(simulatedDelay);
+    _database.ensureSeeded();
+
+    final currentOrders = _database.orders.value;
+    final targetIndex = currentOrders.indexWhere(
+      (record) => _parseInt(record['id']) == orderId,
+    );
+
+    if (targetIndex == -1) {
+      throw ApiException(
+        type: ApiErrorType.notFound,
+        statusCode: 404,
+        message: AppLocalizations.translateForLocale(
+          _localeProvider(),
+          'order_details_not_found',
+        ),
+      );
+    }
+
+    final existingOrder = OrderModel.fromJson(currentOrders[targetIndex]);
+    final updatedOrder = existingOrder.copyWith(
+      paymentStatus: newPaymentStatus,
+    );
+
+    final updatedOrders = <Map<String, dynamic>>[...currentOrders];
+    updatedOrders[targetIndex] = updatedOrder.toJson();
+    _database.orders.value = updatedOrders;
+
+    return updatedOrder;
+  }
+
+  String _insufficientStockMessage(String title) {
+    final template = AppLocalizations.translateForLocale(
+      _localeProvider(),
+      'error_insufficient_stock',
+    );
+    return template.replaceAll('{title}', title);
+  }
+
+  static int _parseInt(dynamic value, {int fallback = 0}) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse(value?.toString() ?? '') ?? fallback;
+  }
+}

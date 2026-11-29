@@ -1,0 +1,200 @@
+import 'package:equatable/equatable.dart';
+
+import '../../../../core/utils/json_parsers.dart';
+import 'order_enums.dart';
+import 'order_item_model.dart';
+
+/// Immutable borrowing order domain model aligned with Laravel REST API payloads.
+class OrderModel extends Equatable {
+  const OrderModel({
+    required this.id,
+    required this.orderNumber,
+    required this.borrowerId,
+    required this.borrowerName,
+    required this.borrowerPhone,
+    required this.location,
+    required this.paymentInfo,
+    required this.status,
+    required this.paymentStatus,
+    this.stockDeducted = false,
+    required this.items,
+    required this.totalPrice,
+    required this.createdAt,
+  });
+
+  final int id;
+  final String orderNumber;
+  final int borrowerId;
+  final String borrowerName;
+  final String borrowerPhone;
+  final String location;
+  final String paymentInfo;
+  final OrderStatus status;
+  final PaymentStatus paymentStatus;
+
+  /// Safeguard flag ensuring stock is deducted at most once when an order
+  /// transitions to [OrderStatus.sent].
+  final bool stockDeducted;
+
+  final List<OrderItemModel> items;
+  final double totalPrice;
+  final DateTime createdAt;
+
+  /// Sum of quantities across all books in this order.
+  int get totalBooksCount =>
+      items.fold<int>(0, (sum, item) => sum + item.quantity);
+
+  bool get isArchived => status == OrderStatus.received;
+  bool get isActive => status != OrderStatus.received;
+
+  /// Nearest upcoming (or earliest) return date across all order items.
+  DateTime? get nearestReturnDate {
+    if (items.isEmpty) return null;
+    var earliest = items.first.returnDate;
+    for (final item in items.skip(1)) {
+      if (item.returnDate.isBefore(earliest)) {
+        earliest = item.returnDate;
+      }
+    }
+    return earliest;
+  }
+
+  factory OrderModel.fromJson(Map<String, dynamic> json) {
+    final rawBorrower = json['borrower'] ?? json['user'];
+    final borrowerMap = rawBorrower is Map
+        ? Map<String, dynamic>.from(rawBorrower)
+        : null;
+
+    final rawItems = json['items'];
+    final parsedItems = <OrderItemModel>[];
+    if (rawItems is List) {
+      for (final entry in rawItems) {
+        if (entry is Map) {
+          parsedItems.add(
+            OrderItemModel.fromJson(Map<String, dynamic>.from(entry)),
+          );
+        }
+      }
+    }
+
+    final parsedId = JsonParsers.parseInt(json['id']);
+    final rawOrderNumber =
+        (json['order_number'] ?? json['orderNumber'])?.toString().trim();
+    final computedTotal = parsedItems.fold<double>(
+      0,
+      (sum, item) => sum + item.lineTotal,
+    );
+    final rawTotal = json['total_price'] ?? json['totalPrice'];
+
+    final parsedCreatedAt = JsonParsers.parseDateTime(
+      json['created_at'] ?? json['createdAt'],
+    );
+
+    return OrderModel(
+      id: parsedId,
+      orderNumber: (rawOrderNumber != null && rawOrderNumber.isNotEmpty)
+          ? rawOrderNumber
+          : 'KTB-${1000 + parsedId}',
+      borrowerId: JsonParsers.parseInt(
+        json['borrower_id'] ?? json['borrowerId'] ?? borrowerMap?['id'],
+      ),
+      borrowerName:
+          (json['borrower_name'] ??
+                  json['borrowerName'] ??
+                  borrowerMap?['name'])
+              ?.toString()
+              .trim() ??
+          '',
+      borrowerPhone:
+          (json['borrower_phone'] ??
+                  json['borrowerPhone'] ??
+                  borrowerMap?['phone'])
+              ?.toString()
+              .trim() ??
+          '',
+      location: (json['location'])?.toString().trim() ?? '',
+      paymentInfo:
+          (json['payment_info'] ?? json['paymentInfo'])?.toString().trim() ??
+          '',
+      status: OrderStatus.fromValue(json['status']),
+      paymentStatus: PaymentStatus.fromValue(
+        json['payment_status'] ?? json['paymentStatus'],
+      ),
+      stockDeducted: JsonParsers.parseBool(
+        json['stock_deducted'] ?? json['stockDeducted'],
+      ),
+      items: List<OrderItemModel>.unmodifiable(parsedItems),
+      totalPrice: rawTotal != null
+          ? JsonParsers.parseDouble(rawTotal)
+          : computedTotal,
+      createdAt: parsedCreatedAt,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'id': id,
+      'order_number': orderNumber,
+      'borrower_id': borrowerId,
+      'borrower_name': borrowerName,
+      'borrower_phone': borrowerPhone,
+      'location': location,
+      'payment_info': paymentInfo,
+      'status': status.apiValue,
+      'payment_status': paymentStatus.apiValue,
+      'stock_deducted': stockDeducted,
+      'items': items.map((item) => item.toJson()).toList(),
+      'total_price': totalPrice,
+      'created_at': createdAt.toIso8601String(),
+    };
+  }
+
+  OrderModel copyWith({
+    int? id,
+    String? orderNumber,
+    int? borrowerId,
+    String? borrowerName,
+    String? borrowerPhone,
+    String? location,
+    String? paymentInfo,
+    OrderStatus? status,
+    PaymentStatus? paymentStatus,
+    bool? stockDeducted,
+    List<OrderItemModel>? items,
+    double? totalPrice,
+    DateTime? createdAt,
+  }) {
+    return OrderModel(
+      id: id ?? this.id,
+      orderNumber: orderNumber ?? this.orderNumber,
+      borrowerId: borrowerId ?? this.borrowerId,
+      borrowerName: borrowerName ?? this.borrowerName,
+      borrowerPhone: borrowerPhone ?? this.borrowerPhone,
+      location: location ?? this.location,
+      paymentInfo: paymentInfo ?? this.paymentInfo,
+      status: status ?? this.status,
+      paymentStatus: paymentStatus ?? this.paymentStatus,
+      stockDeducted: stockDeducted ?? this.stockDeducted,
+      items: items ?? this.items,
+      totalPrice: totalPrice ?? this.totalPrice,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    id,
+    orderNumber,
+    borrowerId,
+    borrowerName,
+    borrowerPhone,
+    location,
+    paymentInfo,
+    status,
+    paymentStatus,
+    stockDeducted,
+    items,
+    totalPrice,
+    createdAt,
+  ];
+}
