@@ -95,3 +95,52 @@ enum PaymentStatus {
     PaymentStatus.paid => palette.successSoft,
   };
 }
+
+/// Customer's selected payment method for a borrowing order.
+enum OrderPaymentMethod {
+  cashOnDelivery('cash_on_delivery'),
+  electronicShamCash('sham_cash');
+
+  const OrderPaymentMethod(this.apiValue);
+
+  final String apiValue;
+
+  static OrderPaymentMethod fromValue(
+    dynamic value, {
+    String? fallbackPaymentInfo,
+  }) {
+    final normalized = value?.toString().trim().toLowerCase();
+    if (normalized == 'sham_cash' ||
+        normalized == 'shamcash' ||
+        normalized == 'electronic' ||
+        normalized == 'electronic_sham_cash') {
+      return OrderPaymentMethod.electronicShamCash;
+    }
+    if (normalized == 'cash_on_delivery' || normalized == 'cod') {
+      return OrderPaymentMethod.cashOnDelivery;
+    }
+
+    final fallback = fallbackPaymentInfo?.trim().toLowerCase() ?? '';
+    if (fallback.contains('شام كاش') ||
+        fallback.contains('sham cash') ||
+        fallback.contains('shamcash') ||
+        fallback.contains('إلكتروني') ||
+        fallback.contains('الكتروني') ||
+        fallback.contains('electronic')) {
+      return OrderPaymentMethod.electronicShamCash;
+    }
+    return OrderPaymentMethod.cashOnDelivery;
+  }
+
+  bool get isElectronic => this == OrderPaymentMethod.electronicShamCash;
+
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+    OrderPaymentMethod.cashOnDelivery => l10n.paymentMethodCodTitle,
+    OrderPaymentMethod.electronicShamCash => l10n.paymentMethodShamCashTitle,
+  };
+
+  IconData get icon => switch (this) {
+    OrderPaymentMethod.cashOnDelivery => PhosphorIconsRegular.money,
+    OrderPaymentMethod.electronicShamCash => PhosphorIconsRegular.qrCode,
+  };
+}

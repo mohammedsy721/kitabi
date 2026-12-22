@@ -8,6 +8,7 @@ import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/routing/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/kitabi_widgets.dart';
+import '../../../../core/widgets/sham_cash_widgets.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../books/data/models/book_model.dart';
 import '../../../books/presentation/cubit/books_cubit.dart';
@@ -31,18 +32,19 @@ class BorrowCartScreen extends StatefulWidget {
 class _BorrowCartScreenState extends State<BorrowCartScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   late final TextEditingController _locationController;
-  late final TextEditingController _paymentController;
+  late final TextEditingController _transactionRefController;
   bool _prefilledFromUser = false;
 
   @override
   void initState() {
     super.initState();
     final user = context.read<AuthCubit>().currentUser;
+    final cartState = context.read<BorrowCartCubit>().state;
     _locationController = TextEditingController(text: user?.location ?? '');
-    _paymentController = TextEditingController(text: user?.paymentInfo ?? '');
-    _prefilledFromUser =
-        (user?.location?.isNotEmpty == true) ||
-        (user?.paymentInfo?.isNotEmpty == true);
+    _transactionRefController = TextEditingController(
+      text: cartState.transactionReference,
+    );
+    _prefilledFromUser = user?.location?.isNotEmpty == true;
   }
 
   @override
@@ -56,11 +58,6 @@ class _BorrowCartScreenState extends State<BorrowCartScreen> {
             user.location!.isNotEmpty) {
           _locationController.text = user.location!;
         }
-        if (_paymentController.text.isEmpty &&
-            user.paymentInfo != null &&
-            user.paymentInfo!.isNotEmpty) {
-          _paymentController.text = user.paymentInfo!;
-        }
         _prefilledFromUser = true;
       }
     }
@@ -69,21 +66,46 @@ class _BorrowCartScreenState extends State<BorrowCartScreen> {
   @override
   void dispose() {
     _locationController.dispose();
-    _paymentController.dispose();
+    _transactionRefController.dispose();
     super.dispose();
+  }
+
+  BookModel? _resolvePrimaryBook(
+    BooksCubit booksCubit,
+    List<OrderItemModel> items,
+  ) {
+    BookModel? firstBook;
+    for (final item in items) {
+      final cached = booksCubit.findCachedBookById(item.bookId);
+      if (cached == null) continue;
+      firstBook ??= cached;
+      if (cached.hasLibraryShamCashImage) {
+        return cached;
+      }
+    }
+    return firstBook;
   }
 
   Future<void> _submitOrder() async {
     FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
+    final l10n = context.l10n;
     final cartCubit = context.read<BorrowCartCubit>();
     final ordersCubit = context.read<BorrowerOrdersCubit>();
     final user = context.read<AuthCubit>().currentUser;
+    final method = cartCubit.state.selectedPaymentMethod;
+    final trimmedRef = _transactionRefController.text.trim();
+
+    final resolvedPaymentInfo = method.isElectronic
+        ? '${l10n.paymentMethodShamCashTitle} • ${l10n.shamCashRefSummaryLabel}: $trimmedRef'
+        : l10n.paymentMethodCodTitle;
 
     final created = await cartCubit.submitOrder(
       location: _locationController.text.trim(),
-      paymentInfo: _paymentController.text.trim(),
+      paymentInfo: resolvedPaymentInfo,
+      paymentMethod: method,
+      transactionReference: method.isElectronic ? trimmedRef : null,
       borrowerId: user?.id,
       borrowerName: user?.name,
       borrowerPhone: user?.phone,
@@ -91,6 +113,7 @@ class _BorrowCartScreenState extends State<BorrowCartScreen> {
 
     if (!mounted || created == null) return;
 
+    _transactionRefController.clear();
     ordersCubit.prependOrder(created);
     await _showOrderSuccessDialog(created);
   }
@@ -418,20 +441,31 @@ class _BorrowCartScreenState extends State<BorrowCartScreen> {
                                     return null;
                                   },
                                 ),
-                                const SizedBox(height: 12),
-                                KitabiTextField(
-                                  key: const ValueKey('cart-payment-field'),
-                                  controller: _paymentController,
-                                  labelText: l10n.authPaymentLabel,
-                                  hintText: l10n.authPaymentHint,
-                                  prefixIcon: PhosphorIconsRegular.wallet,
-                                  enabled: !cartState.isSubmitting,
-                                  textInputAction: TextInputAction.done,
-                                  validator: (value) {
-                                    if (value == null || value.trim().isEmpty) {
-                                      return l10n.authErrorPaymentRequired;
-                                    }
-                                    return null;
+                                const SizedBox(height: 16),
+                                Builder(
+                                  builder: (context) {
+                                    final primaryBook = _resolvePrimaryBook(
+                                      booksCubit,
+                                      cartState.items,
+                                    );
+                                    return PaymentMethodSelectorSection(
+                                      selectedMethod:
+                                          cartState.selectedPaymentMethod,
+                                      onMethodChanged: (method) =>
+                                          cartCubit.setPaymentMethod(method),
+                                      ownerShamCashImageUrl: primaryBook
+                                          ?.resolvedLibraryShamCashImageUrl,
+                                      libraryName: primaryBook?.libraryName,
+                                      transactionRefController:
+                                          _transactionRefController,
+                                      onTransactionRefChanged: (value) =>
+                                          cartCubit.setTransactionReference(
+                                            value,
+                                          ),
+                                      requireTransactionRef: true,
+                                      enabled: !cartState.isSubmitting,
+                                      keyPrefix: 'cart',
+                                    );
                                   },
                                 ),
                               ],

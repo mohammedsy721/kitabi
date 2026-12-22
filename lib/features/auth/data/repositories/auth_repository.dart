@@ -12,8 +12,11 @@ abstract interface class AuthRepository {
     required String name,
     required String phone,
     required String password,
+    UserRole role = UserRole.borrower,
     String? location,
     String? paymentInfo,
+    double? latitude,
+    double? longitude,
   });
 
   Future<UserModel?> getCurrentUser();
@@ -22,6 +25,11 @@ abstract interface class AuthRepository {
     required String name,
     String? location,
     String? paymentInfo,
+    double? latitude,
+    double? longitude,
+    bool clearCoordinates = false,
+    String? shamCashImageUrl,
+    bool clearShamCashImage = false,
   });
 
   Future<void> logout();

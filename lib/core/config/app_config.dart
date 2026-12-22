@@ -27,6 +27,10 @@ abstract final class AppConfig {
   static const String serverUseMockStorageKey = 'kitabi_server_use_mock_v1';
   static const String serverBaseUrlStorageKey = 'kitabi_server_base_url_v1';
 
+  /// SharedPreferences flag tracking whether the user has completed onboarding.
+  static const String onboardingCompletedStorageKey =
+      'kitabi_onboarding_completed_v1';
+
   /// Strips trailing slashes from an API base URL cleanly.
   static String normalizeApiBaseUrl(String rawUrl) {
     var normalized = rawUrl.trim();
@@ -49,10 +53,58 @@ abstract final class AppConfig {
     return normalized;
   }
 
-  /// Resolves a media path or URL returned by Laravel into a full HTTP(S) URL.
+  /// Returns `true` when [path] points to a local device file (e.g. a cover
+  /// image uploaded from device files) rather than a remote URL or Laravel
+  /// relative `/storage/...` path.
+  static bool isLocalFilePath(String? path) {
+    final trimmed = path?.trim();
+    if (trimmed == null || trimmed.isEmpty) return false;
+    final lower = trimmed.toLowerCase();
+    if (lower.startsWith('http://') || lower.startsWith('https://')) {
+      return false;
+    }
+    if (lower.startsWith('file://') || lower.startsWith('content://')) {
+      return true;
+    }
+    // Windows drive letter paths (e.g. C:\Users\... or D:/images/...)
+    if (RegExp(r'^[a-zA-Z]:[/\\]').hasMatch(trimmed)) {
+      return true;
+    }
+    // Unix / Android / iOS absolute device paths (excluding Laravel `/storage/`).
+    const localPrefixes = <String>[
+      '/data/',
+      '/storage/emulated/',
+      '/storage/self/',
+      '/sdcard/',
+      '/mnt/',
+      '/users/',
+      '/var/',
+      '/tmp/',
+      '/private/',
+      '/home/',
+    ];
+    return localPrefixes.any(lower.startsWith);
+  }
+
+  /// Strips a `file://` URI scheme if present so [File] can open [path].
+  static String toLocalFilePath(String path) {
+    final trimmed = path.trim();
+    if (trimmed.toLowerCase().startsWith('file://')) {
+      try {
+        return Uri.parse(trimmed).toFilePath();
+      } catch (_) {
+        return trimmed.substring(7);
+      }
+    }
+    return trimmed;
+  }
+
+  /// Resolves a media path or URL returned by Laravel into a full HTTP(S) URL,
+  /// while preserving local uploaded device file paths untouched.
   ///
   /// - `null` or empty -> returns `null` (rendering warm classic book fallbacks)
   /// - `http://...` or `https://...` -> returned unmodified
+  /// - Local device file path (`file://...`, `/data/...`, `C:\...`) -> returned unmodified
   /// - Relative path (`/storage/books/cover.jpg` or `books/cover.jpg`) ->
   ///   cleanly joined with [serverBaseOrigin].
   static String? resolveMediaUrl(String? path, {String? baseUrl}) {
@@ -62,7 +114,9 @@ abstract final class AppConfig {
     }
 
     final lower = trimmed.toLowerCase();
-    if (lower.startsWith('http://') || lower.startsWith('https://')) {
+    if (lower.startsWith('http://') ||
+        lower.startsWith('https://') ||
+        isLocalFilePath(trimmed)) {
       return trimmed;
     }
 

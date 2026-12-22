@@ -6,7 +6,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'core/config/app_config.dart';
 import 'core/di/repository_registry.dart';
 import 'core/localization/app_localizations.dart';
 import 'core/localization/locale_cubit.dart';
@@ -126,6 +128,22 @@ Future<void> main() async {
     localeProvider: () => localeCubit.state.languageCode,
   );
 
+  // Resolve initial route before runApp so:
+  // 1) First-time / unseen onboarding ALWAYS stays on OnboardingPage without jumping away.
+  // 2) Returning users who already completed onboarding go straight to Home or Login with zero flash.
+  final prefs = await SharedPreferences.getInstance();
+  final onboardingCompleted =
+      prefs.getBool(AppConfig.onboardingCompletedStorageKey) ?? false;
+  await authCubit.checkAuthStatus();
+  final String initialRoute;
+  if (!onboardingCompleted) {
+    initialRoute = AppRoutes.onboarding;
+  } else if (authCubit.isAuthenticated) {
+    initialRoute = AppRoutes.home;
+  } else {
+    initialRoute = AppRoutes.login;
+  }
+
   runApp(
     KitabiApp(
       localeCubit: localeCubit,
@@ -145,6 +163,7 @@ Future<void> main() async {
       notificationsCubit: notificationsCubit,
       reportsRepository: repositoryRegistry.reportsRepository,
       reportsCubit: reportsCubit,
+      initialLocation: initialRoute,
     ),
   );
 }
@@ -173,6 +192,7 @@ class KitabiApp extends StatefulWidget {
     this.reportsRepository,
     this.reportsCubit,
     this.router,
+    this.initialLocation = AppRoutes.onboarding,
   });
 
   final LocaleCubit? localeCubit;
@@ -193,6 +213,7 @@ class KitabiApp extends StatefulWidget {
   final ReportsRepository? reportsRepository;
   final ReportsCubit? reportsCubit;
   final GoRouter? router;
+  final String initialLocation;
 
   @override
   State<KitabiApp> createState() => _KitabiAppState();
@@ -353,6 +374,7 @@ class _KitabiAppState extends State<KitabiApp> {
         AppRouter.createRouter(
           authCubit: _authCubit,
           refreshListenable: _routerRefreshStream,
+          initialLocation: widget.initialLocation,
         );
   }
 

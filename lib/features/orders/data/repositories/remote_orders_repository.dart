@@ -18,15 +18,21 @@ class RemoteOrdersRepository implements OrdersRepository {
     required String location,
     required String paymentInfo,
     required List<OrderItemModel> items,
+    OrderPaymentMethod paymentMethod = OrderPaymentMethod.cashOnDelivery,
+    String? transactionReference,
     int? borrowerId,
     String? borrowerName,
     String? borrowerPhone,
   }) async {
+    final trimmedRef = transactionReference?.trim();
     final response = await _dioClient.post<dynamic>(
       ApiEndpoints.createOrder,
       data: <String, dynamic>{
         'location': location.trim(),
         'payment_info': paymentInfo.trim(),
+        'payment_method': paymentMethod.apiValue,
+        if (trimmedRef != null && trimmedRef.isNotEmpty)
+          'transaction_reference': trimmedRef,
         'items': items.map((item) => item.toCreatePayload()).toList(),
       },
     );

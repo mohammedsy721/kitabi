@@ -4,6 +4,24 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/utils/json_parsers.dart';
 
+/// Descriptor for a selectable category icon in the Library Owner book form.
+class CategoryIconOption {
+  const CategoryIconOption({
+    required this.key,
+    required this.icon,
+    required this.labelAr,
+    required this.labelEn,
+  });
+
+  final String key;
+  final IconData icon;
+  final String labelAr;
+  final String labelEn;
+
+  String localizedLabel(Locale locale) =>
+      locale.languageCode == 'ar' ? labelAr : labelEn;
+}
+
 /// Immutable book category domain model aligned with Laravel REST API payloads.
 class CategoryModel extends Equatable {
   const CategoryModel({
@@ -13,6 +31,119 @@ class CategoryModel extends Equatable {
     this.iconKey = 'book_open',
     this.booksCount = 0,
   });
+
+  /// Curated library icon catalog available when a Library Owner adds or
+  /// edits a book category.
+  static const List<CategoryIconOption> availableIconOptions =
+      <CategoryIconOption>[
+    CategoryIconOption(
+      key: 'book_open',
+      icon: PhosphorIconsRegular.bookOpen,
+      labelAr: 'أدب',
+      labelEn: 'Literature',
+    ),
+    CategoryIconOption(
+      key: 'code',
+      icon: PhosphorIconsRegular.code,
+      labelAr: 'تقنية',
+      labelEn: 'Tech',
+    ),
+    CategoryIconOption(
+      key: 'hourglass',
+      icon: PhosphorIconsRegular.hourglass,
+      labelAr: 'تاريخ',
+      labelEn: 'History',
+    ),
+    CategoryIconOption(
+      key: 'sparkle',
+      icon: PhosphorIconsRegular.sparkle,
+      labelAr: 'تطوير ذات',
+      labelEn: 'Growth',
+    ),
+    CategoryIconOption(
+      key: 'compass',
+      icon: PhosphorIconsRegular.compass,
+      labelAr: 'فلسفة',
+      labelEn: 'Philosophy',
+    ),
+    CategoryIconOption(
+      key: 'atom',
+      icon: PhosphorIconsRegular.atom,
+      labelAr: 'علوم',
+      labelEn: 'Science',
+    ),
+    CategoryIconOption(
+      key: 'moon_stars',
+      icon: PhosphorIconsRegular.moonStars,
+      labelAr: 'دين',
+      labelEn: 'Religion',
+    ),
+    CategoryIconOption(
+      key: 'feather',
+      icon: PhosphorIconsRegular.feather,
+      labelAr: 'شعر',
+      labelEn: 'Poetry',
+    ),
+    CategoryIconOption(
+      key: 'briefcase',
+      icon: PhosphorIconsRegular.briefcase,
+      labelAr: 'أعمال',
+      labelEn: 'Business',
+    ),
+    CategoryIconOption(
+      key: 'palette',
+      icon: PhosphorIconsRegular.palette,
+      labelAr: 'فنون',
+      labelEn: 'Arts',
+    ),
+    CategoryIconOption(
+      key: 'heartbeat',
+      icon: PhosphorIconsRegular.heartbeat,
+      labelAr: 'طب',
+      labelEn: 'Medicine',
+    ),
+    CategoryIconOption(
+      key: 'scales',
+      icon: PhosphorIconsRegular.scales,
+      labelAr: 'قانون',
+      labelEn: 'Law',
+    ),
+    CategoryIconOption(
+      key: 'graduation_cap',
+      icon: PhosphorIconsRegular.graduationCap,
+      labelAr: 'تعليم',
+      labelEn: 'Academic',
+    ),
+    CategoryIconOption(
+      key: 'globe',
+      icon: PhosphorIconsRegular.globeHemisphereEast,
+      labelAr: 'سفر',
+      labelEn: 'Travel',
+    ),
+    CategoryIconOption(
+      key: 'brain',
+      icon: PhosphorIconsRegular.brain,
+      labelAr: 'علم نفس',
+      labelEn: 'Psychology',
+    ),
+    CategoryIconOption(
+      key: 'baby',
+      icon: PhosphorIconsRegular.baby,
+      labelAr: 'أطفال',
+      labelEn: 'Children',
+    ),
+  ];
+
+  /// Resolves an arbitrary [iconKey] to its Phosphor icon with a safe fallback.
+  static IconData iconForKey(String iconKey) {
+    final normalized = iconKey.trim().toLowerCase();
+    for (final option in availableIconOptions) {
+      if (option.key == normalized) {
+        return option.icon;
+      }
+    }
+    return PhosphorIconsRegular.bookOpen;
+  }
 
   final int id;
   final String nameAr;
@@ -25,23 +156,7 @@ class CategoryModel extends Equatable {
       locale.languageCode == 'ar' ? nameAr : nameEn;
 
   /// Resolves [iconKey] to a corresponding Phosphor regular icon.
-  IconData get iconData {
-    switch (iconKey.trim().toLowerCase()) {
-      case 'code':
-        return PhosphorIconsRegular.code;
-      case 'hourglass':
-        return PhosphorIconsRegular.hourglass;
-      case 'sparkle':
-        return PhosphorIconsRegular.sparkle;
-      case 'compass':
-        return PhosphorIconsRegular.compass;
-      case 'atom':
-        return PhosphorIconsRegular.atom;
-      case 'book_open':
-      default:
-        return PhosphorIconsRegular.bookOpen;
-    }
-  }
+  IconData get iconData => iconForKey(iconKey);
 
   factory CategoryModel.fromJson(Map<String, dynamic> json) {
     final rawIconKey = (json['icon_key'] ?? json['iconKey'])?.toString().trim();

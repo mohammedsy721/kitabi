@@ -548,8 +548,6 @@ class _CatalogHeader extends StatelessWidget {
             ],
             const SizedBox(width: 8),
             const NotificationBellButton(),
-            const SizedBox(width: 8),
-            const LanguageToggleButton(),
           ],
         )
         .animate()

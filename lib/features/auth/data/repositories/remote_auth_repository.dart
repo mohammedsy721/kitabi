@@ -1,3 +1,9 @@
+import 'dart:io';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+
+import '../../../../core/config/app_config.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/network/api_response.dart';
@@ -16,8 +22,11 @@ class RemoteAuthRepository implements AuthRepository {
     required String name,
     required String phone,
     required String password,
+    UserRole role = UserRole.borrower,
     String? location,
     String? paymentInfo,
+    double? latitude,
+    double? longitude,
   }) async {
     final response = await _dioClient.post<dynamic>(
       ApiEndpoints.register,
@@ -26,11 +35,13 @@ class RemoteAuthRepository implements AuthRepository {
         'phone': phone.trim(),
         'password': password,
         'password_confirmation': password,
-        'role': UserRole.borrower.apiValue,
+        'role': role.apiValue,
         if (location != null && location.trim().isNotEmpty)
           'location': location.trim(),
         if (paymentInfo != null && paymentInfo.trim().isNotEmpty)
           'payment_info': paymentInfo.trim(),
+        'latitude': ?latitude,
+        'longitude': ?longitude,
       },
     );
 
@@ -78,15 +89,56 @@ class RemoteAuthRepository implements AuthRepository {
     required String name,
     String? location,
     String? paymentInfo,
+    double? latitude,
+    double? longitude,
+    bool clearCoordinates = false,
+    String? shamCashImageUrl,
+    bool clearShamCashImage = false,
   }) async {
-    final response = await _dioClient.put<dynamic>(
-      ApiEndpoints.updateProfile,
-      data: <String, dynamic>{
-        'name': name.trim(),
-        'location': location?.trim(),
-        'payment_info': paymentInfo?.trim(),
+    final trimmedShamCash = shamCashImageUrl?.trim();
+    final payload = <String, dynamic>{
+      'name': name.trim(),
+      'location': location?.trim(),
+      'payment_info': paymentInfo?.trim(),
+      if (clearCoordinates) ...{
+        'latitude': null,
+        'longitude': null,
+      } else ...{
+        'latitude': ?latitude,
+        'longitude': ?longitude,
       },
-    );
+      if (clearShamCashImage)
+        'sham_cash_image_url': null
+      else if (trimmedShamCash != null &&
+          trimmedShamCash.isNotEmpty &&
+          !AppConfig.isLocalFilePath(trimmedShamCash))
+        'sham_cash_image_url': trimmedShamCash,
+    };
+
+    final Response<dynamic> response;
+    if (!kIsWeb &&
+        !clearShamCashImage &&
+        trimmedShamCash != null &&
+        AppConfig.isLocalFilePath(trimmedShamCash)) {
+      final resolvedPath = AppConfig.toLocalFilePath(trimmedShamCash);
+      final file = File(resolvedPath);
+      final formFields = Map<String, dynamic>.from(payload)
+        ..['_method'] = 'PUT';
+      if (await file.exists()) {
+        formFields['sham_cash_image'] = await MultipartFile.fromFile(
+          resolvedPath,
+        );
+      }
+      response = await _dioClient.post<dynamic>(
+        ApiEndpoints.updateProfile,
+        data: FormData.fromMap(formFields),
+      );
+    } else {
+      response = await _dioClient.put<dynamic>(
+        ApiEndpoints.updateProfile,
+        data: payload,
+      );
+    }
 
     final userMap = _extractUserMap(response.data);
     return UserModel.fromJson(userMap);

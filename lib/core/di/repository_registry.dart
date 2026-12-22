@@ -335,14 +335,20 @@ class _SwitchingAuthRepository implements AuthRepository {
     required String name,
     required String phone,
     required String password,
+    UserRole role = UserRole.borrower,
     String? location,
     String? paymentInfo,
+    double? latitude,
+    double? longitude,
   }) => _registry._activeAuth.register(
     name: name,
     phone: phone,
     password: password,
+    role: role,
     location: location,
     paymentInfo: paymentInfo,
+    latitude: latitude,
+    longitude: longitude,
   );
 
   @override
@@ -357,10 +363,20 @@ class _SwitchingAuthRepository implements AuthRepository {
     required String name,
     String? location,
     String? paymentInfo,
+    double? latitude,
+    double? longitude,
+    bool clearCoordinates = false,
+    String? shamCashImageUrl,
+    bool clearShamCashImage = false,
   }) => _registry._activeAuth.updateProfile(
     name: name,
     location: location,
     paymentInfo: paymentInfo,
+    latitude: latitude,
+    longitude: longitude,
+    clearCoordinates: clearCoordinates,
+    shamCashImageUrl: shamCashImageUrl,
+    clearShamCashImage: clearShamCashImage,
   );
 
   @override
@@ -418,6 +434,8 @@ class _SwitchingOrdersRepository implements OrdersRepository {
     required String location,
     required String paymentInfo,
     required List<OrderItemModel> items,
+    OrderPaymentMethod paymentMethod = OrderPaymentMethod.cashOnDelivery,
+    String? transactionReference,
     int? borrowerId,
     String? borrowerName,
     String? borrowerPhone,
@@ -425,6 +443,8 @@ class _SwitchingOrdersRepository implements OrdersRepository {
     location: location,
     paymentInfo: paymentInfo,
     items: items,
+    paymentMethod: paymentMethod,
+    transactionReference: transactionReference,
     borrowerId: borrowerId,
     borrowerName: borrowerName,
     borrowerPhone: borrowerPhone,

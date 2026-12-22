@@ -5,6 +5,7 @@ import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../books/data/models/book_model.dart';
+import '../../data/models/order_enums.dart';
 import '../../data/models/order_item_model.dart';
 import '../../data/models/order_model.dart';
 import '../../data/repositories/orders_repository.dart';
@@ -178,6 +179,18 @@ class BorrowCartCubit extends Cubit<BorrowCartState> {
     );
   }
 
+  /// Updates the Borrower's selected payment method (COD vs Sham Cash).
+  void setPaymentMethod(OrderPaymentMethod method) {
+    if (state.selectedPaymentMethod == method) return;
+    emit(state.copyWith(selectedPaymentMethod: method, clearError: true));
+  }
+
+  /// Updates the Sham Cash operation reference number typed by the Borrower.
+  void setTransactionReference(String reference) {
+    if (state.transactionReference == reference) return;
+    emit(state.copyWith(transactionReference: reference));
+  }
+
   /// Empties all items in the basket.
   void clearCart() {
     emit(const BorrowCartState());
@@ -192,11 +205,18 @@ class BorrowCartCubit extends Cubit<BorrowCartState> {
   Future<OrderModel?> submitOrder({
     required String location,
     required String paymentInfo,
+    OrderPaymentMethod? paymentMethod,
+    String? transactionReference,
     int? borrowerId,
     String? borrowerName,
     String? borrowerPhone,
   }) async {
     if (state.items.isEmpty || state.isSubmitting) return null;
+
+    final effectiveMethod = paymentMethod ?? state.selectedPaymentMethod;
+    final effectiveRef = effectiveMethod.isElectronic
+        ? (transactionReference ?? state.transactionReference).trim()
+        : null;
 
     emit(
       state.copyWith(
@@ -210,6 +230,8 @@ class BorrowCartCubit extends Cubit<BorrowCartState> {
       final created = await _ordersRepository.createOrder(
         location: location,
         paymentInfo: paymentInfo,
+        paymentMethod: effectiveMethod,
+        transactionReference: effectiveRef,
         items: state.items,
         borrowerId: borrowerId,
         borrowerName: borrowerName,
@@ -220,6 +242,8 @@ class BorrowCartCubit extends Cubit<BorrowCartState> {
       emit(
         BorrowCartState(
           items: const <OrderItemModel>[],
+          selectedPaymentMethod: OrderPaymentMethod.cashOnDelivery,
+          transactionReference: '',
           isSubmitting: false,
           lastCreatedOrder: created,
         ),

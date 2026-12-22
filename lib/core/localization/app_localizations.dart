@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 
 import 'ar_strings.dart';
 import 'en_strings.dart';
@@ -119,6 +120,60 @@ class AppLocalizations {
   String get authFillBorrower => translate('auth_fill_borrower');
   String get authFillOwner => translate('auth_fill_owner');
   String get authRegisterSuccess => translate('auth_register_success');
+  String get authSectionAccount => translate('auth_section_account');
+  String get authSectionDelivery => translate('auth_section_delivery');
+  String get authSectionSecurity => translate('auth_section_security');
+  String get authPasswordWeak => translate('auth_password_weak');
+  String get authPasswordMedium => translate('auth_password_medium');
+  String get authPasswordStrong => translate('auth_password_strong');
+  String get authPasswordMatch => translate('auth_password_match');
+  String get authProgressLabel => translate('auth_progress_label');
+  String get authLoginCardHint => translate('auth_login_card_hint');
+  String get authAccountTypeLabel => translate('auth_account_type_label');
+  String get authRoleCustomer => translate('auth_role_customer');
+  String get authRoleCustomerSub => translate('auth_role_customer_sub');
+  String get authRoleLibraryOwner => translate('auth_role_library_owner');
+  String get authRoleLibraryOwnerSub =>
+      translate('auth_role_library_owner_sub');
+  String get authLibraryNameLabel => translate('auth_library_name_label');
+  String get authLibraryNameHint => translate('auth_library_name_hint');
+  String get authErrorLibraryNameRequired =>
+      translate('auth_error_library_name_required');
+  String get authLibraryAddressOptionalLabel =>
+      translate('auth_library_address_optional_label');
+  String get authLibraryAddressHint => translate('auth_library_address_hint');
+  String get authSectionLibrary => translate('auth_section_library');
+  String get authSectionLibraryLocation =>
+      translate('auth_section_library_location');
+  String get authOwnerRegisterSuccess =>
+      translate('auth_owner_register_success');
+  String get authOwnerRegisterSubtitle =>
+      translate('auth_owner_register_subtitle');
+  String get commonOptionalTag => translate('common_optional_tag');
+
+  // Library Real Map Picker & Viewer
+  String get mapPickLocationTitle => translate('map_pick_location_title');
+  String get mapPickLocationSubtitle => translate('map_pick_location_subtitle');
+  String get mapPickLocationCta => translate('map_pick_location_cta');
+  String get mapChangeLocationCta => translate('map_change_location_cta');
+  String get mapRemoveLocationCta => translate('map_remove_location_cta');
+  String get mapPickerSheetTitle => translate('map_picker_sheet_title');
+  String get mapPickerInstruction => translate('map_picker_instruction');
+  String get mapSearchPlaceholder => translate('map_search_placeholder');
+  String get mapSearchNoResults => translate('map_search_no_results');
+  String get mapSearchHintsHeader => translate('map_search_hints_header');
+  String get mapSearchTypeHint => translate('map_search_type_hint');
+  String get mapSearchNetworkError => translate('map_search_network_error');
+  String get mapQuickAreasLabel => translate('map_quick_areas_label');
+  String get mapConfirmLocationBtn => translate('map_confirm_location_btn');
+  String get mapSelectedCoordinates => translate('map_selected_coordinates');
+  String get mapLocationPinnedBadge => translate('map_location_pinned_badge');
+  String get mapLibraryLocationHeading =>
+      translate('map_library_location_heading');
+  String get mapViewFullMapBtn => translate('map_view_full_map_btn');
+  String get mapOpenInMapsBtn => translate('map_open_in_maps_btn');
+  String get mapViewerSheetTitle => translate('map_viewer_sheet_title');
+  String get mapOpenExternalError => translate('map_open_external_error');
   String get authErrorNameRequired => translate('auth_error_name_required');
   String get authErrorPhoneRequired => translate('auth_error_phone_required');
   String get authErrorPhoneInvalid => translate('auth_error_phone_invalid');
@@ -201,8 +256,10 @@ class AppLocalizations {
       translate('catalog_books_count_label', {'count': '$count'});
   String get catalogLoadErrorTitle => translate('catalog_load_error_title');
   String get currencySymbol => translate('currency_symbol');
-  String formatPrice(double price) =>
-      '$currencySymbol${price.toStringAsFixed(2)}';
+  String formatPrice(double price) {
+    final formatted = NumberFormat('#,##0.##', 'en').format(price);
+    return '$formatted $currencySymbol';
+  }
 
   // Book Details
   String get bookDetailsTitle => translate('book_details_title');
@@ -334,13 +391,33 @@ class AppLocalizations {
   String get bookFormAuthorLabel => translate('book_form_author_label');
   String get bookFormAuthorHint => translate('book_form_author_hint');
   String get bookFormCategoryLabel => translate('book_form_category_label');
+  String get bookFormCategoryHint => translate('book_form_category_hint');
+  String get bookFormCategoryExistingHint =>
+      translate('book_form_category_existing_hint');
+  String get bookFormCategoryIconLabel =>
+      translate('book_form_category_icon_label');
+  String get bookFormSectionCategory => translate('book_form_section_category');
+  String get bookFormSectionInventory =>
+      translate('book_form_section_inventory');
   String get bookFormQuantityLabel => translate('book_form_quantity_label');
   String get bookFormPriceLabel => translate('book_form_price_label');
+  String get bookFormPriceHint => translate('book_form_price_hint');
   String get bookFormDescriptionLabel =>
       translate('book_form_description_label');
   String get bookFormDescriptionHint => translate('book_form_description_hint');
   String get bookFormCoverUrlLabel => translate('book_form_cover_url_label');
   String get bookFormCoverUrlHint => translate('book_form_cover_url_hint');
+  String get bookFormCoverSectionLabel =>
+      translate('book_form_cover_section_label');
+  String get bookFormCoverUploadTitle =>
+      translate('book_form_cover_upload_title');
+  String get bookFormCoverUploadSubtitle =>
+      translate('book_form_cover_upload_subtitle');
+  String get bookFormCoverChangeBtn => translate('book_form_cover_change_btn');
+  String get bookFormCoverRemoveBtn => translate('book_form_cover_remove_btn');
+  String get bookFormCoverSelectedBadge =>
+      translate('book_form_cover_selected_badge');
+  String get bookFormCoverPickError => translate('book_form_cover_pick_error');
   String get bookFormSubmitAdd => translate('book_form_submit_add');
   String get bookFormSubmitEdit => translate('book_form_submit_edit');
   String bookFormAddedSuccess(String title) =>
@@ -529,6 +606,58 @@ class AppLocalizations {
   String get serverUnreachableHint => translate('server_unreachable_hint');
   String get serverSaveApply => translate('server_save_apply');
   String get serverAppliedToast => translate('server_applied_toast');
+
+  // Payment Methods & Sham Cash Electronic Payment
+  String get paymentMethodCodTitle => translate('payment_method_cod_title');
+  String get paymentMethodCodSubtitle =>
+      translate('payment_method_cod_subtitle');
+  String get paymentMethodShamCashTitle =>
+      translate('payment_method_shamcash_title');
+  String get paymentMethodShamCashSubtitle =>
+      translate('payment_method_shamcash_subtitle');
+  String get shamCashOwnerSectionTitle =>
+      translate('shamcash_owner_section_title');
+  String get shamCashOwnerUploadTitle =>
+      translate('shamcash_owner_upload_title');
+  String get shamCashOwnerUploadSubtitle =>
+      translate('shamcash_owner_upload_subtitle');
+  String get shamCashOwnerChangeBtn => translate('shamcash_owner_change_btn');
+  String get shamCashOwnerRemoveBtn => translate('shamcash_owner_remove_btn');
+  String get shamCashOwnerReadyBadge =>
+      translate('shamcash_owner_ready_badge');
+  String get shamCashOwnerPickError => translate('shamcash_owner_pick_error');
+  String get shamCashCustomerCardTitle =>
+      translate('shamcash_customer_card_title');
+  String get shamCashCustomerTapZoom =>
+      translate('shamcash_customer_tap_zoom');
+  String get shamCashCustomerNotAdded =>
+      translate('shamcash_customer_not_added');
+  String get shamCashRefLabel => translate('shamcash_ref_label');
+  String get shamCashRefHint => translate('shamcash_ref_hint');
+  String get shamCashRefHelper => translate('shamcash_ref_helper');
+  String get shamCashRefRequired => translate('shamcash_ref_required');
+  String get shamCashRefSummaryLabel =>
+      translate('shamcash_ref_summary_label');
+  String get shamCashRefCopyBtn => translate('shamcash_ref_copy_btn');
+  String get shamCashRefCopiedToast => translate('shamcash_ref_copied_toast');
+
+  // Onboarding
+  String get onboardingSkip => translate('onboarding_skip');
+  String get onboardingNext => translate('onboarding_next');
+  String get onboardingStart => translate('onboarding_start');
+  String get onboardingCreateAccount => translate('onboarding_create_account');
+  String get onboardingSlide1Tag => translate('onboarding_slide_1_tag');
+  String get onboardingSlide1Title => translate('onboarding_slide_1_title');
+  String get onboardingSlide1Subtitle =>
+      translate('onboarding_slide_1_subtitle');
+  String get onboardingSlide2Tag => translate('onboarding_slide_2_tag');
+  String get onboardingSlide2Title => translate('onboarding_slide_2_title');
+  String get onboardingSlide2Subtitle =>
+      translate('onboarding_slide_2_subtitle');
+  String get onboardingSlide3Tag => translate('onboarding_slide_3_tag');
+  String get onboardingSlide3Title => translate('onboarding_slide_3_title');
+  String get onboardingSlide3Subtitle =>
+      translate('onboarding_slide_3_subtitle');
 }
 
 class _AppLocalizationsDelegate

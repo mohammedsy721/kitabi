@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -34,27 +36,60 @@ class LocaleState extends Equatable {
   List<Object?> get props => [locale.languageCode, isInitialized];
 }
 
-/// Manages active language (Arabic / English) with instant RTL/LTR switching
+/// Manages active language (Arabic / English) with automatic device-language
+/// detection on first launch, instant RTL/LTR switching from Profile settings,
 /// and persistence via [SharedPreferences].
 class LocaleCubit extends Cubit<LocaleState> {
-  LocaleCubit({SharedPreferences? preferences})
-      : _preferences = preferences,
+  LocaleCubit({
+    SharedPreferences? preferences,
+    List<Locale> Function()? deviceLocalesProvider,
+  })  : _preferences = preferences,
+        _deviceLocalesProvider = deviceLocalesProvider,
         super(
-          const LocaleState(
-            locale: Locale(AppConfig.defaultLocaleCode),
+          LocaleState(
+            locale: Locale(
+              _resolveSystemLanguageCode(deviceLocalesProvider),
+            ),
           ),
         );
 
   SharedPreferences? _preferences;
+  final List<Locale> Function()? _deviceLocalesProvider;
 
-  /// Loads the previously persisted locale from [SharedPreferences].
+  /// Resolves the best matching supported language code from the device's
+  /// preferred locales, falling back to [AppConfig.defaultLocaleCode].
+  static String _resolveSystemLanguageCode(
+    List<Locale> Function()? deviceLocalesProvider,
+  ) {
+    final List<Locale> systemLocales;
+    if (deviceLocalesProvider != null) {
+      systemLocales = deviceLocalesProvider();
+    } else {
+      final dispatcher = ui.PlatformDispatcher.instance;
+      systemLocales = dispatcher.locales.isNotEmpty
+          ? dispatcher.locales
+          : <Locale>[dispatcher.locale];
+    }
+
+    for (final locale in systemLocales) {
+      final code = locale.languageCode.toLowerCase();
+      if (AppConfig.supportedLocaleCodes.contains(code)) {
+        return code;
+      }
+    }
+
+    return AppConfig.defaultLocaleCode;
+  }
+
+  /// Loads the previously persisted locale from [SharedPreferences], or
+  /// defaults to the phone's system language on first launch.
   Future<void> loadSavedLocale() async {
     final prefs = _preferences ??= await SharedPreferences.getInstance();
     final savedCode = prefs.getString(AppConfig.localeStorageKey);
     final resolvedCode =
         savedCode != null && AppConfig.supportedLocaleCodes.contains(savedCode)
             ? savedCode
-            : AppConfig.defaultLocaleCode;
+            : _resolveSystemLanguageCode(_deviceLocalesProvider);
 
     emit(
       LocaleState(

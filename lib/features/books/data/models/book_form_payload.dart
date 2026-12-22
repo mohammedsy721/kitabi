@@ -13,6 +13,8 @@ class BookFormPayload extends Equatable {
     required this.price,
     required this.description,
     this.coverUrl,
+    this.categoryName,
+    this.categoryIconKey,
   });
 
   final String title;
@@ -22,6 +24,8 @@ class BookFormPayload extends Equatable {
   final double price;
   final String description;
   final String? coverUrl;
+  final String? categoryName;
+  final String? categoryIconKey;
 
   factory BookFormPayload.fromBook(BookModel book) {
     return BookFormPayload(
@@ -42,11 +46,29 @@ class BookFormPayload extends Equatable {
     return trimmed;
   }
 
+  /// Returns trimmed `categoryName` or `null` when empty.
+  String? get normalizedCategoryName {
+    final trimmed = categoryName?.trim();
+    if (trimmed == null || trimmed.isEmpty) return null;
+    return trimmed;
+  }
+
+  /// Returns trimmed `categoryIconKey` or `null` when empty.
+  String? get normalizedCategoryIconKey {
+    final trimmed = categoryIconKey?.trim();
+    if (trimmed == null || trimmed.isEmpty) return null;
+    return trimmed;
+  }
+
   Map<String, dynamic> toJson() {
+    final customName = normalizedCategoryName;
+    final customIcon = normalizedCategoryIconKey;
     return <String, dynamic>{
       'title': title.trim(),
       'author': author.trim(),
       'category_id': categoryId,
+      'category_name': ?customName,
+      'category_icon_key': ?customIcon,
       'available_quantity': availableQuantity,
       'price': price,
       'description': description.trim(),
@@ -56,12 +78,14 @@ class BookFormPayload extends Equatable {
 
   @override
   List<Object?> get props => [
-    title,
-    author,
-    categoryId,
-    availableQuantity,
-    price,
-    description,
-    coverUrl,
-  ];
+        title,
+        author,
+        categoryId,
+        availableQuantity,
+        price,
+        description,
+        coverUrl,
+        categoryName,
+        categoryIconKey,
+      ];
 }

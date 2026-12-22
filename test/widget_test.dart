@@ -3,10 +3,13 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:kitabi/core/config/app_config.dart';
+import 'package:kitabi/core/localization/app_localizations.dart';
 import 'package:kitabi/core/localization/ar_strings.dart';
 import 'package:kitabi/core/localization/en_strings.dart';
 import 'package:kitabi/core/localization/locale_cubit.dart';
@@ -15,12 +18,16 @@ import 'package:kitabi/core/network/api_endpoints.dart';
 import 'package:kitabi/core/network/api_exception.dart';
 import 'package:kitabi/core/network/dio_client.dart';
 import 'package:kitabi/core/routing/app_router.dart';
+import 'package:kitabi/core/theme/app_theme.dart';
 import 'package:kitabi/core/widgets/kitabi_widgets.dart';
+import 'package:kitabi/core/widgets/library_map_widgets.dart';
 import 'package:kitabi/features/auth/data/models/user_model.dart';
 import 'package:kitabi/features/auth/data/repositories/mock_auth_repository.dart';
 import 'package:kitabi/features/auth/data/repositories/remote_auth_repository.dart';
 import 'package:kitabi/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:kitabi/features/auth/presentation/cubit/auth_state.dart';
+import 'package:kitabi/features/onboarding/presentation/pages/onboarding_page.dart';
+import 'package:kitabi/features/profile/presentation/screens/profile_screen.dart';
 import 'package:kitabi/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -139,6 +146,37 @@ void main() {
 
       await cubit.close();
       await restored.close();
+    });
+
+    test(
+        'LocaleCubit uses device system language on first launch and prioritizes saved choice',
+        () async {
+      final arabicDeviceCubit = LocaleCubit(
+        deviceLocalesProvider: () => const [Locale('ar', 'SY')],
+      );
+      expect(arabicDeviceCubit.state.languageCode, equals('ar'));
+      await arabicDeviceCubit.loadSavedLocale();
+      expect(arabicDeviceCubit.state.languageCode, equals('ar'));
+      expect(arabicDeviceCubit.state.textDirection, equals(TextDirection.rtl));
+
+      // Unsupported device locale falls back to default ('en')
+      final frenchDeviceCubit = LocaleCubit(
+        deviceLocalesProvider: () => const [Locale('fr', 'FR')],
+      );
+      await frenchDeviceCubit.loadSavedLocale();
+      expect(frenchDeviceCubit.state.languageCode, equals('en'));
+
+      // Explicit switch (e.g. from Profile settings) overrides device locale
+      await arabicDeviceCubit.setLocale(const Locale('en'));
+      final restartedArabicDevice = LocaleCubit(
+        deviceLocalesProvider: () => const [Locale('ar', 'SY')],
+      );
+      await restartedArabicDevice.loadSavedLocale();
+      expect(restartedArabicDevice.state.languageCode, equals('en'));
+
+      await arabicDeviceCubit.close();
+      await frenchDeviceCubit.close();
+      await restartedArabicDevice.close();
     });
   });
 
@@ -447,14 +485,36 @@ void main() {
       );
       await tester.pump();
 
-      // Splash screen renders and checks auth status during 2.8s delay.
+      // Onboarding screen renders Slide 1 without numeric counter (1 / 3 removed)
+      expect(find.byType(OnboardingPage), findsOneWidget);
       expect(find.text(enStrings['app_name_dual']!), findsOneWidget);
+      expect(find.text(enStrings['onboarding_slide_1_title']!), findsOneWidget);
+      expect(find.text('1 / 3'), findsNothing);
+      expect(find.byKey(const ValueKey('onboarding-image-0')), findsOneWidget);
 
-      await tester.pump(AppConfig.splashDuration);
-      await tester.pump(const Duration(milliseconds: 500));
+      // Step through all 3 onboarding slides with 3D book-page turns -> Get Started -> /login
+      await tester.tap(find.byKey(const ValueKey('onboarding-next-btn')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 620));
+      expect(find.text(enStrings['onboarding_slide_2_title']!), findsOneWidget);
+      expect(find.text('2 / 3'), findsNothing);
 
-      // Routed to /login because unauthenticated
+      await tester.tap(find.byKey(const ValueKey('onboarding-next-btn')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 620));
+      expect(find.text(enStrings['onboarding_slide_3_title']!), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('onboarding-register-btn')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const ValueKey('onboarding-start-btn')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 480));
+
+      // Routed to /login after completing onboarding
       expect(find.text(enStrings['auth_login_welcome']!), findsOneWidget);
+      expect(find.byType(LanguageToggleButton), findsNothing);
 
       // Tap "Fill Borrower" demo chip & sign in
       final fillBorrower = find.text(enStrings['auth_fill_borrower']!);
@@ -584,8 +644,15 @@ void main() {
         ),
       );
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
 
-      await tester.pump(AppConfig.splashDuration);
+      // Onboarding MUST stay on screen and NOT auto-jump away even with a saved token!
+      expect(find.byType(OnboardingPage), findsOneWidget);
+
+      // Tapping Skip completes onboarding and restores the saved Owner session into /home
+      await tester.tap(find.byKey(const ValueKey('onboarding-skip-btn')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
       await tester.pump(const Duration(milliseconds: 500));
       // Allow MockBooksRepository (400ms) + BookCard flutter_animate timers to settle.
       await tester.pump(const Duration(milliseconds: 500));
@@ -655,8 +722,18 @@ void main() {
       await tester.pump(const Duration(milliseconds: 750));
 
       expect(find.text(enStrings['auth_register_title']!), findsOneWidget);
+      expect(find.byType(LanguageToggleButton), findsNothing);
+      // Borrower role shows only 4 fields (no location or payment field).
+      expect(
+        find.widgetWithText(KitabiTextField, enStrings['auth_location_label']!),
+        findsNothing,
+      );
+      expect(
+        find.widgetWithText(KitabiTextField, enStrings['auth_payment_label']!),
+        findsNothing,
+      );
 
-      // Fill registration form
+      // Fill borrower registration form (4 fields only)
       Future<void> fill(String label, String text) async {
         final field = find.widgetWithText(KitabiTextField, label);
         await tester.ensureVisible(field);
@@ -667,8 +744,6 @@ void main() {
 
       await fill(enStrings['auth_full_name_label']!, 'Nour Al-Huda');
       await fill(enStrings['auth_phone_label']!, '0955555555');
-      await fill(enStrings['auth_location_label']!, 'Damascus - Malki');
-      await fill(enStrings['auth_payment_label']!, 'Cash on Delivery');
       await fill(enStrings['auth_password_label']!, 'secret123');
       await fill(enStrings['auth_confirm_password_label']!, 'secret123');
 
@@ -685,11 +760,296 @@ void main() {
       await tester.pump(const Duration(milliseconds: 450));
 
       expect(authCubit.state, isA<Authenticated>());
+      expect(authCubit.currentUser?.role, equals(UserRole.borrower));
       expect(find.text(enStrings['nav_library']!), findsOneWidget);
       expect(find.text(enStrings['auth_register_success']!), findsOneWidget);
 
       await authCubit.close();
       await localeCubit.close();
     });
+
+    testWidgets(
+        'Register screen allows Library Owner signup with optional address and real map pin is configured in Owner Profile settings',
+        (tester) async {
+      await tester.binding.setSurfaceSize(const Size(360, 690));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final storage = _FakeSecureStorage();
+      final localeCubit = LocaleCubit();
+      await localeCubit.loadSavedLocale();
+      final authRepo = MockAuthRepository(
+        secureStorage: storage,
+        localeProvider: () => localeCubit.state.languageCode,
+        simulatedDelay: const Duration(milliseconds: 30),
+      );
+      final authCubit = AuthCubit(
+        authRepository: authRepo,
+        localeProvider: () => localeCubit.state.languageCode,
+      );
+
+      final refreshStream = GoRouterRefreshStream(authCubit.stream);
+      addTearDown(refreshStream.dispose);
+      final router = AppRouter.createRouter(
+        authCubit: authCubit,
+        refreshListenable: refreshStream,
+        initialLocation: AppRoutes.register,
+      );
+
+      await tester.pumpWidget(
+        KitabiApp(
+          localeCubit: localeCubit,
+          authRepository: authRepo,
+          authCubit: authCubit,
+          router: router,
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+
+      // Switch account type to Library Owner
+      final ownerOption = find.byKey(const ValueKey('register-role-owner'));
+      await tester.ensureVisible(ownerOption);
+      await tester.tap(ownerOption);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+
+      expect(
+        find.widgetWithText(
+          KitabiTextField,
+          enStrings['auth_library_name_label']!,
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.widgetWithText(
+          KitabiTextField,
+          enStrings['auth_library_address_optional_label']!,
+        ),
+        findsOneWidget,
+      );
+      // Real map location picker is NOT shown on RegisterScreen; it belongs in Profile settings.
+      expect(find.byKey(const ValueKey('register-pick-map-btn')), findsNothing);
+      expect(find.byType(LibraryMapPreviewCard), findsNothing);
+
+      Future<void> fill(String label, String text) async {
+        final field = find.widgetWithText(KitabiTextField, label);
+        await tester.ensureVisible(field);
+        await tester.pump();
+        await tester.enterText(field, text);
+        await tester.pump();
+      }
+
+      // Fill required owner fields, leave library address intentionally blank (optional)
+      await fill(enStrings['auth_library_name_label']!, 'Al-Noor Bookshop');
+      await fill(enStrings['auth_phone_label']!, '0966666666');
+      await fill(enStrings['auth_password_label']!, 'ownerPass123');
+      await fill(enStrings['auth_confirm_password_label']!, 'ownerPass123');
+
+      final createBtn = find.text(enStrings['auth_register']!);
+      await tester.ensureVisible(createBtn);
+      await tester.pump();
+      await tester.tap(createBtn);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 120));
+      await tester.pump(const Duration(milliseconds: 450));
+      await tester.pump(const Duration(milliseconds: 450));
+      await tester.pump(const Duration(milliseconds: 450));
+
+      expect(authCubit.state, isA<Authenticated>());
+      expect(authCubit.currentUser?.role, equals(UserRole.owner));
+      expect(authCubit.currentUser?.name, equals('Al-Noor Bookshop'));
+      expect(authCubit.currentUser?.location, isNull);
+      expect(authCubit.currentUser?.hasMapLocation, isFalse);
+      expect(find.text(enStrings['nav_inventory']!), findsOneWidget);
+      expect(
+        find.text(enStrings['auth_owner_register_success']!),
+        findsOneWidget,
+      );
+
+      // Dismiss the welcome SnackBar (which floats over the bottom nav bar)
+      // then switch to Owner Profile settings and pin the real library location.
+      ScaffoldMessenger.of(tester.element(find.byType(Scaffold).first))
+          .removeCurrentSnackBar();
+      await tester.pump();
+      await tester.tap(find.text(enStrings['nav_profile']!));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 450));
+      await tester.pump(const Duration(milliseconds: 450));
+
+      final profilePickMapBtn =
+          find.byKey(const ValueKey('profile-pick-map-btn'));
+      await tester.ensureVisible(profilePickMapBtn);
+      await tester.pump();
+      await tester.tap(profilePickMapBtn);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 450));
+
+      final mapSearchField =
+          find.byKey(const ValueKey('map-picker-search-field'));
+      expect(mapSearchField, findsOneWidget);
+      await tester.enterText(mapSearchField, 'Aleppo');
+      await tester.pump(const Duration(milliseconds: 420));
+
+      final firstSuggestion = find.byKey(const ValueKey('map-suggestion-0'));
+      expect(firstSuggestion, findsOneWidget);
+      await tester.tap(firstSuggestion);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final confirmMapBtn =
+          find.byKey(const ValueKey('confirm-map-location-btn'));
+      expect(confirmMapBtn, findsOneWidget);
+      await tester.tap(confirmMapBtn);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 120));
+      await tester.pump(const Duration(milliseconds: 450));
+
+      expect(authCubit.currentUser?.hasMapLocation, isTrue);
+      expect(authCubit.currentUser?.latitude, closeTo(36.2021, 0.01));
+      expect(authCubit.currentUser?.longitude, closeTo(37.1343, 0.01));
+      expect(find.byType(LibraryMapPreviewCard), findsOneWidget);
+
+      await authCubit.close();
+      await localeCubit.close();
+    });
+
+    testWidgets(
+      'Library Owner uploads and removes Sham Cash account image in Profile settings',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(360, 690));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        final storage = _FakeSecureStorage();
+        final localeCubit = LocaleCubit();
+        final authRepo = MockAuthRepository(
+          secureStorage: storage,
+          localeProvider: () => 'ar',
+          simulatedDelay: Duration.zero,
+        );
+        final authCubit = AuthCubit(
+          authRepository: authRepo,
+          localeProvider: () => 'ar',
+        );
+        addTearDown(() async {
+          await authCubit.close();
+          await localeCubit.close();
+        });
+
+        await tester.pumpWidget(
+          MultiBlocProvider(
+            providers: [
+              BlocProvider<LocaleCubit>.value(value: localeCubit),
+              BlocProvider<AuthCubit>.value(value: authCubit),
+            ],
+            child: MaterialApp(
+              locale: const Locale('ar'),
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: const [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              theme: KitabiTheme.light(const Locale('ar')),
+              home: Scaffold(
+                body: ProfileScreen(
+                  shamCashImagePicker: () async =>
+                      '/storage/emulated/0/Pictures/shamcash_qr.png',
+                ),
+              ),
+            ),
+          ),
+        );
+
+        // Sign in as demo Owner inside FakeAsync and pump frames
+        authCubit.login(phone: '0922222222', password: 'password123');
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.pump(const Duration(milliseconds: 500));
+
+        expect(authCubit.currentUser?.isOwner, isTrue);
+        expect(authCubit.currentUser?.hasShamCashImage, isFalse);
+
+        final pickShamCashBtn = find.byKey(
+          const ValueKey('profile-pick-shamcash-btn'),
+        );
+        await tester.ensureVisible(pickShamCashBtn);
+        await tester.pump();
+        await tester.tap(pickShamCashBtn);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 450));
+
+        expect(authCubit.currentUser?.hasShamCashImage, isTrue);
+        expect(
+          authCubit.currentUser?.shamCashImageUrl,
+          equals('/storage/emulated/0/Pictures/shamcash_qr.png'),
+        );
+        expect(
+          find.text(arStrings['shamcash_owner_ready_badge']!),
+          findsOneWidget,
+        );
+
+        // Remove Sham Cash image cleanly
+        final clearShamCashBtn = find.byKey(
+          const ValueKey('profile-clear-shamcash-btn'),
+        );
+        await tester.ensureVisible(clearShamCashBtn);
+        await tester.pump();
+        await tester.tap(clearShamCashBtn);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 450));
+        await tester.pump(const Duration(seconds: 5));
+
+        expect(authCubit.currentUser?.hasShamCashImage, isFalse);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'Arabic RTL Onboarding renders all 3 illustrated slides cleanly at 360x690 and Skip opens Login',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(360, 690));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        final storage = _FakeSecureStorage();
+        final localeCubit = LocaleCubit();
+        await localeCubit.setLocale(const Locale('ar'));
+        final authRepo = MockAuthRepository(
+          secureStorage: storage,
+          localeProvider: () => localeCubit.state.languageCode,
+          simulatedDelay: Duration.zero,
+        );
+        final authCubit = AuthCubit(
+          authRepository: authRepo,
+          localeProvider: () => localeCubit.state.languageCode,
+        );
+        addTearDown(() async {
+          await authCubit.close();
+          await localeCubit.close();
+        });
+
+        await tester.pumpWidget(
+          KitabiApp(
+            localeCubit: localeCubit,
+            authRepository: authRepo,
+            authCubit: authCubit,
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+
+        expect(find.byType(OnboardingPage), findsOneWidget);
+        expect(find.text(arStrings['onboarding_slide_1_title']!), findsOneWidget);
+        expect(find.byKey(const ValueKey('onboarding-skip-btn')), findsOneWidget);
+
+        // Tap Skip -> navigates straight to Arabic Login screen
+        await tester.tap(find.byKey(const ValueKey('onboarding-skip-btn')));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 450));
+
+        expect(find.text(arStrings['auth_login_welcome']!), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

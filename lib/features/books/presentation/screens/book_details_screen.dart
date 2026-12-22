@@ -1,24 +1,29 @@
+import 'dart:io';
 import 'dart:ui';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../../../core/config/app_config.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/routing/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/kitabi_widgets.dart';
+import '../../../../core/widgets/library_map_widgets.dart';
+import '../../../../core/widgets/sham_cash_widgets.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../favorites/presentation/cubit/favorites_cubit.dart';
 import '../../../favorites/presentation/cubit/favorites_state.dart';
+import '../../../orders/data/models/order_enums.dart';
 import '../../../orders/presentation/cubit/borrow_cart_cubit.dart';
 import '../../data/models/book_model.dart';
 import '../cubit/books_cubit.dart';
 import '../widgets/book_card.dart';
-import '../widgets/quick_stock_sheet.dart';
 
 /// Detailed warm-paper presentation of a single [BookModel], featuring a
 /// collapsible blurred-parchment [SliverAppBar] with Hero cover art, live
@@ -37,10 +42,19 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
   BookModel? _book;
   bool _isLoading = false;
   bool _notFound = false;
+  late final TextEditingController _shamCashRefController;
 
   @override
   void initState() {
     super.initState();
+    String initialRef = '';
+    try {
+      initialRef = context.read<BorrowCartCubit>().state.transactionReference;
+    } catch (_) {
+      initialRef = '';
+    }
+    _shamCashRefController = TextEditingController(text: initialRef);
+
     if (widget.initialBook != null) {
       _book = widget.initialBook;
     } else {
@@ -57,6 +71,12 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
         favoritesCubit.loadFavorites();
       }
     });
+  }
+
+  @override
+  void dispose() {
+    _shamCashRefController.dispose();
+    super.dispose();
   }
 
   @override
@@ -599,6 +619,75 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                   ],
                 ),
               ),
+
+              // 5) Real Library Location Card (visible to customers & owners)
+              if (book.hasLibraryInfo) ...[
+                const SizedBox(height: 22),
+                StaggeredListItem(
+                  index: 4,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.mapLibraryLocationHeading,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: palette.espressoBrown,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      LibraryLocationCard(
+                        libraryName: book.libraryName,
+                        libraryAddress: book.libraryLocation,
+                        latitude: book.libraryLatitude,
+                        longitude: book.libraryLongitude,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+
+              // 6) Preferred Payment Method Selector (Borrowers only)
+              if (!isOwner) ...[
+                const SizedBox(height: 22),
+                StaggeredListItem(
+                  index: 5,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.authPaymentLabel,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: palette.espressoBrown,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      KitabiCard(
+                        animateEntrance: false,
+                        padding: const EdgeInsets.all(16),
+                        child: PaymentMethodSelectorSection(
+                          selectedMethod: context.select<
+                              BorrowCartCubit,
+                              OrderPaymentMethod
+                          >((cubit) => cubit.state.selectedPaymentMethod),
+                          onMethodChanged: (method) => context
+                              .read<BorrowCartCubit>()
+                              .setPaymentMethod(method),
+                          ownerShamCashImageUrl:
+                              book.resolvedLibraryShamCashImageUrl,
+                          libraryName: book.libraryName,
+                          transactionRefController: _shamCashRefController,
+                          onTransactionRefChanged: (value) => context
+                              .read<BorrowCartCubit>()
+                              .setTransactionReference(value),
+                          requireTransactionRef: false,
+                          keyPrefix: 'book',
+                          showHeader: false,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -639,12 +728,19 @@ class _BlurredHeroCoverBackdrop extends StatelessWidget {
             opacity: 0.28,
             child: ImageFiltered(
               imageFilter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-              child: CachedNetworkImage(
-                imageUrl: trimmedCover,
-                fit: BoxFit.cover,
-                placeholder: (context, url) => const SizedBox.shrink(),
-                errorWidget: (context, url, error) => const SizedBox.shrink(),
-              ),
+              child: !kIsWeb && AppConfig.isLocalFilePath(trimmedCover)
+                  ? Image.file(
+                      File(AppConfig.toLocalFilePath(trimmedCover)),
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                    )
+                  : CachedNetworkImage(
+                      imageUrl: trimmedCover,
+                      fit: BoxFit.cover,
+                      placeholder: (context, url) => const SizedBox.shrink(),
+                      errorWidget: (context, url, error) =>
+                          const SizedBox.shrink(),
+                    ),
             ),
           ),
         DecoratedBox(
@@ -1029,40 +1125,17 @@ class _StickyBottomActionBar extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: KitabiAnimatedButton(
-                                key: const ValueKey('book-details-edit-btn'),
-                                label: l10n.bookDetailsEditBtn,
-                                leadingIcon: PhosphorIconsRegular.pencilSimple,
-                                variant: KitabiButtonVariant.secondary,
-                                height: 46,
-                                expanded: true,
-                                onPressed: () => context.push(
-                                  AppRoutes.editBookPath(book.id),
-                                  extra: book,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: KitabiAnimatedButton(
-                                key: const ValueKey(
-                                  'book-details-quick-stock-btn',
-                                ),
-                                label: l10n.bookDetailsQuickStockBtn,
-                                leadingIcon:
-                                    PhosphorIconsRegular.slidersHorizontal,
-                                height: 46,
-                                expanded: true,
-                                onPressed: () => QuickStockSheet.show(
-                                  context,
-                                  book: book,
-                                ),
-                              ),
-                            ),
-                          ],
+                        KitabiAnimatedButton(
+                          key: const ValueKey('book-details-edit-btn'),
+                          label: l10n.bookDetailsEditBtn,
+                          leadingIcon: PhosphorIconsRegular.pencilSimple,
+                          height: 48,
+                          expanded: true,
+                          enableShimmer: false,
+                          onPressed: () => context.push(
+                            AppRoutes.editBookPath(book.id),
+                            extra: book,
+                          ),
                         ),
                       ],
                     )

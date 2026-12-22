@@ -113,8 +113,11 @@ class MockAuthRepository implements AuthRepository {
     required String name,
     required String phone,
     required String password,
+    UserRole role = UserRole.borrower,
     String? location,
     String? paymentInfo,
+    double? latitude,
+    double? longitude,
   }) async {
     await Future<void>.delayed(simulatedDelay);
     await _hydrateMockUsers();
@@ -146,14 +149,23 @@ class MockAuthRepository implements AuthRepository {
         ) +
         1;
 
+    final normalizedLocation = location?.trim();
+    final normalizedPayment = paymentInfo?.trim();
+
     final newRecord = <String, dynamic>{
       'id': nextId,
       'name': name.trim(),
       'phone': normalizedPhone,
       'password': password,
-      'role': UserRole.borrower.apiValue,
-      'location': location?.trim(),
-      'payment_info': paymentInfo?.trim(),
+      'role': role.apiValue,
+      'location': (normalizedLocation == null || normalizedLocation.isEmpty)
+          ? null
+          : normalizedLocation,
+      'payment_info': (normalizedPayment == null || normalizedPayment.isEmpty)
+          ? null
+          : normalizedPayment,
+      'latitude': latitude,
+      'longitude': longitude,
       'avatar_url': null,
       'created_at': DateTime.now().toIso8601String(),
     };
@@ -206,6 +218,11 @@ class MockAuthRepository implements AuthRepository {
     required String name,
     String? location,
     String? paymentInfo,
+    double? latitude,
+    double? longitude,
+    bool clearCoordinates = false,
+    String? shamCashImageUrl,
+    bool clearShamCashImage = false,
   }) async {
     await Future<void>.delayed(simulatedDelay);
     await _hydrateMockUsers();
@@ -226,13 +243,31 @@ class MockAuthRepository implements AuthRepository {
     final userId = current['id'] as int;
     Map<String, dynamic>? updatedRecord;
 
+    final normalizedLocation = location?.trim();
+    final normalizedPayment = paymentInfo?.trim();
+    final normalizedShamCash = shamCashImageUrl?.trim();
+
     final updatedUsers = _database.users.value.map((record) {
       if (record['id'] != userId) return record;
       updatedRecord = <String, dynamic>{
         ...record,
         'name': name.trim(),
-        'location': location?.trim(),
-        'payment_info': paymentInfo?.trim(),
+        'location': (normalizedLocation == null || normalizedLocation.isEmpty)
+            ? null
+            : normalizedLocation,
+        'payment_info':
+            (normalizedPayment == null || normalizedPayment.isEmpty)
+                ? null
+                : normalizedPayment,
+        'latitude':
+            clearCoordinates ? null : (latitude ?? record['latitude']),
+        'longitude':
+            clearCoordinates ? null : (longitude ?? record['longitude']),
+        'sham_cash_image_url': clearShamCashImage
+            ? null
+            : ((normalizedShamCash != null && normalizedShamCash.isNotEmpty)
+                  ? normalizedShamCash
+                  : record['sham_cash_image_url']),
       };
       return updatedRecord!;
     }).toList();

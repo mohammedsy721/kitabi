@@ -32,6 +32,9 @@ class UserModel extends Equatable {
     this.location,
     this.paymentInfo,
     this.avatarUrl,
+    this.shamCashImageUrl,
+    this.latitude,
+    this.longitude,
   });
 
   final int id;
@@ -41,11 +44,19 @@ class UserModel extends Equatable {
   final String? location;
   final String? paymentInfo;
   final String? avatarUrl;
+  final String? shamCashImageUrl;
+  final double? latitude;
+  final double? longitude;
   final DateTime createdAt;
 
   bool get isOwner => role == UserRole.owner;
   bool get isBorrower => role == UserRole.borrower;
+  bool get hasMapLocation => latitude != null && longitude != null;
+  bool get hasShamCashImage =>
+      resolvedShamCashImageUrl != null && resolvedShamCashImageUrl!.isNotEmpty;
   String? get resolvedAvatarUrl => AppConfig.resolveMediaUrl(avatarUrl);
+  String? get resolvedShamCashImageUrl =>
+      AppConfig.resolveMediaUrl(shamCashImageUrl);
 
   /// Generates 1-2 clean monogram initials for avatar badges across Arabic & English.
   String get initials {
@@ -71,18 +82,34 @@ class UserModel extends Equatable {
     final rawLocation = json['location']?.toString().trim();
     final rawPayment =
         (json['payment_info'] ?? json['paymentInfo'])?.toString().trim();
+    final parsedLat = JsonParsers.parseNullableDouble(
+      json['latitude'] ?? json['lat'] ?? json['library_latitude'],
+    );
+    final parsedLng = JsonParsers.parseNullableDouble(
+      json['longitude'] ?? json['lng'] ?? json['library_longitude'],
+    );
 
     return UserModel(
       id: parsedId,
       name: json['name']?.toString().trim() ?? '',
       phone: json['phone']?.toString().trim() ?? '',
       role: UserRole.fromValue(json['role']),
-      location: (rawLocation == null || rawLocation.isEmpty) ? null : rawLocation,
+      location:
+          (rawLocation == null || rawLocation.isEmpty) ? null : rawLocation,
       paymentInfo:
           (rawPayment == null || rawPayment.isEmpty) ? null : rawPayment,
       avatarUrl: AppConfig.resolveMediaUrl(
         (json['avatar_url'] ?? json['avatarUrl'])?.toString(),
       ),
+      shamCashImageUrl: AppConfig.resolveMediaUrl(
+        (json['sham_cash_image_url'] ??
+                json['shamCashImageUrl'] ??
+                json['sham_cash_qr'] ??
+                json['shamCashQr'])
+            ?.toString(),
+      ),
+      latitude: parsedLat,
+      longitude: parsedLng,
       createdAt: parsedCreatedAt,
     );
   }
@@ -96,6 +123,9 @@ class UserModel extends Equatable {
       'location': location,
       'payment_info': paymentInfo,
       'avatar_url': avatarUrl,
+      'sham_cash_image_url': ?shamCashImageUrl,
+      'latitude': latitude,
+      'longitude': longitude,
       'created_at': createdAt.toIso8601String(),
     };
   }
@@ -108,10 +138,15 @@ class UserModel extends Equatable {
     String? location,
     String? paymentInfo,
     String? avatarUrl,
+    String? shamCashImageUrl,
+    double? latitude,
+    double? longitude,
     DateTime? createdAt,
     bool clearLocation = false,
     bool clearPaymentInfo = false,
     bool clearAvatarUrl = false,
+    bool clearShamCashImage = false,
+    bool clearCoordinates = false,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -121,6 +156,11 @@ class UserModel extends Equatable {
       location: clearLocation ? null : (location ?? this.location),
       paymentInfo: clearPaymentInfo ? null : (paymentInfo ?? this.paymentInfo),
       avatarUrl: clearAvatarUrl ? null : (avatarUrl ?? this.avatarUrl),
+      shamCashImageUrl: clearShamCashImage
+          ? null
+          : (shamCashImageUrl ?? this.shamCashImageUrl),
+      latitude: clearCoordinates ? null : (latitude ?? this.latitude),
+      longitude: clearCoordinates ? null : (longitude ?? this.longitude),
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -134,6 +174,9 @@ class UserModel extends Equatable {
         location,
         paymentInfo,
         avatarUrl,
+        shamCashImageUrl,
+        latitude,
+        longitude,
         createdAt,
       ];
 }

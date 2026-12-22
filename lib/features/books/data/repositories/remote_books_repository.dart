@@ -1,3 +1,9 @@
+import 'dart:io';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+
+import '../../../../core/config/app_config.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_response.dart';
 import '../../../../core/network/dio_client.dart';
@@ -44,9 +50,10 @@ class RemoteBooksRepository implements BooksRepository {
 
   @override
   Future<BookModel> addBook(BookFormPayload payload) async {
+    final data = await _buildRequestBody(payload);
     final response = await _dioClient.post<dynamic>(
       ApiEndpoints.ownerBooks,
-      data: payload.toJson(),
+      data: data,
     );
     final map = extractData(response.data, fallbackKey: 'book');
     return BookModel.fromJson(map);
@@ -54,12 +61,56 @@ class RemoteBooksRepository implements BooksRepository {
 
   @override
   Future<BookModel> updateBook(int bookId, BookFormPayload payload) async {
-    final response = await _dioClient.put<dynamic>(
-      ApiEndpoints.ownerBookDetail(bookId),
-      data: payload.toJson(),
-    );
+    final coverPath = payload.normalizedCoverUrl;
+    final isLocalUpload =
+        !kIsWeb && coverPath != null && AppConfig.isLocalFilePath(coverPath);
+
+    final Response<dynamic> response;
+    if (isLocalUpload) {
+      final formData = await _buildMultipartPayload(
+        payload,
+        localCoverPath: coverPath,
+        methodOverride: 'PUT',
+      );
+      response = await _dioClient.post<dynamic>(
+        ApiEndpoints.ownerBookDetail(bookId),
+        data: formData,
+      );
+    } else {
+      response = await _dioClient.put<dynamic>(
+        ApiEndpoints.ownerBookDetail(bookId),
+        data: payload.toJson(),
+      );
+    }
     final map = extractData(response.data, fallbackKey: 'book');
     return BookModel.fromJson(map);
+  }
+
+  Future<dynamic> _buildRequestBody(BookFormPayload payload) async {
+    final coverPath = payload.normalizedCoverUrl;
+    if (!kIsWeb && coverPath != null && AppConfig.isLocalFilePath(coverPath)) {
+      return _buildMultipartPayload(payload, localCoverPath: coverPath);
+    }
+    return payload.toJson();
+  }
+
+  Future<FormData> _buildMultipartPayload(
+    BookFormPayload payload, {
+    required String localCoverPath,
+    String? methodOverride,
+  }) async {
+    final fields = Map<String, dynamic>.from(payload.toJson())
+      ..remove('cover_url');
+    if (methodOverride != null) {
+      fields['_method'] = methodOverride;
+    }
+
+    final resolvedPath = AppConfig.toLocalFilePath(localCoverPath);
+    final file = File(resolvedPath);
+    if (await file.exists()) {
+      fields['cover_image'] = await MultipartFile.fromFile(resolvedPath);
+    }
+    return FormData.fromMap(fields);
   }
 
   @override

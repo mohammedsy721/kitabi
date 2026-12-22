@@ -121,8 +121,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
                                 ),
                                 const SizedBox(width: 8),
                                 const NotificationBellButton(),
-                                const SizedBox(width: 8),
-                                const LanguageToggleButton(),
                               ],
                             ),
                             const SizedBox(height: 16),
@@ -250,7 +248,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                                 child: _AnimatedKpiCard(
                                   key: const ValueKey('reports-kpi-value'),
                                   index: 2,
-                                  icon: PhosphorIconsRegular.currencyDollar,
+                                  icon: PhosphorIconsRegular.coins,
                                   label: l10n.reportsKpiTotalValue,
                                   numericValue: summary.totalValue,
                                   formatValue: l10n.formatPrice,
@@ -331,12 +329,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
             ),
             actions: const [
               Padding(
-                padding: EdgeInsetsDirectional.only(end: 8),
-                child: NotificationBellButton(),
-              ),
-              Padding(
                 padding: EdgeInsetsDirectional.only(end: 12),
-                child: LanguageToggleButton(),
+                child: NotificationBellButton(),
               ),
             ],
           ),

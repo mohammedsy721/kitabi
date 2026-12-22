@@ -158,8 +158,6 @@ class OwnerOrdersScreen extends StatelessWidget {
                             ),
                             const SizedBox(width: 8),
                             const NotificationBellButton(),
-                            const SizedBox(width: 8),
-                            const LanguageToggleButton(),
                           ],
                         ),
                         const SizedBox(height: 14),

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/localization/app_localizations.dart';
@@ -512,6 +513,25 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                 ),
                               ),
                               const SizedBox(height: 12),
+                              if (order.hasTransactionReference) ...[
+                                _TransactionReferenceBanner(
+                                  reference: order.transactionReference!,
+                                  onCopy: () {
+                                    Clipboard.setData(
+                                      ClipboardData(
+                                        text: order!.transactionReference!,
+                                      ),
+                                    );
+                                    _showSnackBar(
+                                      context,
+                                      message: l10n.shamCashRefCopiedToast,
+                                      icon: PhosphorIconsRegular.copy,
+                                      backgroundColor: palette.espressoBrown,
+                                    );
+                                  },
+                                ),
+                                const SizedBox(height: 12),
+                              ],
                               PaymentStatusToggle(
                                 key: const ValueKey(
                                   'order-details-payment-toggle',
@@ -670,10 +690,38 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                             ),
                             const SizedBox(height: 10),
                             _SummaryInfoRow(
-                              icon: PhosphorIconsRegular.wallet,
+                              icon: order.paymentMethod.icon,
                               label: l10n.authPaymentLabel,
-                              value: order.paymentInfo,
+                              value: order.hasTransactionReference
+                                  ? order.paymentMethod.localizedLabel(l10n)
+                                  : (order.paymentInfo.isNotEmpty
+                                        ? order.paymentInfo
+                                        : order.paymentMethod.localizedLabel(
+                                            l10n,
+                                          )),
                             ),
+                            if (order.hasTransactionReference) ...[
+                              const SizedBox(height: 10),
+                              _TransactionReferenceBanner(
+                                key: const ValueKey(
+                                  'order-details-transaction-ref',
+                                ),
+                                reference: order.transactionReference!,
+                                onCopy: () {
+                                  Clipboard.setData(
+                                    ClipboardData(
+                                      text: order!.transactionReference!,
+                                    ),
+                                  );
+                                  _showSnackBar(
+                                    context,
+                                    message: l10n.shamCashRefCopiedToast,
+                                    icon: PhosphorIconsRegular.copy,
+                                    backgroundColor: palette.espressoBrown,
+                                  );
+                                },
+                              ),
+                            ],
                             const SizedBox(height: 12),
                             Divider(color: palette.parchmentBorder),
                             const SizedBox(height: 12),
@@ -1114,6 +1162,116 @@ class _SummaryInfoRow extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _TransactionReferenceBanner extends StatelessWidget {
+  const _TransactionReferenceBanner({
+    super.key,
+    required this.reference,
+    required this.onCopy,
+  });
+
+  final String reference;
+  final VoidCallback onCopy;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.kitabiColors;
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: palette.honeyGoldSoft.withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: palette.honeyGold.withValues(alpha: 0.55),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: palette.warmIvory,
+              borderRadius: BorderRadius.circular(9),
+            ),
+            alignment: Alignment.center,
+            child: Icon(
+              PhosphorIconsRegular.hash,
+              size: 16,
+              color: palette.espressoBrown,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.shamCashRefSummaryLabel,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: palette.mutedSepia,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Text(
+                    reference,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: palette.espressoDark,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Material(
+            color: palette.warmIvory,
+            borderRadius: BorderRadius.circular(9),
+            child: InkWell(
+              onTap: onCopy,
+              borderRadius: BorderRadius.circular(9),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(9),
+                  border: Border.all(color: palette.parchmentBorder),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      PhosphorIconsRegular.copy,
+                      size: 13,
+                      color: palette.espressoBrown,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      l10n.shamCashRefCopyBtn,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: palette.espressoBrown,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

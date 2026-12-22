@@ -215,8 +215,6 @@ class _FavoritesHeader extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 10),
-          const LanguageToggleButton(),
         ],
       ),
     ).animate().fadeIn(duration: const Duration(milliseconds: 280));

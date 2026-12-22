@@ -915,5 +915,133 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets(
+      'Customer selects Electronic Payment (Sham Cash) on Book & Cart, views Owner Sham Cash account image, and sends required transaction reference number',
+      (tester) async {
+        final harness = await _mountKitabiApp(tester, initialLocale: 'ar');
+
+        // Simulate Library Owner (id=2) having uploaded their Sham Cash account image
+        final updatedUsers = MockDatabase.instance.users.value.map((u) {
+          if (u['id'] != 2) return u;
+          return <String, dynamic>{
+            ...u,
+            'sham_cash_image_url': '/storage/emulated/0/Pictures/owner_shamcash.png',
+          };
+        }).toList();
+        MockDatabase.instance.users.value = updatedUsers;
+
+        await _signInBorrower(tester, strings: arStrings);
+
+        // Verify catalog books hydrated the owner's Sham Cash image
+        final hydratedBook1 = harness.booksCubit.findCachedBookById(1)!;
+        expect(hydratedBook1.hasLibraryShamCashImage, isTrue);
+
+        // 1. Open Book Details -> scroll to Preferred Payment Method
+        await tester.tap(find.text('قواعد العشق الأربعون'));
+        await tester.pump(const Duration(milliseconds: 450));
+        await tester.pump(const Duration(milliseconds: 450));
+
+        final detailsScrollable = find
+            .descendant(
+              of: find.byType(CustomScrollView),
+              matching: find.byType(Scrollable),
+            )
+            .first;
+        final bookShamCashOption = find.byKey(
+          const ValueKey('book-payment-shamcash'),
+        );
+        await tester.scrollUntilVisible(
+          bookShamCashOption,
+          160,
+          scrollable: detailsScrollable,
+        );
+        await tester.pump();
+
+        // Both options are shown: Cash on Delivery & Electronic Payment (Sham Cash)
+        expect(
+          find.byKey(const ValueKey('book-payment-cod')),
+          findsOneWidget,
+        );
+        expect(bookShamCashOption, findsOneWidget);
+
+        // Select Electronic Payment (Sham Cash) -> Owner's Sham Cash image appears
+        await tester.tap(bookShamCashOption);
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(
+          find.byKey(const ValueKey('book-shamcash-image')),
+          findsOneWidget,
+        );
+
+        // Enter operation reference number on BookDetails
+        final bookRefField = find.byKey(
+          const ValueKey('book-shamcash-ref-field'),
+        );
+        await tester.scrollUntilVisible(
+          bookRefField,
+          140,
+          scrollable: detailsScrollable,
+        );
+        await tester.pump();
+        await tester.enterText(bookRefField, 'SC-994422');
+        await tester.pump();
+
+        // 2. Borrow book -> open Cart -> verify Sham Cash choice, image & ref synced!
+        await tester.tap(find.byKey(const ValueKey('book-details-borrow-cta')));
+        await tester.pump(const Duration(milliseconds: 150));
+        await _drainTimers(tester);
+
+        await tester.tap(find.byKey(const ValueKey('book-details-borrow-cta')));
+        await tester.pump(const Duration(milliseconds: 450));
+        await tester.pump(const Duration(milliseconds: 450));
+
+        final cartRefField = find.byKey(
+          const ValueKey('cart-shamcash-ref-field'),
+        );
+        await tester.ensureVisible(cartRefField);
+        await tester.pump();
+        expect(
+          find.byKey(const ValueKey('cart-shamcash-image')),
+          findsOneWidget,
+        );
+
+        // Clearing operation reference blocks confirmation with clear validation message
+        await tester.enterText(cartRefField, '');
+        await tester.pump();
+        await tester.tap(find.byKey(const ValueKey('cart-confirm-order-btn')));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(
+          find.text(arStrings['shamcash_ref_required']!),
+          findsOneWidget,
+        );
+
+        // Re-enter operation reference number and confirm borrowing order
+        await tester.enterText(cartRefField, 'SC-994422');
+        await tester.pump();
+        await tester.tap(find.byKey(const ValueKey('cart-confirm-order-btn')));
+        await tester.pump(const Duration(milliseconds: 200));
+        await tester.pump(const Duration(milliseconds: 450));
+
+        expect(find.text(arStrings['cart_success_title']!), findsOneWidget);
+
+        // Go to orders -> open newly created order -> verify sent reference number
+        await tester.tap(find.byKey(const ValueKey('cart-success-go-orders')));
+        await tester.pump(const Duration(milliseconds: 450));
+        await tester.pump(const Duration(milliseconds: 450));
+
+        await tester.tap(find.text('KTB-1009'));
+        await tester.pump(const Duration(milliseconds: 450));
+        await tester.pump(const Duration(milliseconds: 450));
+
+        final refBanner = find.byKey(
+          const ValueKey('order-details-transaction-ref'),
+        );
+        await tester.ensureVisible(refBanner);
+        await tester.pump();
+        expect(refBanner, findsOneWidget);
+        expect(find.text('SC-994422'), findsWidgets);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

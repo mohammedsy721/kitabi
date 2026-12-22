@@ -61,6 +61,60 @@ const Map<String, String> enStrings = {
   'auth_fill_borrower': 'Fill Borrower',
   'auth_fill_owner': 'Fill Library Owner',
   'auth_register_success': 'Welcome to Kitabi! Your reader account is ready.',
+  'auth_section_account': 'Account Details',
+  'auth_section_delivery': 'Delivery & Payment',
+  'auth_section_security': 'Password & Security',
+  'auth_password_weak': 'Weak',
+  'auth_password_medium': 'Medium',
+  'auth_password_strong': 'Strong',
+  'auth_password_match': 'Passwords match',
+  'auth_progress_label': 'Form Completion',
+  'auth_login_card_hint': 'Enter your credentials to continue',
+  'auth_account_type_label': 'Choose Account Type',
+  'auth_role_customer': 'Customer (Borrower)',
+  'auth_role_customer_sub': 'Browse and borrow books',
+  'auth_role_library_owner': 'Library Owner',
+  'auth_role_library_owner_sub': 'Manage catalog, orders & map pin',
+  'auth_library_name_label': 'Library Name',
+  'auth_library_name_hint': 'e.g. Al-Maarifah Cultural Library',
+  'auth_error_library_name_required': 'Please enter your library name.',
+  'auth_library_address_optional_label': 'Library Address (Optional)',
+  'auth_library_address_hint': 'e.g. Damascus - Al-Baramkeh',
+  'auth_section_library': 'Library Details',
+  'auth_section_library_location': 'Library Map Location',
+  'auth_owner_register_success':
+      'Welcome to Kitabi! Your library account is ready.',
+  'auth_owner_register_subtitle':
+      'Register your library to manage books and orders. You can pin your real map location anytime from Profile settings.',
+  'common_optional_tag': 'Optional',
+
+  // Library Real Map Picker & Viewer
+  'map_pick_location_title': 'Pin Library Location on Map',
+  'map_pick_location_subtitle':
+      'Add your library’s real location so customers can find you easily',
+  'map_pick_location_cta': 'Pick on Map',
+  'map_change_location_cta': 'Change Pin',
+  'map_remove_location_cta': 'Remove',
+  'map_picker_sheet_title': 'Pin Real Library Location',
+  'map_picker_instruction':
+      'Pan the map or tap directly on your library’s exact spot',
+  'map_search_placeholder': 'Search city, neighborhood, or street...',
+  'map_search_no_results': 'No places found for that search.',
+  'map_search_hints_header': 'Search Results & Suggestions',
+  'map_search_type_hint':
+      'Type a city, neighborhood, or street for live place suggestions',
+  'map_search_network_error':
+      'Could not fetch search suggestions. Check your connection or pin directly on the map.',
+  'map_quick_areas_label': 'Quick Areas',
+  'map_confirm_location_btn': 'Confirm Library Location',
+  'map_selected_coordinates': 'Selected Coordinates',
+  'map_location_pinned_badge': 'Pinned on map',
+  'map_library_location_heading': 'Library Location',
+  'map_view_full_map_btn': 'View Full Map',
+  'map_open_in_maps_btn': 'Open in Maps',
+  'map_viewer_sheet_title': 'Real Library Location',
+  'map_open_external_error':
+      'Could not open an external maps application on this device.',
 
   // Auth Validation & Errors
   'auth_error_name_required': 'Please enter your full name.',
@@ -142,7 +196,7 @@ const Map<String, String> enStrings = {
   'catalog_out_of_stock': 'Out of Stock',
   'catalog_books_count_label': '{count} books',
   'catalog_load_error_title': 'Could not load the library catalog',
-  'currency_symbol': '\$',
+  'currency_symbol': 'ل.س',
 
   // Book Details
   'book_details_title': 'Book Details',
@@ -255,20 +309,34 @@ const Map<String, String> enStrings = {
   'book_form_author_label': 'Author Name',
   'book_form_author_hint': 'e.g. Robert C. Martin',
   'book_form_category_label': 'Category',
+  'book_form_category_hint': 'e.g. Historical Fiction, Tech, Literature...',
+  'book_form_category_existing_hint': 'Or choose an existing category',
+  'book_form_category_icon_label': 'Choose Category Icon',
+  'book_form_section_category': 'Category & Icon',
+  'book_form_section_inventory': 'Stock & Pricing',
   'book_form_quantity_label': 'Available Copies',
-  'book_form_price_label': 'Borrowing Price',
+  'book_form_price_label': 'Borrowing Price (ل.س)',
+  'book_form_price_hint': 'e.g. 5000',
   'book_form_description_label': 'Book Synopsis',
   'book_form_description_hint':
       'Describe the book, themes, and why readers will enjoy it...',
   'book_form_cover_url_label': 'Cover Image URL (Optional)',
   'book_form_cover_url_hint': 'https://covers.openlibrary.org/...',
+  'book_form_cover_section_label': 'Book Cover',
+  'book_form_cover_upload_title': 'Upload Cover Image from Files',
+  'book_form_cover_upload_subtitle':
+      'Optional — leave empty to use the classic embossed cover',
+  'book_form_cover_change_btn': 'Change Image',
+  'book_form_cover_remove_btn': 'Remove',
+  'book_form_cover_selected_badge': 'Cover image selected',
+  'book_form_cover_pick_error': 'Could not open device files to pick an image.',
   'book_form_submit_add': 'Add Book to Library',
   'book_form_submit_edit': 'Save Book Changes',
   'book_form_added_success': '"{title}" added to library inventory.',
   'book_form_updated_success': '"{title}" updated successfully.',
   'book_form_err_title_required': 'Please enter the book title.',
   'book_form_err_author_required': 'Please enter the author name.',
-  'book_form_err_category_required': 'Please select a category.',
+  'book_form_err_category_required': 'Please enter a category name.',
   'book_form_err_quantity_invalid': 'Enter a valid quantity (0 or more).',
   'book_form_err_price_invalid': 'Enter a valid borrowing price (0 or more).',
   'book_form_err_description_required': 'Please provide a short synopsis.',
@@ -434,4 +502,51 @@ const Map<String, String> enStrings = {
       'Verify your Laravel server is running and reachable from this device.',
   'server_save_apply': 'Save & Apply',
   'server_applied_toast': 'Server configuration applied.',
+
+  // Payment Methods & Sham Cash Electronic Payment
+  'payment_method_cod_title': 'Cash on Delivery',
+  'payment_method_cod_subtitle': 'Pay in cash when you receive the book',
+  'payment_method_shamcash_title': 'Electronic Payment (Sham Cash)',
+  'payment_method_shamcash_subtitle':
+      'Transfer to the library owner’s Sham Cash account and send the operation number',
+  'shamcash_owner_section_title': 'Sham Cash Account Image',
+  'shamcash_owner_upload_title': 'Add Sham Cash Account Image',
+  'shamcash_owner_upload_subtitle':
+      'Shown to customers when they choose electronic payment',
+  'shamcash_owner_change_btn': 'Change Image',
+  'shamcash_owner_remove_btn': 'Remove',
+  'shamcash_owner_ready_badge': 'Sham Cash account image active',
+  'shamcash_owner_pick_error':
+      'Could not open device files to pick the Sham Cash image.',
+  'shamcash_customer_card_title': 'Library Owner’s Sham Cash Account',
+  'shamcash_customer_tap_zoom': 'Tap image to enlarge',
+  'shamcash_customer_not_added':
+      'The library owner has not added their Sham Cash account image yet. You can contact the library or choose Cash on Delivery.',
+  'shamcash_ref_label': 'Transaction Number (Sham Cash)',
+  'shamcash_ref_hint': 'Enter the transfer operation number to confirm payment',
+  'shamcash_ref_helper':
+      'Your transaction number will be sent to the library owner to confirm electronic payment.',
+  'shamcash_ref_required':
+      'Please enter the transaction number to confirm Sham Cash payment.',
+  'shamcash_ref_summary_label': 'Sham Cash Operation No.',
+  'shamcash_ref_copy_btn': 'Copy',
+  'shamcash_ref_copied_toast': 'Transaction number copied.',
+
+  // Onboarding
+  'onboarding_skip': 'Skip',
+  'onboarding_next': 'Next',
+  'onboarding_start': 'Get Started',
+  'onboarding_create_account': 'Create a new account',
+  'onboarding_slide_1_tag': 'Browse & Discover',
+  'onboarding_slide_1_title': 'A Warm Library in Your Hands',
+  'onboarding_slide_1_subtitle':
+      'Explore carefully curated books by category and find your next read from nearby libraries effortlessly.',
+  'onboarding_slide_2_tag': 'Borrow & Track',
+  'onboarding_slide_2_title': 'Borrow & Track with Ease',
+  'onboarding_slide_2_subtitle':
+      'Add your favorite books to your basket, pick return dates that fit your pace, and receive gentle reminders.',
+  'onboarding_slide_3_tag': 'Libraries & Payment',
+  'onboarding_slide_3_title': 'Nearby Bookshops, Flexible Payment',
+  'onboarding_slide_3_subtitle':
+      'See each library’s real location on the map and pay either on delivery or electronically via Sham Cash.',
 };

@@ -70,6 +70,8 @@ class MockDatabase {
         'password': 'password123',
         'role': 'owner',
         'location': 'دمشق - البرامكة',
+        'latitude': 33.5104,
+        'longitude': 36.2896,
         'payment_info': 'حساب المكتبة',
         'avatar_url': null,
         'created_at': DateTime(2025, 11, 1).toIso8601String(),
@@ -142,6 +144,7 @@ class MockDatabase {
         'price': price,
         'description': description,
         'cover_url': coverUrl,
+        'owner_id': 2,
       };
     }
 

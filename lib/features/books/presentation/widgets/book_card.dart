@@ -1,7 +1,11 @@
+import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../../../core/config/app_config.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -26,31 +30,47 @@ class BookCoverView extends StatelessWidget {
   Widget build(BuildContext context) {
     final trimmedUrl = book.resolvedCoverUrl;
     final hasCover = trimmedUrl != null && trimmedUrl.isNotEmpty;
+    final isLocalFile = !kIsWeb && AppConfig.isLocalFilePath(trimmedUrl);
+
+    Widget buildImage() {
+      if (!hasCover) {
+        return _ClassicCoverFallback(book: book, compact: compact);
+      }
+      if (isLocalFile) {
+        final localPath = AppConfig.toLocalFilePath(trimmedUrl);
+        return Image.file(
+          File(localPath),
+          fit: BoxFit.cover,
+          width: double.infinity,
+          height: double.infinity,
+          errorBuilder: (context, error, stackTrace) => _ClassicCoverFallback(
+            book: book,
+            compact: compact,
+          ),
+        );
+      }
+      return CachedNetworkImage(
+        imageUrl: trimmedUrl,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+        placeholder: (context, url) => KitabiShimmer.box(
+          width: double.infinity,
+          height: double.infinity,
+          borderRadius: 0,
+        ),
+        errorWidget: (context, url, error) => _ClassicCoverFallback(
+          book: book,
+          compact: compact,
+        ),
+      );
+    }
 
     return ClipRRect(
       borderRadius: borderRadius,
       child: Material(
         type: MaterialType.transparency,
-        child: hasCover
-            ? CachedNetworkImage(
-                imageUrl: trimmedUrl,
-                fit: BoxFit.cover,
-                width: double.infinity,
-                height: double.infinity,
-                placeholder: (context, url) => KitabiShimmer.box(
-                  width: double.infinity,
-                  height: double.infinity,
-                  borderRadius: 0,
-                ),
-                errorWidget: (context, url, error) => _ClassicCoverFallback(
-                  book: book,
-                  compact: compact,
-                ),
-              )
-            : _ClassicCoverFallback(
-                book: book,
-                compact: compact,
-              ),
+        child: buildImage(),
       ),
     );
   }

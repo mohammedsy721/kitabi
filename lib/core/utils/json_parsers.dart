@@ -20,6 +20,15 @@ abstract final class JsonParsers {
     return double.tryParse(raw) ?? fallback;
   }
 
+  static double? parseNullableDouble(dynamic value) {
+    if (value == null) return null;
+    if (value is double) return value;
+    if (value is num) return value.toDouble();
+    final raw = value.toString().trim();
+    if (raw.isEmpty) return null;
+    return double.tryParse(raw);
+  }
+
   static bool parseBool(dynamic value, [bool fallback = false]) {
     if (value is bool) return value;
     if (value is num) return value != 0;

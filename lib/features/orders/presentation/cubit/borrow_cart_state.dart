@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../data/models/order_enums.dart';
 import '../../data/models/order_item_model.dart';
 import '../../data/models/order_model.dart';
 
@@ -7,12 +8,16 @@ import '../../data/models/order_model.dart';
 class BorrowCartState extends Equatable {
   const BorrowCartState({
     this.items = const <OrderItemModel>[],
+    this.selectedPaymentMethod = OrderPaymentMethod.cashOnDelivery,
+    this.transactionReference = '',
     this.isSubmitting = false,
     this.errorMessage,
     this.lastCreatedOrder,
   });
 
   final List<OrderItemModel> items;
+  final OrderPaymentMethod selectedPaymentMethod;
+  final String transactionReference;
   final bool isSubmitting;
   final String? errorMessage;
   final OrderModel? lastCreatedOrder;
@@ -28,6 +33,8 @@ class BorrowCartState extends Equatable {
 
   BorrowCartState copyWith({
     List<OrderItemModel>? items,
+    OrderPaymentMethod? selectedPaymentMethod,
+    String? transactionReference,
     bool? isSubmitting,
     String? errorMessage,
     bool clearError = false,
@@ -36,6 +43,9 @@ class BorrowCartState extends Equatable {
   }) {
     return BorrowCartState(
       items: items ?? this.items,
+      selectedPaymentMethod:
+          selectedPaymentMethod ?? this.selectedPaymentMethod,
+      transactionReference: transactionReference ?? this.transactionReference,
       isSubmitting: isSubmitting ?? this.isSubmitting,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       lastCreatedOrder: clearLastCreatedOrder
@@ -47,6 +57,8 @@ class BorrowCartState extends Equatable {
   @override
   List<Object?> get props => [
     items,
+    selectedPaymentMethod,
+    transactionReference,
     isSubmitting,
     errorMessage,
     lastCreatedOrder,

@@ -94,13 +94,16 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  /// Registers a new Borrower account via mobile [phone].
+  /// Registers a new Borrower or Library Owner account via mobile [phone].
   Future<bool> register({
     required String name,
     required String phone,
     required String password,
+    UserRole role = UserRole.borrower,
     String? location,
     String? paymentInfo,
+    double? latitude,
+    double? longitude,
   }) async {
     emit(const AuthLoading());
     try {
@@ -108,8 +111,11 @@ class AuthCubit extends Cubit<AuthState> {
         name: name,
         phone: phone,
         password: password,
+        role: role,
         location: location,
         paymentInfo: paymentInfo,
+        latitude: latitude,
+        longitude: longitude,
       );
       if (isClosed) return false;
       emit(Authenticated(user));
@@ -132,11 +138,17 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  /// Updates the active user's display name, delivery location, and payment info.
+  /// Updates the active user's display name, delivery/library location,
+  /// payment info, and optional real map coordinates.
   Future<bool> updateProfile({
     required String name,
     String? location,
     String? paymentInfo,
+    double? latitude,
+    double? longitude,
+    bool clearCoordinates = false,
+    String? shamCashImageUrl,
+    bool clearShamCashImage = false,
   }) async {
     final activeUser = currentUser;
     emit(AuthLoading(previousUser: activeUser));
@@ -145,6 +157,11 @@ class AuthCubit extends Cubit<AuthState> {
         name: name,
         location: location,
         paymentInfo: paymentInfo,
+        latitude: latitude,
+        longitude: longitude,
+        clearCoordinates: clearCoordinates,
+        shamCashImageUrl: shamCashImageUrl,
+        clearShamCashImage: clearShamCashImage,
       );
       if (isClosed) return false;
       emit(Authenticated(updated));

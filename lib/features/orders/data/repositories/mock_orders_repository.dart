@@ -30,6 +30,8 @@ class MockOrdersRepository implements OrdersRepository {
     required String location,
     required String paymentInfo,
     required List<OrderItemModel> items,
+    OrderPaymentMethod paymentMethod = OrderPaymentMethod.cashOnDelivery,
+    String? transactionReference,
     int? borrowerId,
     String? borrowerName,
     String? borrowerPhone,
@@ -111,6 +113,8 @@ class MockOrdersRepository implements OrdersRepository {
       (sum, item) => sum + item.lineTotal,
     );
 
+    final trimmedRef = transactionReference?.trim();
+
     final order = OrderModel(
       id: nextOrderId,
       orderNumber: 'KTB-${1000 + nextOrderId}',
@@ -119,6 +123,9 @@ class MockOrdersRepository implements OrdersRepository {
       borrowerPhone: resolvedBorrowerPhone,
       location: location.trim(),
       paymentInfo: paymentInfo.trim(),
+      paymentMethod: paymentMethod,
+      transactionReference:
+          (trimmedRef == null || trimmedRef.isEmpty) ? null : trimmedRef,
       status: OrderStatus.preparing,
       paymentStatus: PaymentStatus.unpaid,
       stockDeducted: false,

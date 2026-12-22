@@ -3,11 +3,14 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:kitabi/core/localization/app_localizations.dart';
 import 'package:kitabi/core/localization/ar_strings.dart';
 import 'package:kitabi/core/localization/en_strings.dart';
 import 'package:kitabi/core/localization/locale_cubit.dart';
@@ -16,15 +19,18 @@ import 'package:kitabi/core/network/api_endpoints.dart';
 import 'package:kitabi/core/network/api_exception.dart';
 import 'package:kitabi/core/network/dio_client.dart';
 import 'package:kitabi/core/routing/app_router.dart';
+import 'package:kitabi/core/theme/app_theme.dart';
 import 'package:kitabi/features/auth/data/repositories/mock_auth_repository.dart';
 import 'package:kitabi/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:kitabi/features/books/data/models/book_form_payload.dart';
 import 'package:kitabi/features/books/data/models/book_model.dart';
+import 'package:kitabi/features/books/data/repositories/books_repository.dart';
 import 'package:kitabi/features/books/data/repositories/mock_books_repository.dart';
 import 'package:kitabi/features/books/data/repositories/remote_books_repository.dart';
 import 'package:kitabi/features/books/presentation/cubit/book_form_cubit.dart';
 import 'package:kitabi/features/books/presentation/cubit/book_form_state.dart';
 import 'package:kitabi/features/books/presentation/cubit/books_cubit.dart';
+import 'package:kitabi/features/books/presentation/cubit/books_state.dart';
 import 'package:kitabi/features/books/presentation/screens/add_edit_book_screen.dart';
 import 'package:kitabi/features/books/presentation/screens/book_details_screen.dart';
 import 'package:kitabi/features/books/presentation/widgets/live_book_preview_card.dart';
@@ -657,7 +663,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 450));
 
         expect(find.byType(AddEditBookScreen), findsOneWidget);
-        expect(find.byType(LiveBookPreviewCard), findsOneWidget);
+        expect(find.byType(LiveBookPreviewCard), findsNothing);
 
         await tester.enterText(
           find.byKey(const ValueKey('book-form-title-field')),
@@ -669,13 +675,13 @@ void main() {
         );
         await tester.pump();
 
-        // Live preview reflects typed title & author immediately (cover + heading)
-        expect(
-          find.descendant(
-            of: find.byKey(const ValueKey('book-form-live-preview')),
-            matching: find.text('Clean Architecture'),
-          ),
-          findsWidgets,
+        final descField = find.byKey(
+          const ValueKey('book-form-description-field'),
+        );
+        await tester.ensureVisible(descField);
+        await tester.enterText(
+          descField,
+          'Essential guide to clean software architecture.',
         );
 
         final techCatChip = find.byKey(const ValueKey('book-form-cat-2'));
@@ -683,18 +689,13 @@ void main() {
         await tester.tap(techCatChip);
         await tester.pump();
 
-        await tester.enterText(
-          find.byKey(const ValueKey('book-form-qty-field')),
-          '3',
-        );
-        await tester.enterText(
-          find.byKey(const ValueKey('book-form-price-field')),
-          '9.50',
-        );
-        await tester.enterText(
-          find.byKey(const ValueKey('book-form-description-field')),
-          'Essential guide to clean software architecture.',
-        );
+        final priceField = find.byKey(const ValueKey('book-form-price-field'));
+        await tester.ensureVisible(priceField);
+        await tester.enterText(priceField, '9.50');
+
+        final qtyField = find.byKey(const ValueKey('book-form-qty-field'));
+        await tester.ensureVisible(qtyField);
+        await tester.enterText(qtyField, '3');
 
         await tester.tap(find.byKey(const ValueKey('book-form-submit-btn')));
         await tester.pump(const Duration(milliseconds: 200));
@@ -705,28 +706,21 @@ void main() {
         // Newly added book appears at top of Owner Inventory
         expect(find.text('Clean Architecture'), findsWidgets);
 
-        // 2. Open Book Details -> Quick Stock Adjustment -> Edit Book
+        // 2. Open Book Details -> shows ONLY Edit Book button (no Quick Stock button)
         await tester.tap(find.text('Clean Architecture').last);
         await tester.pump(const Duration(milliseconds: 450));
         await tester.pump(const Duration(milliseconds: 450));
         expect(find.byType(BookDetailsScreen), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('book-details-quick-stock-btn')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey('book-details-edit-btn')),
+          findsOneWidget,
+        );
 
-        await tester.tap(find.byKey(const ValueKey('book-details-quick-stock-btn')));
-        await tester.pump(const Duration(milliseconds: 450));
-        await tester.pump(const Duration(milliseconds: 450));
-
-        await tester.tap(find.text('+5'));
-        await tester.pump();
-        await tester.tap(find.byKey(const ValueKey('quick-stock-save-btn')));
-        await tester.pump(const Duration(milliseconds: 250));
-        await tester.pump(const Duration(milliseconds: 450));
-        await _drainSnackBars(tester);
-
-        // Verify live stock synced from 3 -> 8
-        final addedBook = harness.booksCubit.findCachedBookById(16)!;
-        expect(addedBook.availableQuantity, equals(8));
-
-        // Edit Book title
+        // Edit Book title & stock via Edit Book screen
         await tester.tap(find.byKey(const ValueKey('book-details-edit-btn')));
         await tester.pump(const Duration(milliseconds: 450));
         await tester.pump(const Duration(milliseconds: 450));
@@ -735,16 +729,18 @@ void main() {
           find.byKey(const ValueKey('book-form-title-field')),
           'Clean Architecture 2nd Ed',
         );
+        final editQtyField = find.byKey(const ValueKey('book-form-qty-field'));
+        await tester.ensureVisible(editQtyField);
+        await tester.enterText(editQtyField, '8');
         await tester.tap(find.byKey(const ValueKey('book-form-submit-btn')));
         await tester.pump(const Duration(milliseconds: 200));
         await tester.pump(const Duration(milliseconds: 450));
         await tester.pump(const Duration(milliseconds: 450));
         await _drainSnackBars(tester);
 
-        expect(
-          harness.booksCubit.findCachedBookById(16)!.title,
-          equals('Clean Architecture 2nd Ed'),
-        );
+        final updatedBook = harness.booksCubit.findCachedBookById(16)!;
+        expect(updatedBook.title, equals('Clean Architecture 2nd Ed'));
+        expect(updatedBook.availableQuantity, equals(8));
 
         // Return to Inventory Shell
         await tester.tap(find.byType(BackButtonIcon));
@@ -848,7 +844,11 @@ void main() {
         await tester.pump(const Duration(milliseconds: 450));
         await tester.pump(const Duration(milliseconds: 450));
         expect(find.text(arStrings['book_form_add_title']!), findsOneWidget);
-        expect(find.text(arStrings['book_form_preview_heading']!), findsOneWidget);
+        expect(find.byType(LiveBookPreviewCard), findsNothing);
+        expect(
+          find.text(arStrings['book_form_details_heading']!),
+          findsOneWidget,
+        );
 
         await tester.tap(find.byType(BackButtonIcon));
         await tester.pump(const Duration(milliseconds: 450));
@@ -866,6 +866,190 @@ void main() {
         await tester.pump(const Duration(milliseconds: 450));
         expect(find.text(arStrings['order_details_borrower_heading']!), findsOneWidget);
         expect(find.text(arStrings['order_details_payment_toggle_heading']!), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'Owner types custom category, picks category icon, enters SYP (ل.س) price, and uses optional local cover upload in Arabic RTL at 360x690',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(360, 690));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        MockDatabase.instance.reset();
+        final booksRepository = MockBooksRepository(
+          simulatedDelay: Duration.zero,
+        );
+        final booksCubit = BooksCubit(booksRepository: booksRepository);
+        addTearDown(booksCubit.close);
+
+        var pickCount = 0;
+        BookModel? poppedBook;
+
+        final router = GoRouter(
+          initialLocation: '/',
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (context, state) => Scaffold(
+                body: Center(
+                  child: ElevatedButton(
+                    key: const ValueKey('open-book-form-test-btn'),
+                    onPressed: () async {
+                      poppedBook = await context.push<BookModel>('/add-book');
+                    },
+                    child: const Text('Open'),
+                  ),
+                ),
+              ),
+            ),
+            GoRoute(
+              path: '/add-book',
+              builder: (context, state) => AddEditBookScreen(
+                coverImagePicker: () async {
+                  pickCount++;
+                  return '/storage/emulated/0/Pictures/book_cover_sample.jpg';
+                },
+              ),
+            ),
+          ],
+        );
+        addTearDown(router.dispose);
+
+        await tester.pumpWidget(
+          MultiRepositoryProvider(
+            providers: [
+              RepositoryProvider<BooksRepository>.value(value: booksRepository),
+            ],
+            child: MultiBlocProvider(
+              providers: [
+                BlocProvider<BooksCubit>.value(value: booksCubit),
+              ],
+              child: MaterialApp.router(
+                locale: const Locale('ar'),
+                supportedLocales: AppLocalizations.supportedLocales,
+                localizationsDelegates: const [
+                  AppLocalizations.delegate,
+                  GlobalMaterialLocalizations.delegate,
+                  GlobalWidgetsLocalizations.delegate,
+                  GlobalCupertinoLocalizations.delegate,
+                ],
+                theme: KitabiTheme.light(const Locale('ar')),
+                routerConfig: router,
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        await tester.tap(find.byKey(const ValueKey('open-book-form-test-btn')));
+        await tester.pump(const Duration(milliseconds: 450));
+        await tester.pump(const Duration(milliseconds: 450));
+
+        expect(find.byType(AddEditBookScreen), findsOneWidget);
+
+        // Live preview and cover URL field are both removed
+        expect(find.byType(LiveBookPreviewCard), findsNothing);
+        expect(
+          find.byKey(const ValueKey('book-form-cover-field')),
+          findsNothing,
+        );
+
+        // Icon tiles display icon shapes only (no text labels inside tiles)
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('book-form-icon-hourglass')),
+            matching: find.byType(Text),
+          ),
+          findsNothing,
+        );
+
+        // Syrian Pound (ل.س) currency badge is visible inside the price field
+        expect(find.text('ل.س'), findsWidgets);
+
+        // Enter book title, author, and synopsis
+        await tester.enterText(
+          find.byKey(const ValueKey('book-form-title-field')),
+          'دمشق في الذاكرة',
+        );
+        await tester.enterText(
+          find.byKey(const ValueKey('book-form-author-field')),
+          'سلمى الحفار',
+        );
+        final descField = find.byKey(
+          const ValueKey('book-form-description-field'),
+        );
+        await tester.ensureVisible(descField);
+        await tester.enterText(
+          descField,
+          'رحلة أدبية وتاريخية هادئة في أزقة دمشق القديمة ومكتباتها.',
+        );
+
+        // Type a brand-new custom category and pick an icon from the grid
+        final categoryField = find.byKey(
+          const ValueKey('book-form-category-field'),
+        );
+        await tester.ensureVisible(categoryField);
+        await tester.enterText(categoryField, 'روايات تاريخية');
+        await tester.pump();
+
+        final hourglassIconTile = find.byKey(
+          const ValueKey('book-form-icon-hourglass'),
+        );
+        await tester.ensureVisible(hourglassIconTile);
+        await tester.tap(hourglassIconTile);
+        await tester.pump();
+
+        // Update price in Syrian Pounds (ل.س)
+        final priceField = find.byKey(const ValueKey('book-form-price-field'));
+        await tester.ensureVisible(priceField);
+        await tester.enterText(priceField, '7500');
+        await tester.pump();
+
+        // Test optional cover file upload & removal
+        final pickCoverBtn = find.byKey(
+          const ValueKey('book-form-pick-cover-btn'),
+        );
+        await tester.ensureVisible(pickCoverBtn);
+        await tester.tap(pickCoverBtn);
+        await tester.pump();
+
+        expect(pickCount, equals(1));
+        expect(
+          find.text(arStrings['book_form_cover_selected_badge']!),
+          findsOneWidget,
+        );
+        expect(find.text('book_cover_sample.jpg'), findsOneWidget);
+
+        // Remove selected cover -> falls back to optional empty upload state
+        final removeCoverBtn = find.byKey(
+          const ValueKey('book-form-remove-cover-btn'),
+        );
+        await tester.ensureVisible(removeCoverBtn);
+        await tester.tap(removeCoverBtn);
+        await tester.pump();
+        expect(
+          find.text(arStrings['book_form_cover_upload_title']!),
+          findsOneWidget,
+        );
+
+        // Submit WITHOUT cover image (verifies optional upload works cleanly)
+        await tester.tap(find.byKey(const ValueKey('book-form-submit-btn')));
+        await tester.pump(const Duration(milliseconds: 250));
+        await tester.pump(const Duration(milliseconds: 450));
+
+        expect(poppedBook, isNotNull);
+        expect(poppedBook!.title, equals('دمشق في الذاكرة'));
+        expect(poppedBook!.categoryNameAr, equals('روايات تاريخية'));
+        expect(poppedBook!.price, equals(7500.0));
+        expect(poppedBook!.coverUrl, isNull);
+
+        // Verify the custom category + chosen icon were added to BooksCubit catalog
+        final loadedState = booksCubit.state as BooksLoaded;
+        final createdCategory = loadedState.categories.firstWhere(
+          (cat) => cat.nameAr == 'روايات تاريخية',
+        );
+        expect(createdCategory.iconKey, equals('hourglass'));
         expect(tester.takeException(), isNull);
       },
     );

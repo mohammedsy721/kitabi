@@ -14,14 +14,15 @@ import '../../features/books/data/models/book_model.dart';
 import '../../features/books/presentation/screens/add_edit_book_screen.dart';
 import '../../features/books/presentation/screens/book_details_screen.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
+import '../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../features/reports/presentation/screens/reports_screen.dart';
 import '../../features/shell/presentation/screens/main_shell_screen.dart';
 import '../../features/splash/presentation/pages/design_system_preview_page.dart';
-import '../../features/splash/presentation/pages/splash_page.dart';
 import 'page_transitions.dart';
 
 /// Named route path constants across Kitabi.
 abstract final class AppRoutes {
+  static const String onboarding = '/onboarding';
   static const String splash = '/splash';
   static const String login = '/login';
   static const String register = '/register';
@@ -69,7 +70,7 @@ abstract final class AppRouter {
   static GoRouter createRouter({
     required AuthCubit authCubit,
     Listenable? refreshListenable,
-    String initialLocation = AppRoutes.splash,
+    String initialLocation = AppRoutes.onboarding,
   }) {
     return GoRouter(
       initialLocation: initialLocation,
@@ -77,8 +78,9 @@ abstract final class AppRouter {
       redirect: (context, state) {
         final location = state.matchedLocation;
 
-        // Allow SplashScreen to complete its 2.8s visual flow and decide target.
-        if (location == AppRoutes.splash ||
+        // Allow Onboarding (and legacy /splash) to check session & present slides.
+        if (location == AppRoutes.onboarding ||
+            location == AppRoutes.splash ||
             location == AppRoutes.designPreview) {
           return null;
         }
@@ -104,12 +106,21 @@ abstract final class AppRouter {
       },
       routes: <RouteBase>[
         GoRoute(
+          path: AppRoutes.onboarding,
+          name: 'onboarding',
+          pageBuilder: (context, state) => KitabiPageTransition<void>(
+            key: state.pageKey,
+            name: state.name,
+            child: const OnboardingPage(),
+          ),
+        ),
+        GoRoute(
           path: AppRoutes.splash,
           name: 'splash',
           pageBuilder: (context, state) => KitabiPageTransition<void>(
             key: state.pageKey,
             name: state.name,
-            child: const SplashPage(),
+            child: const OnboardingPage(),
           ),
         ),
         GoRoute(

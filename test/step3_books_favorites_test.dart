@@ -1040,7 +1040,7 @@ void main() {
           find.text(enStrings['book_details_price_label']!),
           findsWidgets,
         );
-        expect(find.text('\$8.50'), findsWidgets);
+        expect(find.text('8.5 ل.س'), findsWidgets);
         expect(
           find.text(enStrings['book_details_available_label']!),
           findsOneWidget,
@@ -1138,8 +1138,15 @@ void main() {
         await _pumpCatalogSettled(tester);
         expect(find.byType(BooksCatalogScreen), findsOneWidget);
 
-        // 7. Toggle AR/EN via LanguageToggleButton and verify RTL & zero overflows
-        await tester.tap(find.byType(LanguageToggleButton));
+        // 7. Toggle AR/EN from Profile settings (no LanguageToggleButton on main Catalog)
+        expect(find.byType(LanguageToggleButton), findsNothing);
+        await tester.tap(find.text(enStrings['nav_profile']!));
+        await _pumpCatalogSettled(tester);
+        final borrowerLangToggle = find.byType(LanguageToggleButton).first;
+        await tester.ensureVisible(borrowerLangToggle);
+        await tester.tap(borrowerLangToggle);
+        await _pumpCatalogSettled(tester);
+        await tester.tap(find.text(arStrings['nav_library']!));
         await _pumpCatalogSettled(tester);
 
         expect(
@@ -1229,7 +1236,7 @@ void main() {
         );
         expect(
           find.text(enStrings['book_details_quick_stock_btn']!),
-          findsOneWidget,
+          findsNothing,
         );
         expect(
           find.text(enStrings['book_details_request_borrow']!),
@@ -1240,7 +1247,14 @@ void main() {
         await tester.tap(find.byType(BackButtonIcon));
         await _pumpCatalogSettled(tester);
 
-        await tester.tap(find.byType(LanguageToggleButton));
+        expect(find.byType(LanguageToggleButton), findsNothing);
+        await tester.tap(find.text(enStrings['nav_profile']!));
+        await _pumpCatalogSettled(tester);
+        final ownerLangToggle = find.byType(LanguageToggleButton).first;
+        await tester.ensureVisible(ownerLangToggle);
+        await tester.tap(ownerLangToggle);
+        await _pumpCatalogSettled(tester);
+        await tester.tap(find.text(arStrings['nav_inventory']!));
         await _pumpCatalogSettled(tester);
         expect(
           Directionality.of(tester.element(find.byType(Scaffold).first)),

@@ -14,6 +14,8 @@ class OrderModel extends Equatable {
     required this.borrowerPhone,
     required this.location,
     required this.paymentInfo,
+    this.paymentMethod = OrderPaymentMethod.cashOnDelivery,
+    this.transactionReference,
     required this.status,
     required this.paymentStatus,
     this.stockDeducted = false,
@@ -29,8 +31,14 @@ class OrderModel extends Equatable {
   final String borrowerPhone;
   final String location;
   final String paymentInfo;
+  final OrderPaymentMethod paymentMethod;
+  final String? transactionReference;
   final OrderStatus status;
   final PaymentStatus paymentStatus;
+
+  /// Whether the customer attached a Sham Cash transfer operation reference.
+  bool get hasTransactionReference =>
+      transactionReference != null && transactionReference!.trim().isNotEmpty;
 
   /// Safeguard flag ensuring stock is deducted at most once when an order
   /// transitions to [OrderStatus.sent].
@@ -89,6 +97,18 @@ class OrderModel extends Equatable {
     final parsedCreatedAt = JsonParsers.parseDateTime(
       json['created_at'] ?? json['createdAt'],
     );
+    final rawPaymentInfo =
+        (json['payment_info'] ?? json['paymentInfo'])?.toString().trim() ?? '';
+    final parsedPaymentMethod = OrderPaymentMethod.fromValue(
+      json['payment_method'] ?? json['paymentMethod'],
+      fallbackPaymentInfo: rawPaymentInfo,
+    );
+    final rawTransactionRef =
+        (json['transaction_reference'] ??
+                json['transactionReference'] ??
+                json['operation_number'])
+            ?.toString()
+            .trim();
 
     return OrderModel(
       id: parsedId,
@@ -113,9 +133,12 @@ class OrderModel extends Equatable {
               .trim() ??
           '',
       location: (json['location'])?.toString().trim() ?? '',
-      paymentInfo:
-          (json['payment_info'] ?? json['paymentInfo'])?.toString().trim() ??
-          '',
+      paymentInfo: rawPaymentInfo,
+      paymentMethod: parsedPaymentMethod,
+      transactionReference:
+          (rawTransactionRef == null || rawTransactionRef.isEmpty)
+              ? null
+              : rawTransactionRef,
       status: OrderStatus.fromValue(json['status']),
       paymentStatus: PaymentStatus.fromValue(
         json['payment_status'] ?? json['paymentStatus'],
@@ -140,6 +163,8 @@ class OrderModel extends Equatable {
       'borrower_phone': borrowerPhone,
       'location': location,
       'payment_info': paymentInfo,
+      'payment_method': paymentMethod.apiValue,
+      'transaction_reference': ?transactionReference,
       'status': status.apiValue,
       'payment_status': paymentStatus.apiValue,
       'stock_deducted': stockDeducted,
@@ -157,6 +182,8 @@ class OrderModel extends Equatable {
     String? borrowerPhone,
     String? location,
     String? paymentInfo,
+    OrderPaymentMethod? paymentMethod,
+    String? transactionReference,
     OrderStatus? status,
     PaymentStatus? paymentStatus,
     bool? stockDeducted,
@@ -172,6 +199,8 @@ class OrderModel extends Equatable {
       borrowerPhone: borrowerPhone ?? this.borrowerPhone,
       location: location ?? this.location,
       paymentInfo: paymentInfo ?? this.paymentInfo,
+      paymentMethod: paymentMethod ?? this.paymentMethod,
+      transactionReference: transactionReference ?? this.transactionReference,
       status: status ?? this.status,
       paymentStatus: paymentStatus ?? this.paymentStatus,
       stockDeducted: stockDeducted ?? this.stockDeducted,
@@ -190,6 +219,8 @@ class OrderModel extends Equatable {
     borrowerPhone,
     location,
     paymentInfo,
+    paymentMethod,
+    transactionReference,
     status,
     paymentStatus,
     stockDeducted,

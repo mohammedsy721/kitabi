@@ -18,6 +18,12 @@ class BookModel extends Equatable {
     required this.description,
     this.coverUrl,
     this.isFavorite = false,
+    this.ownerId,
+    this.libraryName,
+    this.libraryLocation,
+    this.libraryLatitude,
+    this.libraryLongitude,
+    this.libraryShamCashImageUrl,
   });
 
   final int id;
@@ -31,9 +37,34 @@ class BookModel extends Equatable {
   final String description;
   final String? coverUrl;
   final bool isFavorite;
+  final int? ownerId;
+  final String? libraryName;
+  final String? libraryLocation;
+  final double? libraryLatitude;
+  final double? libraryLongitude;
+  final String? libraryShamCashImageUrl;
 
   /// Whether at least one copy is currently available for borrowing.
   bool get isAvailable => availableQuantity > 0;
+
+  /// Whether this book's library has real map coordinates attached.
+  bool get hasLibraryMapLocation =>
+      libraryLatitude != null && libraryLongitude != null;
+
+  /// Whether the library owner has uploaded a Sham Cash account image.
+  bool get hasLibraryShamCashImage =>
+      resolvedLibraryShamCashImageUrl != null &&
+      resolvedLibraryShamCashImageUrl!.isNotEmpty;
+
+  /// Normalized Sham Cash image URL or local file path.
+  String? get resolvedLibraryShamCashImageUrl =>
+      AppConfig.resolveMediaUrl(libraryShamCashImageUrl);
+
+  /// Whether any library identity/location details are present.
+  bool get hasLibraryInfo =>
+      (libraryName != null && libraryName!.trim().isNotEmpty) ||
+      (libraryLocation != null && libraryLocation!.trim().isNotEmpty) ||
+      hasLibraryMapLocation;
 
   /// Normalized cover URL joined with [AppConfig.serverBaseOrigin] if relative.
   String? get resolvedCoverUrl => AppConfig.resolveMediaUrl(coverUrl);
@@ -48,8 +79,48 @@ class BookModel extends Equatable {
         ? Map<String, dynamic>.from(rawCategory)
         : null;
 
+    final rawOwner = json['owner'] ?? json['library'];
+    final ownerMap =
+        rawOwner is Map ? Map<String, dynamic>.from(rawOwner) : null;
+
     final rawCoverUrl =
         (json['cover_url'] ?? json['coverUrl'])?.toString().trim();
+
+    final rawOwnerId =
+        json['owner_id'] ?? json['ownerId'] ?? ownerMap?['id'];
+    final parsedOwnerId =
+        rawOwnerId == null ? null : JsonParsers.parseInt(rawOwnerId);
+
+    final rawLibraryName = (json['library_name'] ??
+            json['libraryName'] ??
+            ownerMap?['name'] ??
+            ownerMap?['library_name'])
+        ?.toString()
+        .trim();
+    final rawLibraryLocation = (json['library_location'] ??
+            json['libraryLocation'] ??
+            ownerMap?['location'])
+        ?.toString()
+        .trim();
+    final parsedLibraryLat = JsonParsers.parseNullableDouble(
+      json['library_latitude'] ??
+          json['libraryLatitude'] ??
+          ownerMap?['latitude'] ??
+          ownerMap?['lat'],
+    );
+    final parsedLibraryLng = JsonParsers.parseNullableDouble(
+      json['library_longitude'] ??
+          json['libraryLongitude'] ??
+          ownerMap?['longitude'] ??
+          ownerMap?['lng'],
+    );
+    final rawLibraryShamCash = (json['library_sham_cash_image_url'] ??
+            json['libraryShamCashImageUrl'] ??
+            ownerMap?['sham_cash_image_url'] ??
+            ownerMap?['shamCashImageUrl'] ??
+            ownerMap?['sham_cash_qr'])
+        ?.toString()
+        .trim();
 
     return BookModel(
       id: JsonParsers.parseInt(json['id']),
@@ -85,6 +156,17 @@ class BookModel extends Equatable {
       isFavorite: JsonParsers.parseBool(
         json['is_favorite'] ?? json['isFavorite'],
       ),
+      ownerId: parsedOwnerId == 0 ? null : parsedOwnerId,
+      libraryName: (rawLibraryName == null || rawLibraryName.isEmpty)
+          ? null
+          : rawLibraryName,
+      libraryLocation:
+          (rawLibraryLocation == null || rawLibraryLocation.isEmpty)
+              ? null
+              : rawLibraryLocation,
+      libraryLatitude: parsedLibraryLat,
+      libraryLongitude: parsedLibraryLng,
+      libraryShamCashImageUrl: AppConfig.resolveMediaUrl(rawLibraryShamCash),
     );
   }
 
@@ -101,6 +183,12 @@ class BookModel extends Equatable {
       'description': description,
       'cover_url': coverUrl,
       'is_favorite': isFavorite,
+      'owner_id': ?ownerId,
+      'library_name': ?libraryName,
+      'library_location': ?libraryLocation,
+      'library_latitude': ?libraryLatitude,
+      'library_longitude': ?libraryLongitude,
+      'library_sham_cash_image_url': ?libraryShamCashImageUrl,
     };
   }
 
@@ -116,6 +204,12 @@ class BookModel extends Equatable {
     String? description,
     String? coverUrl,
     bool? isFavorite,
+    int? ownerId,
+    String? libraryName,
+    String? libraryLocation,
+    double? libraryLatitude,
+    double? libraryLongitude,
+    String? libraryShamCashImageUrl,
     bool clearCoverUrl = false,
   }) {
     return BookModel(
@@ -130,6 +224,13 @@ class BookModel extends Equatable {
       description: description ?? this.description,
       coverUrl: clearCoverUrl ? null : (coverUrl ?? this.coverUrl),
       isFavorite: isFavorite ?? this.isFavorite,
+      ownerId: ownerId ?? this.ownerId,
+      libraryName: libraryName ?? this.libraryName,
+      libraryLocation: libraryLocation ?? this.libraryLocation,
+      libraryLatitude: libraryLatitude ?? this.libraryLatitude,
+      libraryLongitude: libraryLongitude ?? this.libraryLongitude,
+      libraryShamCashImageUrl:
+          libraryShamCashImageUrl ?? this.libraryShamCashImageUrl,
     );
   }
 
@@ -146,5 +247,11 @@ class BookModel extends Equatable {
         description,
         coverUrl,
         isFavorite,
+        ownerId,
+        libraryName,
+        libraryLocation,
+        libraryLatitude,
+        libraryLongitude,
+        libraryShamCashImageUrl,
       ];
 }

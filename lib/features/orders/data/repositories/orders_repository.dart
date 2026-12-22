@@ -9,6 +9,8 @@ abstract interface class OrdersRepository {
     required String location,
     required String paymentInfo,
     required List<OrderItemModel> items,
+    OrderPaymentMethod paymentMethod = OrderPaymentMethod.cashOnDelivery,
+    String? transactionReference,
     int? borrowerId,
     String? borrowerName,
     String? borrowerPhone,
