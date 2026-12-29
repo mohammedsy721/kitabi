@@ -12,20 +12,17 @@ import 'package:kitabi/core/config/app_config.dart';
 import 'package:kitabi/core/localization/ar_strings.dart';
 import 'package:kitabi/core/localization/en_strings.dart';
 import 'package:kitabi/core/localization/locale_cubit.dart';
-import 'package:kitabi/core/mock/mock_database.dart';
 import 'package:kitabi/core/network/api_endpoints.dart';
 import 'package:kitabi/core/network/api_exception.dart';
 import 'package:kitabi/core/network/dio_client.dart';
 import 'package:kitabi/core/routing/app_router.dart';
 import 'package:kitabi/core/widgets/kitabi_widgets.dart';
-import 'package:kitabi/features/auth/data/repositories/mock_auth_repository.dart';
 import 'package:kitabi/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:kitabi/features/auth/presentation/cubit/auth_state.dart';
 import 'package:kitabi/features/books/data/models/book_form_payload.dart';
 import 'package:kitabi/features/books/data/models/book_model.dart';
 import 'package:kitabi/features/books/data/models/category_model.dart';
 import 'package:kitabi/features/books/data/repositories/books_repository.dart';
-import 'package:kitabi/features/books/data/repositories/mock_books_repository.dart';
 import 'package:kitabi/features/books/data/repositories/remote_books_repository.dart';
 import 'package:kitabi/features/books/presentation/cubit/books_cubit.dart';
 import 'package:kitabi/features/books/presentation/cubit/books_state.dart';
@@ -41,6 +38,8 @@ import 'package:kitabi/features/favorites/presentation/screens/favorites_screen.
 import 'package:kitabi/main.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/test_doubles.dart';
 
 class _FakeSecureStorage extends FlutterSecureStorage {
   final Map<String, String> _store = <String, String>{};
@@ -277,6 +276,18 @@ Future<_TestAppHarness> _mountKitabiApp(WidgetTester tester) async {
       booksCubit: booksCubit,
       favoritesRepository: favoritesRepo,
       favoritesCubit: favoritesCubit,
+      ordersRepository: MockOrdersRepository(
+        localeProvider: () => localeCubit.state.languageCode,
+        simulatedDelay: Duration.zero,
+      ),
+      notificationsRepository: MockNotificationsRepository(
+        localeProvider: () => localeCubit.state.languageCode,
+        simulatedDelay: Duration.zero,
+      ),
+      reportsRepository: MockReportsRepository(
+        localeProvider: () => localeCubit.state.languageCode,
+        simulatedDelay: Duration.zero,
+      ),
       router: router,
     ),
   );
@@ -288,10 +299,17 @@ Future<void> _signInWithQuickFill(
   WidgetTester tester, {
   required String quickFillLabel,
 }) async {
-  final quickFill = find.text(quickFillLabel);
-  await tester.ensureVisible(quickFill);
-  await tester.pump();
-  await tester.tap(quickFill);
+  final isOwner = quickFillLabel == enStrings['auth_fill_owner'];
+  final phoneField = find
+      .widgetWithText(KitabiTextField, enStrings['auth_phone_label']!)
+      .first;
+  await tester.ensureVisible(phoneField);
+  await tester.enterText(phoneField, isOwner ? '0922222222' : '0911111111');
+  final passField = find
+      .widgetWithText(KitabiTextField, enStrings['auth_password_label']!)
+      .first;
+  await tester.ensureVisible(passField);
+  await tester.enterText(passField, 'password123');
   await tester.pump();
 
   final signInButton = find.text(enStrings['auth_sign_in']!);
@@ -643,10 +661,11 @@ void main() {
       expect(adapter.lastRequest?.queryParameters, equals(<String, dynamic>{
         'category_id': 2,
         'search': 'Clean',
+        'per_page': 100,
       }));
       expect(
         adapter.lastRequest?.uri.toString(),
-        endsWith('/books?category_id=2&search=Clean'),
+        endsWith('/books?category_id=2&search=Clean&per_page=100'),
       );
 
       final detail = await remoteBooks.getBookById(5);

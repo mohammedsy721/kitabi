@@ -244,6 +244,27 @@ class NotificationTile extends StatelessWidget {
           palette.infoSoft,
           null,
         );
+      case NotificationType.walletTopupRequest:
+        return (
+          PhosphorIconsRegular.wallet,
+          palette.espressoBrown,
+          palette.honeyGoldSoft,
+          l10n.notificationsBadgeWallet,
+        );
+      case NotificationType.walletTopupApproved:
+        return (
+          PhosphorIconsRegular.wallet,
+          palette.success,
+          palette.successSoft,
+          l10n.walletStatusApproved,
+        );
+      case NotificationType.walletTopupRejected:
+        return (
+          PhosphorIconsRegular.wallet,
+          palette.error,
+          palette.errorSoft,
+          l10n.walletStatusRejected,
+        );
     }
   }
 

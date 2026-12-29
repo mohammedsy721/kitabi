@@ -14,18 +14,16 @@ import 'package:kitabi/core/localization/app_localizations.dart';
 import 'package:kitabi/core/localization/ar_strings.dart';
 import 'package:kitabi/core/localization/en_strings.dart';
 import 'package:kitabi/core/localization/locale_cubit.dart';
-import 'package:kitabi/core/mock/mock_database.dart';
 import 'package:kitabi/core/network/api_endpoints.dart';
 import 'package:kitabi/core/network/api_exception.dart';
 import 'package:kitabi/core/network/dio_client.dart';
 import 'package:kitabi/core/routing/app_router.dart';
 import 'package:kitabi/core/theme/app_theme.dart';
-import 'package:kitabi/features/auth/data/repositories/mock_auth_repository.dart';
+import 'package:kitabi/core/widgets/kitabi_widgets.dart';
 import 'package:kitabi/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:kitabi/features/books/data/models/book_form_payload.dart';
 import 'package:kitabi/features/books/data/models/book_model.dart';
 import 'package:kitabi/features/books/data/repositories/books_repository.dart';
-import 'package:kitabi/features/books/data/repositories/mock_books_repository.dart';
 import 'package:kitabi/features/books/data/repositories/remote_books_repository.dart';
 import 'package:kitabi/features/books/presentation/cubit/book_form_cubit.dart';
 import 'package:kitabi/features/books/presentation/cubit/book_form_state.dart';
@@ -34,10 +32,8 @@ import 'package:kitabi/features/books/presentation/cubit/books_state.dart';
 import 'package:kitabi/features/books/presentation/screens/add_edit_book_screen.dart';
 import 'package:kitabi/features/books/presentation/screens/book_details_screen.dart';
 import 'package:kitabi/features/books/presentation/widgets/live_book_preview_card.dart';
-import 'package:kitabi/features/favorites/data/repositories/favorites_repository.dart';
 import 'package:kitabi/features/favorites/presentation/cubit/favorites_cubit.dart';
 import 'package:kitabi/features/orders/data/models/order_enums.dart';
-import 'package:kitabi/features/orders/data/repositories/mock_orders_repository.dart';
 import 'package:kitabi/features/orders/data/repositories/remote_orders_repository.dart';
 import 'package:kitabi/features/orders/presentation/cubit/borrow_cart_cubit.dart';
 import 'package:kitabi/features/orders/presentation/cubit/borrower_orders_cubit.dart';
@@ -47,6 +43,8 @@ import 'package:kitabi/features/orders/presentation/screens/order_details_screen
 import 'package:kitabi/features/orders/presentation/screens/owner_orders_screen.dart';
 import 'package:kitabi/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/test_doubles.dart';
 
 class _FakeSecureStorage extends FlutterSecureStorage {
   final Map<String, String> _store = <String, String>{};
@@ -255,6 +253,18 @@ Future<_TestAppHarness> _mountKitabiApp(
       favoritesRepository: favoritesRepo,
       favoritesCubit: favoritesCubit,
       ordersRepository: ordersRepo,
+      notificationsRepository: MockNotificationsRepository(
+        localeProvider: () => localeCubit.state.languageCode,
+        simulatedDelay: Duration.zero,
+      ),
+      reportsRepository: MockReportsRepository(
+        localeProvider: () => localeCubit.state.languageCode,
+        simulatedDelay: Duration.zero,
+      ),
+      walletRepository: MockWalletRepository(
+        localeProvider: () => localeCubit.state.languageCode,
+        simulatedDelay: Duration.zero,
+      ),
       borrowCartCubit: borrowCartCubit,
       borrowerOrdersCubit: borrowerOrdersCubit,
       ownerOrdersCubit: ownerOrdersCubit,
@@ -269,10 +279,16 @@ Future<void> _signInOwner(
   WidgetTester tester, {
   Map<String, String> strings = enStrings,
 }) async {
-  final quickFill = find.text(strings['auth_fill_owner']!);
-  await tester.ensureVisible(quickFill);
-  await tester.pump();
-  await tester.tap(quickFill);
+  final phoneField = find
+      .widgetWithText(KitabiTextField, strings['auth_phone_label']!)
+      .first;
+  await tester.ensureVisible(phoneField);
+  await tester.enterText(phoneField, '0922222222');
+  final passField = find
+      .widgetWithText(KitabiTextField, strings['auth_password_label']!)
+      .first;
+  await tester.ensureVisible(passField);
+  await tester.enterText(passField, 'password123');
   await tester.pump();
 
   final signInBtn = find.text(strings['auth_sign_in']!);
@@ -828,6 +844,11 @@ void main() {
         expect(
           harness.booksCubit.findCachedBookById(4)!.availableQuantity,
           equals(book4QtyBefore - 1),
+        );
+        // Stock Synced / تم خصم المخزون badge must NEVER be displayed in UI!
+        expect(
+          find.text(enStrings['order_details_stock_deducted_badge']!),
+          findsNothing,
         );
         expect(tester.takeException(), isNull);
       },

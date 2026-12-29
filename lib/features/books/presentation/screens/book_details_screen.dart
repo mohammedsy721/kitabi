@@ -21,6 +21,8 @@ import '../../../favorites/presentation/cubit/favorites_cubit.dart';
 import '../../../favorites/presentation/cubit/favorites_state.dart';
 import '../../../orders/data/models/order_enums.dart';
 import '../../../orders/presentation/cubit/borrow_cart_cubit.dart';
+import '../../../wallet/presentation/cubit/wallet_cubit.dart';
+import '../../../wallet/presentation/cubit/wallet_state.dart';
 import '../../data/models/book_model.dart';
 import '../cubit/books_cubit.dart';
 import '../widgets/book_card.dart';
@@ -42,18 +44,10 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
   BookModel? _book;
   bool _isLoading = false;
   bool _notFound = false;
-  late final TextEditingController _shamCashRefController;
 
   @override
   void initState() {
     super.initState();
-    String initialRef = '';
-    try {
-      initialRef = context.read<BorrowCartCubit>().state.transactionReference;
-    } catch (_) {
-      initialRef = '';
-    }
-    _shamCashRefController = TextEditingController(text: initialRef);
 
     if (widget.initialBook != null) {
       _book = widget.initialBook;
@@ -71,12 +65,6 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
         favoritesCubit.loadFavorites();
       }
     });
-  }
-
-  @override
-  void dispose() {
-    _shamCashRefController.dispose();
-    super.dispose();
   }
 
   @override
@@ -638,8 +626,6 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                       LibraryLocationCard(
                         libraryName: book.libraryName,
                         libraryAddress: book.libraryLocation,
-                        latitude: book.libraryLatitude,
-                        longitude: book.libraryLongitude,
                       ),
                     ],
                   ),
@@ -664,24 +650,38 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                       KitabiCard(
                         animateEntrance: false,
                         padding: const EdgeInsets.all(16),
-                        child: PaymentMethodSelectorSection(
-                          selectedMethod: context.select<
-                              BorrowCartCubit,
-                              OrderPaymentMethod
-                          >((cubit) => cubit.state.selectedPaymentMethod),
-                          onMethodChanged: (method) => context
-                              .read<BorrowCartCubit>()
-                              .setPaymentMethod(method),
-                          ownerShamCashImageUrl:
-                              book.resolvedLibraryShamCashImageUrl,
-                          libraryName: book.libraryName,
-                          transactionRefController: _shamCashRefController,
-                          onTransactionRefChanged: (value) => context
-                              .read<BorrowCartCubit>()
-                              .setTransactionReference(value),
-                          requireTransactionRef: false,
-                          keyPrefix: 'book',
-                          showHeader: false,
+                        child: Builder(
+                          builder: (context) {
+                            double walletBalance =
+                                context
+                                    .watch<AuthCubit>()
+                                    .currentUser
+                                    ?.walletBalance ??
+                                0.0;
+                            try {
+                              final walletState = context
+                                  .watch<WalletCubit>()
+                                  .state;
+                              if (walletState is WalletLoaded) {
+                                walletBalance = walletState.balance;
+                              }
+                            } catch (_) {}
+                            return PaymentMethodSelectorSection(
+                              selectedMethod: context.select<
+                                  BorrowCartCubit,
+                                  OrderPaymentMethod
+                              >((cubit) => cubit.state.selectedPaymentMethod),
+                              onMethodChanged: (method) => context
+                                  .read<BorrowCartCubit>()
+                                  .setPaymentMethod(method),
+                              keyPrefix: 'book',
+                              showHeader: false,
+                              walletBalance: walletBalance,
+                              requiredOrderTotal: book.price,
+                              onTopupWalletTap: () =>
+                                  context.push(AppRoutes.wallet),
+                            );
+                          },
                         ),
                       ),
                     ],

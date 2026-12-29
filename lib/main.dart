@@ -12,7 +12,6 @@ import 'core/config/app_config.dart';
 import 'core/di/repository_registry.dart';
 import 'core/localization/app_localizations.dart';
 import 'core/localization/locale_cubit.dart';
-import 'core/mock/mock_database.dart';
 import 'core/network/api_exception.dart';
 import 'core/network/dio_client.dart';
 import 'core/routing/app_router.dart';
@@ -40,6 +39,11 @@ import 'features/orders/presentation/cubit/owner_orders_state.dart';
 import 'features/reports/data/repositories/reports_repository.dart';
 import 'features/reports/presentation/cubit/reports_cubit.dart';
 import 'features/reports/presentation/cubit/reports_state.dart';
+import 'features/wallet/data/repositories/wallet_repository.dart';
+import 'features/wallet/presentation/cubit/owner_wallet_cubit.dart';
+import 'features/wallet/presentation/cubit/owner_wallet_state.dart';
+import 'features/wallet/presentation/cubit/wallet_cubit.dart';
+import 'features/wallet/presentation/cubit/wallet_state.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -73,8 +77,6 @@ Future<void> main() async {
   final localeCubit = LocaleCubit();
   await localeCubit.loadSavedLocale();
 
-  MockDatabase.instance.ensureSeeded();
-
   final dioClient = DioClient(
     localeProvider: () => localeCubit.state.languageCode,
   );
@@ -83,7 +85,6 @@ Future<void> main() async {
     dioClient: dioClient,
     localeProvider: () => localeCubit.state.languageCode,
   );
-  await repositoryRegistry.loadFromPreferences();
 
   final authCubit = AuthCubit(
     authRepository: repositoryRegistry.authRepository,
@@ -128,6 +129,16 @@ Future<void> main() async {
     localeProvider: () => localeCubit.state.languageCode,
   );
 
+  final walletCubit = WalletCubit(
+    walletRepository: repositoryRegistry.walletRepository,
+    localeProvider: () => localeCubit.state.languageCode,
+  );
+
+  final ownerWalletCubit = OwnerWalletCubit(
+    walletRepository: repositoryRegistry.walletRepository,
+    localeProvider: () => localeCubit.state.languageCode,
+  );
+
   // Resolve initial route before runApp so:
   // 1) First-time / unseen onboarding ALWAYS stays on OnboardingPage without jumping away.
   // 2) Returning users who already completed onboarding go straight to Home or Login with zero flash.
@@ -163,6 +174,9 @@ Future<void> main() async {
       notificationsCubit: notificationsCubit,
       reportsRepository: repositoryRegistry.reportsRepository,
       reportsCubit: reportsCubit,
+      walletRepository: repositoryRegistry.walletRepository,
+      walletCubit: walletCubit,
+      ownerWalletCubit: ownerWalletCubit,
       initialLocation: initialRoute,
     ),
   );
@@ -191,6 +205,9 @@ class KitabiApp extends StatefulWidget {
     this.notificationsCubit,
     this.reportsRepository,
     this.reportsCubit,
+    this.walletRepository,
+    this.walletCubit,
+    this.ownerWalletCubit,
     this.router,
     this.initialLocation = AppRoutes.onboarding,
   });
@@ -212,6 +229,9 @@ class KitabiApp extends StatefulWidget {
   final NotificationsCubit? notificationsCubit;
   final ReportsRepository? reportsRepository;
   final ReportsCubit? reportsCubit;
+  final WalletRepository? walletRepository;
+  final WalletCubit? walletCubit;
+  final OwnerWalletCubit? ownerWalletCubit;
   final GoRouter? router;
   final String initialLocation;
 
@@ -250,6 +270,11 @@ class _KitabiAppState extends State<KitabiApp> {
   late final ReportsRepository _reportsRepository;
   late final ReportsCubit _reportsCubit;
   late final bool _ownsReportsCubit;
+  late final WalletRepository _walletRepository;
+  late final WalletCubit _walletCubit;
+  late final bool _ownsWalletCubit;
+  late final OwnerWalletCubit _ownerWalletCubit;
+  late final bool _ownsOwnerWalletCubit;
   late final GoRouterRefreshStream _routerRefreshStream;
   late final GoRouter _router;
   StreamSubscription<ApiException>? _unauthorizedSubscription;
@@ -276,6 +301,7 @@ class _KitabiAppState extends State<KitabiApp> {
           ordersOverride: widget.ordersRepository,
           notificationsOverride: widget.notificationsRepository,
           reportsOverride: widget.reportsRepository,
+          walletOverride: widget.walletRepository,
         );
 
     _authRepository =
@@ -368,6 +394,25 @@ class _KitabiAppState extends State<KitabiApp> {
           localeProvider: () => _localeCubit.state.languageCode,
         );
 
+    _walletRepository =
+        widget.walletRepository ?? _repositoryRegistry.walletRepository;
+
+    _ownsWalletCubit = widget.walletCubit == null;
+    _walletCubit =
+        widget.walletCubit ??
+        WalletCubit(
+          walletRepository: _walletRepository,
+          localeProvider: () => _localeCubit.state.languageCode,
+        );
+
+    _ownsOwnerWalletCubit = widget.ownerWalletCubit == null;
+    _ownerWalletCubit =
+        widget.ownerWalletCubit ??
+        OwnerWalletCubit(
+          walletRepository: _walletRepository,
+          localeProvider: () => _localeCubit.state.languageCode,
+        );
+
     _routerRefreshStream = GoRouterRefreshStream(_authCubit.stream);
     _router =
         widget.router ??
@@ -382,6 +427,12 @@ class _KitabiAppState extends State<KitabiApp> {
   void dispose() {
     _unauthorizedSubscription?.cancel();
     _routerRefreshStream.dispose();
+    if (_ownsOwnerWalletCubit) {
+      _ownerWalletCubit.close();
+    }
+    if (_ownsWalletCubit) {
+      _walletCubit.close();
+    }
     if (_ownsReportsCubit) {
       _reportsCubit.close();
     }
@@ -437,12 +488,14 @@ class _KitabiAppState extends State<KitabiApp> {
       if (current.user.isBorrower) {
         return _favoritesCubit.state is FavoritesInitial ||
             _borrowerOrdersCubit.state is BorrowerOrdersInitial ||
-            _notificationsCubit.state is NotificationsInitial;
+            _notificationsCubit.state is NotificationsInitial ||
+            _walletCubit.state is WalletInitial;
       }
       if (current.user.isOwner) {
         return _ownerOrdersCubit.state is OwnerOrdersInitial ||
             _notificationsCubit.state is NotificationsInitial ||
-            _reportsCubit.state is ReportsInitial;
+            _reportsCubit.state is ReportsInitial ||
+            _ownerWalletCubit.state is OwnerWalletInitial;
       }
     }
     return false;
@@ -462,12 +515,16 @@ class _KitabiAppState extends State<KitabiApp> {
         if (user.isBorrower) {
           _favoritesCubit.loadFavorites();
           _borrowerOrdersCubit.loadOrders(borrowerId: user.id);
+          _walletCubit.loadWallet();
           _ownerOrdersCubit.clearSession();
+          _ownerWalletCubit.clearSession();
         } else {
           _favoritesCubit.clearSession();
           _borrowerOrdersCubit.clearSession();
           _borrowCartCubit.clearCart();
+          _walletCubit.clearSession();
           _ownerOrdersCubit.loadOrders();
+          _ownerWalletCubit.loadRequests();
         }
       case Unauthenticated():
         _favoritesCubit.clearSession();
@@ -476,6 +533,8 @@ class _KitabiAppState extends State<KitabiApp> {
         _borrowCartCubit.clearCart();
         _notificationsCubit.clearSession();
         _reportsCubit.clearSession();
+        _walletCubit.clearSession();
+        _ownerWalletCubit.clearSession();
       case AuthInitial() || AuthLoading() || AuthError():
         break;
     }
@@ -499,6 +558,7 @@ class _KitabiAppState extends State<KitabiApp> {
           value: _notificationsRepository,
         ),
         RepositoryProvider<ReportsRepository>.value(value: _reportsRepository),
+        RepositoryProvider<WalletRepository>.value(value: _walletRepository),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -513,6 +573,8 @@ class _KitabiAppState extends State<KitabiApp> {
           BlocProvider<OwnerOrdersCubit>.value(value: _ownerOrdersCubit),
           BlocProvider<NotificationsCubit>.value(value: _notificationsCubit),
           BlocProvider<ReportsCubit>.value(value: _reportsCubit),
+          BlocProvider<WalletCubit>.value(value: _walletCubit),
+          BlocProvider<OwnerWalletCubit>.value(value: _ownerWalletCubit),
         ],
         child: MultiBlocListener(
           listeners: [
@@ -531,6 +593,21 @@ class _KitabiAppState extends State<KitabiApp> {
                     role: user.role,
                     userId: user.id,
                   );
+                  if (user.isBorrower) {
+                    _walletCubit.refreshWallet();
+                  }
+                }
+              },
+            ),
+            BlocListener<BorrowerOrdersCubit, BorrowerOrdersState>(
+              listenWhen: (previous, current) =>
+                  previous is BorrowerOrdersLoaded &&
+                  current is BorrowerOrdersLoaded &&
+                  current.allOrders.length < previous.allOrders.length,
+              listener: (context, ordersState) {
+                final user = _authCubit.currentUser;
+                if (user != null && user.isBorrower) {
+                  _walletCubit.refreshWallet();
                 }
               },
             ),

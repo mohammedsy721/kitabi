@@ -1,12 +1,13 @@
-import '../../../../core/config/app_config.dart';
-import '../../../../core/localization/app_localizations.dart';
-import '../../../../core/mock/mock_database.dart';
-import '../../../../core/network/api_exception.dart';
-import '../../../../core/network/dio_client.dart';
-import '../models/order_enums.dart';
-import '../models/order_item_model.dart';
-import '../models/order_model.dart';
-import 'orders_repository.dart';
+import 'package:kitabi/core/config/app_config.dart';
+import 'package:kitabi/core/localization/app_localizations.dart';
+import 'package:kitabi/core/network/api_exception.dart';
+import 'package:kitabi/core/network/dio_client.dart';
+import 'package:kitabi/features/orders/data/models/order_enums.dart';
+import 'package:kitabi/features/orders/data/models/order_item_model.dart';
+import 'package:kitabi/features/orders/data/models/order_model.dart';
+import 'package:kitabi/features/orders/data/repositories/orders_repository.dart';
+
+import 'test_memory_store.dart';
 
 /// In-memory mock implementation of [OrdersRepository] backed by [MockDatabase].
 ///
@@ -309,6 +310,105 @@ class MockOrdersRepository implements OrdersRepository {
     final existingOrder = OrderModel.fromJson(currentOrders[targetIndex]);
     final updatedOrder = existingOrder.copyWith(
       paymentStatus: newPaymentStatus,
+    );
+
+    final updatedOrders = <Map<String, dynamic>>[...currentOrders];
+    updatedOrders[targetIndex] = updatedOrder.toJson();
+    _database.orders.value = updatedOrders;
+
+    return updatedOrder;
+  }
+
+  @override
+  Future<void> cancelOrder(int orderId) async {
+    await Future<void>.delayed(simulatedDelay);
+    _database.ensureSeeded();
+
+    final index = _database.orders.value.indexWhere((o) => o['id'] == orderId);
+    if (index == -1) {
+      throw ApiException(
+        type: ApiErrorType.notFound,
+        statusCode: 404,
+        message: AppLocalizations.translateForLocale(
+          _localeProvider(),
+          'order_details_not_found',
+        ),
+      );
+    }
+
+    final existing = OrderModel.fromJson(_database.orders.value[index]);
+    if (existing.status != OrderStatus.preparing || existing.stockDeducted) {
+      throw ApiException(
+        type: ApiErrorType.validation,
+        statusCode: 422,
+        message: AppLocalizations.translateForLocale(
+          _localeProvider(),
+          'orders_cancel_not_allowed',
+        ),
+      );
+    }
+
+    _database.orders.value = _database.orders.value
+        .where((o) => o['id'] != orderId)
+        .toList();
+  }
+
+  @override
+  Future<OrderModel> rejectOrder(int orderId, {String? reason}) async {
+    await Future<void>.delayed(simulatedDelay);
+    _database.ensureSeeded();
+
+    final currentOrders = _database.orders.value;
+    final targetIndex = currentOrders.indexWhere(
+      (record) => _parseInt(record['id']) == orderId,
+    );
+
+    if (targetIndex == -1) {
+      throw ApiException(
+        type: ApiErrorType.notFound,
+        statusCode: 404,
+        message: AppLocalizations.translateForLocale(
+          _localeProvider(),
+          'order_details_not_found',
+        ),
+      );
+    }
+
+    final existing = OrderModel.fromJson(currentOrders[targetIndex]);
+    if (existing.status == OrderStatus.received || existing.isRejected) {
+      throw ApiException(
+        type: ApiErrorType.validation,
+        statusCode: 422,
+        message: AppLocalizations.translateForLocale(
+          _localeProvider(),
+          'error_validation',
+        ),
+      );
+    }
+
+    if (existing.stockDeducted) {
+      final restoredBooks = _database.books.value
+          .map((book) => Map<String, dynamic>.from(book))
+          .toList();
+      for (final item in existing.items) {
+        for (final book in restoredBooks) {
+          if (_parseInt(book['id']) == item.bookId) {
+            book['available_quantity'] =
+                _parseInt(book['available_quantity']) + item.quantity;
+          }
+        }
+      }
+      _database.books.value = restoredBooks;
+    }
+
+    final trimmedReason = reason?.trim();
+    final updatedOrder = existing.copyWith(
+      status: OrderStatus.rejected,
+      rejectionReason: (trimmedReason == null || trimmedReason.isEmpty)
+          ? null
+          : trimmedReason,
+      clearRejectionReason: trimmedReason == null || trimmedReason.isEmpty,
+      stockDeducted: false,
     );
 
     final updatedOrders = <Map<String, dynamic>>[...currentOrders];

@@ -8,6 +8,7 @@ import '../../features/orders/presentation/screens/order_details_screen.dart';
 
 import '../../features/auth/presentation/cubit/auth_cubit.dart';
 import '../../features/auth/presentation/cubit/auth_state.dart';
+import '../../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/books/data/models/book_model.dart';
@@ -18,6 +19,8 @@ import '../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../features/reports/presentation/screens/reports_screen.dart';
 import '../../features/shell/presentation/screens/main_shell_screen.dart';
 import '../../features/splash/presentation/pages/design_system_preview_page.dart';
+import '../../features/wallet/presentation/screens/owner_wallet_requests_screen.dart';
+import '../../features/wallet/presentation/screens/wallet_screen.dart';
 import 'page_transitions.dart';
 
 /// Named route path constants across Kitabi.
@@ -26,6 +29,7 @@ abstract final class AppRoutes {
   static const String splash = '/splash';
   static const String login = '/login';
   static const String register = '/register';
+  static const String forgotPassword = '/forgot-password';
   static const String home = '/home';
   static const String designPreview = '/design-preview';
 
@@ -46,6 +50,8 @@ abstract final class AppRoutes {
   static const String favorites = '/favorites';
   static const String notifications = '/notifications';
   static const String reports = '/reports';
+  static const String wallet = '/wallet';
+  static const String ownerWalletRequests = '/owner/wallet-requests';
 }
 
 /// Bridges a reactive [Stream] (such as [AuthCubit.stream]) to a [Listenable]
@@ -93,7 +99,9 @@ abstract final class AppRouter {
             (authState is AuthError && authState.previousUser != null);
 
         final isAuthRoute =
-            location == AppRoutes.login || location == AppRoutes.register;
+            location == AppRoutes.login ||
+            location == AppRoutes.register ||
+            location == AppRoutes.forgotPassword;
 
         if (hasActiveSession && isAuthRoute) {
           return AppRoutes.home;
@@ -126,11 +134,18 @@ abstract final class AppRouter {
         GoRoute(
           path: AppRoutes.login,
           name: 'login',
-          pageBuilder: (context, state) => KitabiPageTransition<void>(
-            key: state.pageKey,
-            name: state.name,
-            child: const LoginScreen(),
-          ),
+          pageBuilder: (context, state) {
+            final extra = state.extra;
+            final args = extra is LoginScreenArgs ? extra : null;
+            return KitabiPageTransition<void>(
+              key: state.pageKey,
+              name: state.name,
+              child: LoginScreen(
+                initialPhone: args?.initialPhone,
+                initialSuccessMessage: args?.successMessage,
+              ),
+            );
+          },
         ),
         GoRoute(
           path: AppRoutes.register,
@@ -140,6 +155,19 @@ abstract final class AppRouter {
             name: state.name,
             child: const RegisterScreen(),
           ),
+        ),
+        GoRoute(
+          path: AppRoutes.forgotPassword,
+          name: 'forgotPassword',
+          pageBuilder: (context, state) {
+            final extra = state.extra;
+            final initialPhone = extra is String ? extra : null;
+            return KitabiPageTransition<void>(
+              key: state.pageKey,
+              name: state.name,
+              child: ForgotPasswordScreen(initialPhone: initialPhone),
+            );
+          },
         ),
         GoRoute(
           path: AppRoutes.home,
@@ -232,6 +260,24 @@ abstract final class AppRouter {
             key: state.pageKey,
             name: state.name,
             child: const ReportsScreen(showBackButton: true),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.wallet,
+          name: 'wallet',
+          pageBuilder: (context, state) => KitabiPageTransition<void>(
+            key: state.pageKey,
+            name: state.name,
+            child: const WalletScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.ownerWalletRequests,
+          name: 'ownerWalletRequests',
+          pageBuilder: (context, state) => KitabiPageTransition<void>(
+            key: state.pageKey,
+            name: state.name,
+            child: const OwnerWalletRequestsScreen(),
           ),
         ),
         GoRoute(

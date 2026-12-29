@@ -9,11 +9,12 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/kitabi_widgets.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../notifications/presentation/widgets/notification_bell_button.dart';
+import '../../../wallet/presentation/widgets/customer_wallet_button.dart';
+import '../../data/models/order_enums.dart';
 import '../../data/models/order_model.dart';
 import '../cubit/borrower_orders_cubit.dart';
 import '../cubit/borrower_orders_state.dart';
 import '../widgets/order_card.dart';
-import '../widgets/order_quick_status_sheet.dart';
 
 /// Borrower's Orders & Previously Borrowed Archive view (`Active` vs `Archive`).
 class BorrowerOrdersScreen extends StatelessWidget {
@@ -26,14 +27,74 @@ class BorrowerOrdersScreen extends StatelessWidget {
   /// Library Catalog tab when the borrower taps "Browse Books".
   final VoidCallback? onBrowseBooksTap;
 
-  Future<void> _showQuickStatusSheet(
+  Future<void> _confirmAndCancelOrder(
     BuildContext context, {
     required OrderModel order,
   }) async {
+    final palette = context.kitabiColors;
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
     final ordersCubit = context.read<BorrowerOrdersCubit>();
-    final chosenStatus = await showOrderQuickStatusSheet(context, order: order);
-    if (chosenStatus != null && chosenStatus != order.status) {
-      await ordersCubit.changeOrderStatus(order.id, chosenStatus);
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: palette.warmIvory,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: palette.parchmentBorder),
+          ),
+          title: Row(
+            children: [
+              Icon(
+                PhosphorIconsRegular.xCircle,
+                size: 22,
+                color: palette.error,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  l10n.ordersCancelConfirmTitle,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: palette.deepInk,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          content: Text(
+            l10n.ordersCancelConfirmBody(order.orderNumber),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: palette.mutedSepia,
+              height: 1.45,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(
+                l10n.commonCancel,
+                style: TextStyle(color: palette.mutedSepia),
+              ),
+            ),
+            FilledButton(
+              key: const ValueKey('order-cancel-confirm-btn'),
+              style: FilledButton.styleFrom(
+                backgroundColor: palette.error,
+                foregroundColor: palette.warmIvory,
+              ),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.ordersCancelConfirmAction),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed == true) {
+      await ordersCubit.cancelOrder(order.id);
     }
   }
 
@@ -153,6 +214,8 @@ class BorrowerOrdersScreen extends StatelessWidget {
                                 children: [
                                   Text(
                                     l10n.ordersTitle,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: theme.textTheme.headlineSmall
                                         ?.copyWith(
                                       color: palette.deepInk,
@@ -162,12 +225,18 @@ class BorrowerOrdersScreen extends StatelessWidget {
                                   const SizedBox(height: 3),
                                   Text(
                                     l10n.ordersSubtitle,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
                                     style: theme.textTheme.bodyMedium?.copyWith(
                                       color: palette.mutedSepia,
                                     ),
                                   ),
                                 ],
                               ),
+                            ),
+                            const SizedBox(width: 8),
+                            const CustomerWalletButton(
+                              key: ValueKey('borrower-orders-wallet-btn'),
                             ),
                             const SizedBox(width: 8),
                             Tooltip(
@@ -271,10 +340,12 @@ class BorrowerOrdersScreen extends StatelessWidget {
                           onTap: () => context.push(
                             AppRoutes.orderDetailPath(order.id),
                           ),
-                          onQuickStatusTap: () => _showQuickStatusSheet(
-                            context,
-                            order: order,
-                          ),
+                          onCancelTap: order.status == OrderStatus.preparing
+                              ? () => _confirmAndCancelOrder(
+                                    context,
+                                    order: order,
+                                  )
+                              : null,
                         );
                       },
                     ),

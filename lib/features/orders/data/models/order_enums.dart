@@ -8,11 +8,19 @@ import '../../../../core/theme/app_colors.dart';
 enum OrderStatus {
   preparing('preparing'),
   sent('sent'),
-  received('received');
+  received('received'),
+  rejected('rejected');
 
   const OrderStatus(this.apiValue);
 
   final String apiValue;
+
+  /// Normal forward progression steps rendered on the 3-step timeline stepper.
+  static const List<OrderStatus> progressionSteps = <OrderStatus>[
+    OrderStatus.preparing,
+    OrderStatus.sent,
+    OrderStatus.received,
+  ];
 
   static OrderStatus fromValue(dynamic value) {
     final normalized = value?.toString().trim().toLowerCase();
@@ -21,17 +29,20 @@ enum OrderStatus {
         return OrderStatus.sent;
       case 'received':
         return OrderStatus.received;
+      case 'rejected':
+        return OrderStatus.rejected;
       case 'preparing':
       default:
         return OrderStatus.preparing;
     }
   }
 
-  /// Zero-based progression index for timeline steppers (`0..2`).
+  /// Zero-based progression index for timeline steppers (`0..2`, `-1` for rejected).
   int get stepIndex => switch (this) {
     OrderStatus.preparing => 0,
     OrderStatus.sent => 1,
     OrderStatus.received => 2,
+    OrderStatus.rejected => -1,
   };
 
   /// Localized display label using the active [AppLocalizations].
@@ -39,6 +50,7 @@ enum OrderStatus {
     OrderStatus.preparing => l10n.orderStatusPreparing,
     OrderStatus.sent => l10n.orderStatusSent,
     OrderStatus.received => l10n.orderStatusReceived,
+    OrderStatus.rejected => l10n.orderStatusRejected,
   };
 
   /// Resolves the semantic Phosphor icon representing this status.
@@ -46,6 +58,7 @@ enum OrderStatus {
     OrderStatus.preparing => PhosphorIconsRegular.hourglassMedium,
     OrderStatus.sent => PhosphorIconsRegular.paperPlaneTilt,
     OrderStatus.received => PhosphorIconsRegular.checkCircle,
+    OrderStatus.rejected => PhosphorIconsRegular.xCircle,
   };
 
   /// Theme-driven foreground status color from [KitabiPalette].
@@ -53,6 +66,7 @@ enum OrderStatus {
     OrderStatus.preparing => palette.warning,
     OrderStatus.sent => palette.info,
     OrderStatus.received => palette.success,
+    OrderStatus.rejected => palette.error,
   };
 
   /// Theme-driven soft badge background color from [KitabiPalette].
@@ -60,6 +74,7 @@ enum OrderStatus {
     OrderStatus.preparing => palette.warningSoft,
     OrderStatus.sent => palette.infoSoft,
     OrderStatus.received => palette.successSoft,
+    OrderStatus.rejected => palette.errorSoft,
   };
 }
 
@@ -99,7 +114,8 @@ enum PaymentStatus {
 /// Customer's selected payment method for a borrowing order.
 enum OrderPaymentMethod {
   cashOnDelivery('cash_on_delivery'),
-  electronicShamCash('sham_cash');
+  electronicShamCash('sham_cash'),
+  wallet('wallet');
 
   const OrderPaymentMethod(this.apiValue);
 
@@ -110,6 +126,9 @@ enum OrderPaymentMethod {
     String? fallbackPaymentInfo,
   }) {
     final normalized = value?.toString().trim().toLowerCase();
+    if (normalized == 'wallet') {
+      return OrderPaymentMethod.wallet;
+    }
     if (normalized == 'sham_cash' ||
         normalized == 'shamcash' ||
         normalized == 'electronic' ||
@@ -121,6 +140,9 @@ enum OrderPaymentMethod {
     }
 
     final fallback = fallbackPaymentInfo?.trim().toLowerCase() ?? '';
+    if (fallback.contains('محفظ') || fallback.contains('wallet')) {
+      return OrderPaymentMethod.wallet;
+    }
     if (fallback.contains('شام كاش') ||
         fallback.contains('sham cash') ||
         fallback.contains('shamcash') ||
@@ -133,14 +155,17 @@ enum OrderPaymentMethod {
   }
 
   bool get isElectronic => this == OrderPaymentMethod.electronicShamCash;
+  bool get isWallet => this == OrderPaymentMethod.wallet;
 
   String localizedLabel(AppLocalizations l10n) => switch (this) {
     OrderPaymentMethod.cashOnDelivery => l10n.paymentMethodCodTitle,
     OrderPaymentMethod.electronicShamCash => l10n.paymentMethodShamCashTitle,
+    OrderPaymentMethod.wallet => l10n.paymentMethodWalletTitle,
   };
 
   IconData get icon => switch (this) {
     OrderPaymentMethod.cashOnDelivery => PhosphorIconsRegular.money,
     OrderPaymentMethod.electronicShamCash => PhosphorIconsRegular.qrCode,
+    OrderPaymentMethod.wallet => PhosphorIconsRegular.wallet,
   };
 }

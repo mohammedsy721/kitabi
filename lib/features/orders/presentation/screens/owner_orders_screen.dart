@@ -8,12 +8,14 @@ import '../../../../core/routing/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/kitabi_widgets.dart';
 import '../../../notifications/presentation/widgets/notification_bell_button.dart';
+import '../../../wallet/presentation/widgets/owner_wallet_button.dart';
 import '../../data/models/order_enums.dart';
 import '../../data/models/order_model.dart';
 import '../cubit/owner_orders_cubit.dart';
 import '../cubit/owner_orders_state.dart';
 import '../widgets/order_quick_status_sheet.dart';
 import '../widgets/owner_order_card.dart';
+import '../widgets/reject_order_dialog.dart';
 
 /// Library Owner Incoming Orders dashboard featuring dual Order Status &
 /// Payment Status filters, quick order status updates (deducting stock on
@@ -29,6 +31,20 @@ class OwnerOrdersScreen extends StatelessWidget {
     final chosen = await showOrderQuickStatusSheet(context, order: order);
     if (chosen != null && chosen != order.status) {
       await ordersCubit.changeOrderStatus(order.id, chosen);
+    }
+  }
+
+  Future<void> _openRejectOrderDialog(
+    BuildContext context, {
+    required OrderModel order,
+  }) async {
+    final ordersCubit = context.read<OwnerOrdersCubit>();
+    final reason = await showRejectOrderDialog(context, order: order);
+    if (reason != null) {
+      await ordersCubit.rejectOrder(
+        order.id,
+        reason: reason.isEmpty ? null : reason,
+      );
     }
   }
 
@@ -155,6 +171,10 @@ class OwnerOrdersScreen extends StatelessWidget {
                                   ),
                                 ],
                               ),
+                            ),
+                            const SizedBox(width: 8),
+                            const OwnerWalletRequestsButton(
+                              key: ValueKey('owner-orders-wallet-btn'),
                             ),
                             const SizedBox(width: 8),
                             const NotificationBellButton(),
@@ -356,6 +376,14 @@ class OwnerOrdersScreen extends StatelessWidget {
                             context,
                             order: order,
                           ),
+                          onRejectTap:
+                              (!order.isRejected &&
+                                  order.status != OrderStatus.received)
+                              ? () => _openRejectOrderDialog(
+                                  context,
+                                  order: order,
+                                )
+                              : null,
                           onPaymentStatusChanged: (nextStatus) =>
                               cubit.togglePaymentStatus(order.id, nextStatus),
                         );

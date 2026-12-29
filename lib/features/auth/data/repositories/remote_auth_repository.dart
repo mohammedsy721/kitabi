@@ -8,6 +8,7 @@ import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/network/api_response.dart';
 import '../../../../core/network/dio_client.dart';
+import '../models/password_reset_models.dart';
 import '../models/user_model.dart';
 import 'auth_repository.dart';
 
@@ -35,7 +36,8 @@ class RemoteAuthRepository implements AuthRepository {
         'phone': phone.trim(),
         'password': password,
         'password_confirmation': password,
-        'role': role.apiValue,
+        // Single-library architecture: registration always creates a Customer/Borrower.
+        'role': UserRole.borrower.apiValue,
         if (location != null && location.trim().isNotEmpty)
           'location': location.trim(),
         if (paymentInfo != null && paymentInfo.trim().isNotEmpty)
@@ -46,6 +48,63 @@ class RemoteAuthRepository implements AuthRepository {
     );
 
     return _handleAuthPayload(response.data);
+  }
+
+  @override
+  Future<OtpRequestResult> requestRegistrationOtp({
+    required String name,
+    required String phone,
+    required String password,
+  }) async {
+    final response = await _dioClient.post<dynamic>(
+      ApiEndpoints.registerSendOtp,
+      data: <String, dynamic>{
+        'name': name.trim(),
+        'phone': phone.trim(),
+        'password': password,
+        'password_confirmation': password,
+        'role': UserRole.borrower.apiValue,
+      },
+    );
+    final raw = response.data is Map
+        ? Map<String, dynamic>.from(response.data as Map)
+        : <String, dynamic>{};
+    return OtpRequestResult.fromJson(raw);
+  }
+
+  @override
+  Future<UserModel> verifyRegistrationOtp({
+    required String name,
+    required String phone,
+    required String password,
+    required String otp,
+  }) async {
+    final response = await _dioClient.post<dynamic>(
+      ApiEndpoints.registerVerifyOtp,
+      data: <String, dynamic>{
+        'name': name.trim(),
+        'phone': phone.trim(),
+        'password': password,
+        'password_confirmation': password,
+        'role': UserRole.borrower.apiValue,
+        'otp': otp.trim(),
+      },
+    );
+
+    // Intentionally do NOT save an auth token here: after OTP verification the
+    // user is routed to LoginScreen with a confirmation message to sign in.
+    final payload = extractData(response.data);
+    final userMap = _extractUserMap(payload);
+    if (userMap.containsKey('id') || userMap.containsKey('phone')) {
+      return UserModel.fromJson(userMap);
+    }
+    return UserModel(
+      id: 0,
+      name: name.trim(),
+      phone: phone.trim(),
+      role: UserRole.borrower,
+      createdAt: DateTime.now(),
+    );
   }
 
   @override
@@ -142,6 +201,61 @@ class RemoteAuthRepository implements AuthRepository {
 
     final userMap = _extractUserMap(response.data);
     return UserModel.fromJson(userMap);
+  }
+
+  @override
+  Future<OtpRequestResult> requestPasswordResetOtp({
+    required String phone,
+  }) async {
+    final response = await _dioClient.post<dynamic>(
+      ApiEndpoints.forgotPassword,
+      data: <String, dynamic>{
+        'phone': phone.trim(),
+      },
+    );
+    final raw = response.data is Map
+        ? Map<String, dynamic>.from(response.data as Map)
+        : <String, dynamic>{};
+    return OtpRequestResult.fromJson(raw);
+  }
+
+  @override
+  Future<OtpVerificationResult> verifyPasswordResetOtp({
+    required String phone,
+    required String otp,
+  }) async {
+    final response = await _dioClient.post<dynamic>(
+      ApiEndpoints.verifyOtp,
+      data: <String, dynamic>{
+        'phone': phone.trim(),
+        'otp': otp.trim(),
+      },
+    );
+    final raw = response.data is Map
+        ? Map<String, dynamic>.from(response.data as Map)
+        : <String, dynamic>{};
+    return OtpVerificationResult.fromJson(raw);
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String phone,
+    required String otp,
+    required String newPassword,
+    String? resetToken,
+  }) async {
+    final trimmedToken = resetToken?.trim();
+    await _dioClient.post<dynamic>(
+      ApiEndpoints.resetPassword,
+      data: <String, dynamic>{
+        'phone': phone.trim(),
+        'otp': otp.trim(),
+        if (trimmedToken != null && trimmedToken.isNotEmpty)
+          'reset_token': trimmedToken,
+        'password': newPassword,
+        'password_confirmation': newPassword,
+      },
+    );
   }
 
   @override

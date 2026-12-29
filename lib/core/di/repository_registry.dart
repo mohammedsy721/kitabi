@@ -1,33 +1,31 @@
 import 'package:dio/dio.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../features/auth/data/models/password_reset_models.dart';
 import '../../features/auth/data/models/user_model.dart';
 import '../../features/auth/data/repositories/auth_repository.dart';
-import '../../features/auth/data/repositories/mock_auth_repository.dart';
 import '../../features/auth/data/repositories/remote_auth_repository.dart';
 import '../../features/books/data/models/book_form_payload.dart';
 import '../../features/books/data/models/book_model.dart';
 import '../../features/books/data/models/category_model.dart';
 import '../../features/books/data/repositories/books_repository.dart';
-import '../../features/books/data/repositories/mock_books_repository.dart';
 import '../../features/books/data/repositories/remote_books_repository.dart';
 import '../../features/favorites/data/repositories/favorites_repository.dart';
 import '../../features/notifications/data/models/notification_model.dart';
-import '../../features/notifications/data/repositories/mock_notifications_repository.dart';
 import '../../features/notifications/data/repositories/notifications_repository.dart';
 import '../../features/notifications/data/repositories/remote_notifications_repository.dart';
 import '../../features/orders/data/models/order_enums.dart';
 import '../../features/orders/data/models/order_item_model.dart';
 import '../../features/orders/data/models/order_model.dart';
-import '../../features/orders/data/repositories/mock_orders_repository.dart';
 import '../../features/orders/data/repositories/orders_repository.dart';
 import '../../features/orders/data/repositories/remote_orders_repository.dart';
 import '../../features/reports/data/models/report_models.dart';
-import '../../features/reports/data/repositories/mock_reports_repository.dart';
 import '../../features/reports/data/repositories/remote_reports_repository.dart';
 import '../../features/reports/data/repositories/reports_repository.dart';
+import '../../features/wallet/data/models/wallet_models.dart';
+import '../../features/wallet/data/repositories/remote_wallet_repository.dart';
+import '../../features/wallet/data/repositories/wallet_repository.dart';
 import '../config/app_config.dart';
 import '../network/api_endpoints.dart';
 import '../network/dio_client.dart';
@@ -63,18 +61,13 @@ class ServerHealthResult extends Equatable {
 
 typedef ServerHealthProbe = Future<ServerHealthResult> Function(String baseUrl);
 
-/// Centralized runtime registry & switcher between Mock repositories and live
-/// Laravel Sanctum REST repositories across all 6 domains.
-///
-/// Exposed proxies ([authRepository], [booksRepository], [favoritesRepository],
-/// [ordersRepository], [notificationsRepository], [reportsRepository]) delegate
-/// dynamically to the active backend so runtime toggling in `ServerConfigSheet`
-/// immediately applies across all existing Cubits without restarting the app.
+/// Centralized runtime registry wiring all 6 domain repositories directly to
+/// the live Laravel Sanctum REST API with runtime server URL configuration and
+/// health probing.
 class RepositoryRegistry {
   RepositoryRegistry({
     required DioClient dioClient,
     required LocaleCodeProvider localeProvider,
-    bool? initialUseMockData,
     String? initialBaseUrl,
     AuthRepository? authOverride,
     BooksRepository? booksOverride,
@@ -82,10 +75,10 @@ class RepositoryRegistry {
     OrdersRepository? ordersOverride,
     NotificationsRepository? notificationsOverride,
     ReportsRepository? reportsOverride,
+    WalletRepository? walletOverride,
     ServerHealthProbe? customHealthProbe,
   }) : _dioClient = dioClient,
        _localeProvider = localeProvider,
-       _useMockData = initialUseMockData ?? AppConfig.useMockData,
        _baseUrl = AppConfig.normalizeApiBaseUrl(
          initialBaseUrl ?? dioClient.baseUrl,
        ),
@@ -95,40 +88,26 @@ class RepositoryRegistry {
        _ordersOverride = ordersOverride,
        _notificationsOverride = notificationsOverride,
        _reportsOverride = reportsOverride,
+       _walletOverride = walletOverride,
        _customHealthProbe = customHealthProbe {
-    AppConfig.activeUseMockData = _useMockData;
     AppConfig.activeBaseUrl = _baseUrl;
     _dioClient.updateBaseUrl(_baseUrl);
 
-    _mockAuth = MockAuthRepository(
-      localeProvider: _localeProvider,
-      secureStorage: _dioClient.secureStorage,
-    );
     _remoteAuth = RemoteAuthRepository(dioClient: _dioClient);
-
-    _mockBooks = MockBooksRepository(localeProvider: _localeProvider);
     _remoteBooks = RemoteBooksRepository(dioClient: _dioClient);
-
-    _mockFavorites = MockFavoritesRepository(localeProvider: _localeProvider);
     _remoteFavorites = RemoteFavoritesRepository(dioClient: _dioClient);
-
-    _mockOrders = MockOrdersRepository(localeProvider: _localeProvider);
     _remoteOrders = RemoteOrdersRepository(dioClient: _dioClient);
-
-    _mockNotifications = MockNotificationsRepository(
-      localeProvider: _localeProvider,
-    );
     _remoteNotifications = RemoteNotificationsRepository(dioClient: _dioClient);
-
-    _mockReports = MockReportsRepository(localeProvider: _localeProvider);
     _remoteReports = RemoteReportsRepository(dioClient: _dioClient);
+    _remoteWallet = RemoteWalletRepository(dioClient: _dioClient);
 
-    authRepository = _SwitchingAuthRepository(this);
-    booksRepository = _SwitchingBooksRepository(this);
-    favoritesRepository = _SwitchingFavoritesRepository(this);
-    ordersRepository = _SwitchingOrdersRepository(this);
-    notificationsRepository = _SwitchingNotificationsRepository(this);
-    reportsRepository = _SwitchingReportsRepository(this);
+    authRepository = _LiveAuthRepositoryProxy(this);
+    booksRepository = _LiveBooksRepositoryProxy(this);
+    favoritesRepository = _LiveFavoritesRepositoryProxy(this);
+    ordersRepository = _LiveOrdersRepositoryProxy(this);
+    notificationsRepository = _LiveNotificationsRepositoryProxy(this);
+    reportsRepository = _LiveReportsRepositoryProxy(this);
+    walletRepository = _LiveWalletRepositoryProxy(this);
   }
 
   final DioClient _dioClient;
@@ -139,34 +118,24 @@ class RepositoryRegistry {
   final OrdersRepository? _ordersOverride;
   final NotificationsRepository? _notificationsOverride;
   final ReportsRepository? _reportsOverride;
+  final WalletRepository? _walletOverride;
   final ServerHealthProbe? _customHealthProbe;
 
-  late final MockAuthRepository _mockAuth;
   late final RemoteAuthRepository _remoteAuth;
-  late final MockBooksRepository _mockBooks;
   late final RemoteBooksRepository _remoteBooks;
-  late final MockFavoritesRepository _mockFavorites;
   late final RemoteFavoritesRepository _remoteFavorites;
-  late final MockOrdersRepository _mockOrders;
   late final RemoteOrdersRepository _remoteOrders;
-  late final MockNotificationsRepository _mockNotifications;
   late final RemoteNotificationsRepository _remoteNotifications;
-  late final MockReportsRepository _mockReports;
   late final RemoteReportsRepository _remoteReports;
+  late final RemoteWalletRepository _remoteWallet;
 
-  bool _useMockData;
-  String _baseUrl;
+  final String _baseUrl;
 
   final ValueNotifier<int> _changes = ValueNotifier<int>(0);
   ValueListenable<int> get changes => _changes;
 
-  bool get useMockData => _useMockData;
   String get baseUrl => _baseUrl;
   DioClient get dioClient => _dioClient;
-
-  void _notifyChanged() {
-    _changes.value++;
-  }
 
   void dispose() {
     _changes.dispose();
@@ -178,79 +147,17 @@ class RepositoryRegistry {
   late final OrdersRepository ordersRepository;
   late final NotificationsRepository notificationsRepository;
   late final ReportsRepository reportsRepository;
+  late final WalletRepository walletRepository;
 
-  AuthRepository get _activeAuth =>
-      _authOverride ?? (_useMockData ? _mockAuth : _remoteAuth);
-  BooksRepository get _activeBooks =>
-      _booksOverride ?? (_useMockData ? _mockBooks : _remoteBooks);
+  AuthRepository get _activeAuth => _authOverride ?? _remoteAuth;
+  BooksRepository get _activeBooks => _booksOverride ?? _remoteBooks;
   FavoritesRepository get _activeFavorites =>
-      _favoritesOverride ?? (_useMockData ? _mockFavorites : _remoteFavorites);
-  OrdersRepository get _activeOrders =>
-      _ordersOverride ?? (_useMockData ? _mockOrders : _remoteOrders);
+      _favoritesOverride ?? _remoteFavorites;
+  OrdersRepository get _activeOrders => _ordersOverride ?? _remoteOrders;
   NotificationsRepository get _activeNotifications =>
-      _notificationsOverride ??
-      (_useMockData ? _mockNotifications : _remoteNotifications);
-  ReportsRepository get _activeReports =>
-      _reportsOverride ?? (_useMockData ? _mockReports : _remoteReports);
-
-  /// Hydrates saved runtime Demo vs. Live Laravel server config from disk.
-  Future<void> loadFromPreferences() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final savedMock = prefs.getBool(AppConfig.serverUseMockStorageKey);
-      final savedUrl = prefs.getString(AppConfig.serverBaseUrlStorageKey);
-
-      var changed = false;
-      if (savedMock != null && savedMock != _useMockData) {
-        _useMockData = savedMock;
-        AppConfig.activeUseMockData = savedMock;
-        changed = true;
-      }
-      if (savedUrl != null && savedUrl.trim().isNotEmpty) {
-        final normalized = AppConfig.normalizeApiBaseUrl(savedUrl);
-        if (normalized != _baseUrl) {
-          _baseUrl = normalized;
-          AppConfig.activeBaseUrl = normalized;
-          _dioClient.updateBaseUrl(normalized);
-          changed = true;
-        }
-      }
-      if (changed) {
-        _notifyChanged();
-      }
-    } catch (_) {
-      // Fall back silently to AppConfig defaults if SharedPreferences unavailable.
-    }
-  }
-
-  /// Updates Mock/Laravel mode and base URL, persists them, updates [DioClient],
-  /// and returns `true` if the active backend configuration changed.
-  Future<bool> updateServerConfig({
-    required bool useMockData,
-    required String baseUrl,
-  }) async {
-    final normalized = AppConfig.normalizeApiBaseUrl(baseUrl);
-    final changed = useMockData != _useMockData || normalized != _baseUrl;
-
-    _useMockData = useMockData;
-    _baseUrl = normalized;
-    AppConfig.activeUseMockData = useMockData;
-    AppConfig.activeBaseUrl = normalized;
-    _dioClient.updateBaseUrl(normalized);
-
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(AppConfig.serverUseMockStorageKey, useMockData);
-      await prefs.setString(AppConfig.serverBaseUrlStorageKey, normalized);
-    } catch (_) {
-      // Persistence failure should not block runtime switch.
-    }
-
-    if (changed) {
-      _notifyChanged();
-    }
-    return changed;
-  }
+      _notificationsOverride ?? _remoteNotifications;
+  ReportsRepository get _activeReports => _reportsOverride ?? _remoteReports;
+  WalletRepository get _activeWallet => _walletOverride ?? _remoteWallet;
 
   /// Probes `GET /api/health` (falling back to `GET /api/categories` if
   /// `/health` returns `404`) and returns measured round-trip latency.
@@ -326,8 +233,8 @@ class RepositoryRegistry {
   }
 }
 
-class _SwitchingAuthRepository implements AuthRepository {
-  const _SwitchingAuthRepository(this._registry);
+class _LiveAuthRepositoryProxy implements AuthRepository {
+  const _LiveAuthRepositoryProxy(this._registry);
   final RepositoryRegistry _registry;
 
   @override
@@ -349,6 +256,30 @@ class _SwitchingAuthRepository implements AuthRepository {
     paymentInfo: paymentInfo,
     latitude: latitude,
     longitude: longitude,
+  );
+
+  @override
+  Future<OtpRequestResult> requestRegistrationOtp({
+    required String name,
+    required String phone,
+    required String password,
+  }) => _registry._activeAuth.requestRegistrationOtp(
+    name: name,
+    phone: phone,
+    password: password,
+  );
+
+  @override
+  Future<UserModel> verifyRegistrationOtp({
+    required String name,
+    required String phone,
+    required String password,
+    required String otp,
+  }) => _registry._activeAuth.verifyRegistrationOtp(
+    name: name,
+    phone: phone,
+    password: password,
+    otp: otp,
   );
 
   @override
@@ -380,11 +311,34 @@ class _SwitchingAuthRepository implements AuthRepository {
   );
 
   @override
+  Future<OtpRequestResult> requestPasswordResetOtp({required String phone}) =>
+      _registry._activeAuth.requestPasswordResetOtp(phone: phone);
+
+  @override
+  Future<OtpVerificationResult> verifyPasswordResetOtp({
+    required String phone,
+    required String otp,
+  }) => _registry._activeAuth.verifyPasswordResetOtp(phone: phone, otp: otp);
+
+  @override
+  Future<void> resetPassword({
+    required String phone,
+    required String otp,
+    required String newPassword,
+    String? resetToken,
+  }) => _registry._activeAuth.resetPassword(
+    phone: phone,
+    otp: otp,
+    newPassword: newPassword,
+    resetToken: resetToken,
+  );
+
+  @override
   Future<void> logout() => _registry._activeAuth.logout();
 }
 
-class _SwitchingBooksRepository implements BooksRepository {
-  const _SwitchingBooksRepository(this._registry);
+class _LiveBooksRepositoryProxy implements BooksRepository {
+  const _LiveBooksRepositoryProxy(this._registry);
   final RepositoryRegistry _registry;
 
   @override
@@ -412,8 +366,8 @@ class _SwitchingBooksRepository implements BooksRepository {
       _registry._activeBooks.adjustStock(bookId, newQuantity);
 }
 
-class _SwitchingFavoritesRepository implements FavoritesRepository {
-  const _SwitchingFavoritesRepository(this._registry);
+class _LiveFavoritesRepositoryProxy implements FavoritesRepository {
+  const _LiveFavoritesRepositoryProxy(this._registry);
   final RepositoryRegistry _registry;
 
   @override
@@ -425,8 +379,8 @@ class _SwitchingFavoritesRepository implements FavoritesRepository {
       _registry._activeFavorites.toggleFavorite(bookId);
 }
 
-class _SwitchingOrdersRepository implements OrdersRepository {
-  const _SwitchingOrdersRepository(this._registry);
+class _LiveOrdersRepositoryProxy implements OrdersRepository {
+  const _LiveOrdersRepositoryProxy(this._registry);
   final RepositoryRegistry _registry;
 
   @override
@@ -483,10 +437,18 @@ class _SwitchingOrdersRepository implements OrdersRepository {
     int orderId,
     PaymentStatus newPaymentStatus,
   ) => _registry._activeOrders.updatePaymentStatus(orderId, newPaymentStatus);
+
+  @override
+  Future<void> cancelOrder(int orderId) =>
+      _registry._activeOrders.cancelOrder(orderId);
+
+  @override
+  Future<OrderModel> rejectOrder(int orderId, {String? reason}) =>
+      _registry._activeOrders.rejectOrder(orderId, reason: reason);
 }
 
-class _SwitchingNotificationsRepository implements NotificationsRepository {
-  const _SwitchingNotificationsRepository(this._registry);
+class _LiveNotificationsRepositoryProxy implements NotificationsRepository {
+  const _LiveNotificationsRepositoryProxy(this._registry);
   final RepositoryRegistry _registry;
 
   @override
@@ -499,7 +461,7 @@ class _SwitchingNotificationsRepository implements NotificationsRepository {
   );
 
   @override
-  Future<NotificationModel> markAsRead(int id) =>
+  Future<NotificationModel> markAsRead(String id) =>
       _registry._activeNotifications.markAsRead(id);
 
   @override
@@ -516,8 +478,8 @@ class _SwitchingNotificationsRepository implements NotificationsRepository {
   );
 }
 
-class _SwitchingReportsRepository implements ReportsRepository {
-  const _SwitchingReportsRepository(this._registry);
+class _LiveReportsRepositoryProxy implements ReportsRepository {
+  const _LiveReportsRepositoryProxy(this._registry);
   final RepositoryRegistry _registry;
 
   @override
@@ -530,4 +492,39 @@ class _SwitchingReportsRepository implements ReportsRepository {
     role: role,
     userId: userId,
   );
+}
+
+class _LiveWalletRepositoryProxy implements WalletRepository {
+  const _LiveWalletRepositoryProxy(this._registry);
+  final RepositoryRegistry _registry;
+
+  @override
+  Future<WalletSummaryModel> getWalletSummary() =>
+      _registry._activeWallet.getWalletSummary();
+
+  @override
+  Future<WalletTopupRequestModel> submitTopupRequest({
+    required double amount,
+    required String transferReference,
+    String? notes,
+  }) => _registry._activeWallet.submitTopupRequest(
+    amount: amount,
+    transferReference: transferReference,
+    notes: notes,
+  );
+
+  @override
+  Future<OwnerWalletRequestsResponse> getOwnerTopupRequests({
+    WalletTopupStatus? status,
+  }) => _registry._activeWallet.getOwnerTopupRequests(status: status);
+
+  @override
+  Future<WalletTopupRequestModel> approveTopupRequest(int requestId) =>
+      _registry._activeWallet.approveTopupRequest(requestId);
+
+  @override
+  Future<WalletTopupRequestModel> rejectTopupRequest(
+    int requestId, {
+    String? reason,
+  }) => _registry._activeWallet.rejectTopupRequest(requestId, reason: reason);
 }

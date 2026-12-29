@@ -57,7 +57,7 @@ Future<OrderStatus?> showOrderQuickStatusSheet(
               ),
             ),
             const SizedBox(height: 14),
-            for (final status in OrderStatus.values) ...[
+            for (final status in OrderStatus.progressionSteps) ...[
               _StatusOptionTile(
                 status: status,
                 isSelected: status == order.status,
@@ -65,36 +65,6 @@ Future<OrderStatus?> showOrderQuickStatusSheet(
               ),
               const SizedBox(height: 8),
             ],
-            const SizedBox(height: 4),
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: palette.infoSoft,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: palette.info.withValues(alpha: 0.3),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    PhosphorIconsRegular.info,
-                    size: 16,
-                    color: palette.info,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      l10n.orderDetailsSentStockNotice,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: palette.deepInk,
-                        height: 1.35,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
           ],
         ),
       );

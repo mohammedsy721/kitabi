@@ -251,6 +251,52 @@ class AuthErrorBanner extends StatelessWidget {
   }
 }
 
+/// Quiet, soft emerald inline success banner for confirmed actions (such as
+/// landing on LoginScreen right after completing Registration OTP).
+class AuthSuccessBanner extends StatelessWidget {
+  const AuthSuccessBanner({super.key, required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.kitabiColors;
+    final theme = Theme.of(context);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+      decoration: BoxDecoration(
+        color: palette.successSoft.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: palette.success.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            PhosphorIconsFill.checkCircle,
+            size: 19,
+            color: palette.success,
+          ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Text(
+              message,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: palette.success,
+                fontWeight: FontWeight.w700,
+                height: 1.4,
+              ),
+            ),
+          ),
+        ],
+      ),
+    )
+        .animate()
+        .fadeIn(duration: const Duration(milliseconds: 240))
+        .slideY(begin: -0.06, end: 0, curve: Curves.easeOutCubic);
+  }
+}
+
 /// Minimalist 3-segment hairline password strength indicator that appears
 /// gently once the user starts typing.
 class AuthPasswordStrengthMeter extends StatelessWidget {

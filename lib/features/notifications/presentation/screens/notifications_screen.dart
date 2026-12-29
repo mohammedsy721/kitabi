@@ -9,6 +9,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/kitabi_widgets.dart';
 import '../../../auth/data/models/user_model.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
+import '../../data/models/notification_model.dart';
 import '../cubit/notifications_cubit.dart';
 import '../cubit/notifications_state.dart';
 import '../widgets/in_app_notification_banner.dart';
@@ -273,8 +274,18 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                 onMarkRead: () => cubit.markAsRead(item.id),
                                 onTap: () async {
                                   await cubit.markAsRead(item.id);
-                                  if (context.mounted &&
-                                      item.relatedOrderId != null) {
+                                  if (!context.mounted) return;
+                                  if (item.type ==
+                                      NotificationType.walletTopupRequest) {
+                                    context.push(AppRoutes.ownerWalletRequests);
+                                  } else if (item.type ==
+                                          NotificationType
+                                              .walletTopupApproved ||
+                                      item.type ==
+                                          NotificationType
+                                              .walletTopupRejected) {
+                                    context.push(AppRoutes.wallet);
+                                  } else if (item.relatedOrderId != null) {
                                     context.push(
                                       AppRoutes.orderDetailPath(
                                         item.relatedOrderId!,

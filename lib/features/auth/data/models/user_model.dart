@@ -35,6 +35,7 @@ class UserModel extends Equatable {
     this.shamCashImageUrl,
     this.latitude,
     this.longitude,
+    this.walletBalance = 0.0,
   });
 
   final int id;
@@ -47,6 +48,7 @@ class UserModel extends Equatable {
   final String? shamCashImageUrl;
   final double? latitude;
   final double? longitude;
+  final double walletBalance;
   final DateTime createdAt;
 
   bool get isOwner => role == UserRole.owner;
@@ -110,6 +112,9 @@ class UserModel extends Equatable {
       ),
       latitude: parsedLat,
       longitude: parsedLng,
+      walletBalance: JsonParsers.parseDouble(
+        json['wallet_balance'] ?? json['walletBalance'],
+      ),
       createdAt: parsedCreatedAt,
     );
   }
@@ -126,6 +131,7 @@ class UserModel extends Equatable {
       'sham_cash_image_url': ?shamCashImageUrl,
       'latitude': latitude,
       'longitude': longitude,
+      'wallet_balance': walletBalance,
       'created_at': createdAt.toIso8601String(),
     };
   }
@@ -141,6 +147,7 @@ class UserModel extends Equatable {
     String? shamCashImageUrl,
     double? latitude,
     double? longitude,
+    double? walletBalance,
     DateTime? createdAt,
     bool clearLocation = false,
     bool clearPaymentInfo = false,
@@ -161,6 +168,7 @@ class UserModel extends Equatable {
           : (shamCashImageUrl ?? this.shamCashImageUrl),
       latitude: clearCoordinates ? null : (latitude ?? this.latitude),
       longitude: clearCoordinates ? null : (longitude ?? this.longitude),
+      walletBalance: walletBalance ?? this.walletBalance,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -177,6 +185,7 @@ class UserModel extends Equatable {
         shamCashImageUrl,
         latitude,
         longitude,
+        walletBalance,
         createdAt,
       ];
 }

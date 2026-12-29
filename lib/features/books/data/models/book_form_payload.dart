@@ -66,7 +66,7 @@ class BookFormPayload extends Equatable {
     return <String, dynamic>{
       'title': title.trim(),
       'author': author.trim(),
-      'category_id': categoryId,
+      if (categoryId > 0) 'category_id': categoryId,
       'category_name': ?customName,
       'category_icon_key': ?customIcon,
       'available_quantity': availableQuantity,

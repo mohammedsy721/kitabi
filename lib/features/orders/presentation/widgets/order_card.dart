@@ -7,26 +7,32 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/kitabi_widgets.dart';
 import '../../../books/data/models/book_model.dart';
 import '../../../books/presentation/widgets/book_card.dart';
+import '../../data/models/order_enums.dart';
 import '../../data/models/order_item_model.dart';
 import '../../data/models/order_model.dart';
 import 'order_status_stepper.dart';
+import 'return_countdown_widget.dart';
 
 /// Warm parchment summary card representing a borrowing order in the Borrower's
 /// active list or archive.
+///
+/// Displays live status progress, book thumbnails, a live return countdown
+/// timer, total price, and a Cancel Order button ONLY before the Library Owner
+/// approves/dispatches the order (`status == OrderStatus.preparing`).
 class OrderCard extends StatelessWidget {
   const OrderCard({
     super.key,
     required this.order,
     required this.index,
     required this.onTap,
-    this.onQuickStatusTap,
+    this.onCancelTap,
     this.isUpdating = false,
   });
 
   final OrderModel order;
   final int index;
   final VoidCallback onTap;
-  final VoidCallback? onQuickStatusTap;
+  final VoidCallback? onCancelTap;
   final bool isUpdating;
 
   @override
@@ -38,13 +44,13 @@ class OrderCard extends StatelessWidget {
 
     final statusColor = order.status.statusColor(palette);
     final statusSoft = order.status.statusSoftColor(palette);
-    final paymentColor = order.paymentStatus.statusColor(palette);
-    final paymentSoft = order.paymentStatus.statusSoftColor(palette);
 
     final createdLabel = DateFormat.yMMMd(
       locale.languageCode,
     ).format(order.createdAt);
     final nearestReturn = order.nearestReturnDate;
+    final canCancel =
+        order.status == OrderStatus.preparing && onCancelTap != null;
 
     return StaggeredListItem(
       index: index,
@@ -180,85 +186,91 @@ class OrderCard extends StatelessWidget {
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                        const SizedBox(height: 4),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 4,
-                          children: [
-                            _CompactTag(
-                              label: order.paymentStatus.localizedLabel(l10n),
-                              color: paymentColor,
-                              backgroundColor: paymentSoft,
-                            ),
-                            if (order.stockDeducted)
-                              _CompactTag(
-                                icon: PhosphorIconsRegular.package,
-                                label: l10n.orderDetailsStockDeductedBadge,
-                                color: palette.success,
-                                backgroundColor: palette.successSoft,
-                              ),
-                          ],
-                        ),
                       ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    l10n.formatPrice(order.totalPrice),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: palette.espressoBrown,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                 ],
               ),
             ),
 
-            const SizedBox(height: 12),
-            // Return date / Archive status + Price + Quick status button
-            Row(
-              children: [
-                Expanded(
-                  child: Row(
-                    children: [
-                      Icon(
-                        order.isArchived
-                            ? PhosphorIconsRegular.archive
-                            : PhosphorIconsRegular.calendar,
-                        size: 16,
-                        color: order.isArchived
-                            ? palette.success
-                            : palette.mutedSepia,
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          order.isArchived
-                              ? l10n.orderDetailsReturnedLabel
-                              : (nearestReturn != null
-                                    ? l10n.ordersNearestReturn(
-                                        DateFormat.yMMMd(
-                                          locale.languageCode,
-                                        ).format(nearestReturn),
-                                      )
-                                    : order.location),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: order.isArchived
-                                ? palette.success
-                                : palette.mutedSepia,
-                            fontWeight: FontWeight.w600,
-                          ),
+            if (order.isRejected && order.hasRejectionReason) ...[
+              const SizedBox(height: 12),
+              Container(
+                key: ValueKey('order-card-rejection-reason-${order.id}'),
+                width: double.infinity,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: palette.errorSoft.withValues(alpha: 0.72),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: palette.error.withValues(alpha: 0.28),
+                  ),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      PhosphorIconsRegular.info,
+                      size: 15,
+                      color: palette.error,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '${l10n.orderRejectionReasonLabel}: ${order.rejectionReason!}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: palette.deepInk,
+                          fontWeight: FontWeight.w600,
+                          height: 1.35,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  l10n.formatPrice(order.totalPrice),
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: palette.espressoBrown,
-                    fontWeight: FontWeight.w800,
+              ),
+            ] else if (nearestReturn != null &&
+                order.status == OrderStatus.received) ...[
+              const SizedBox(height: 12),
+              ReturnCountdownWidget(
+                key: ValueKey('order-card-countdown-${order.id}'),
+                returnDate: nearestReturn,
+                isArchived: false,
+                compact: true,
+              ),
+            ] else if (nearestReturn != null && !order.isRejected) ...[
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Icon(
+                    PhosphorIconsRegular.calendarCheck,
+                    size: 14,
+                    color: palette.mutedSepia,
                   ),
-                ),
-              ],
-            ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      '${l10n.cartReturnDateLabel}: ${DateFormat.yMMMd(locale.languageCode).format(nearestReturn)} • ${l10n.ordersReturnStartsOnReceive}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: palette.mutedSepia,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
 
-            if (onQuickStatusTap != null) ...[
+            if (canCancel) ...[
               const SizedBox(height: 10),
               Divider(color: palette.parchmentBorder, height: 1),
               const SizedBox(height: 10),
@@ -266,11 +278,12 @@ class OrderCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      order.location,
-                      maxLines: 1,
+                      l10n.ordersCancelPendingHint,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
+                      style: theme.textTheme.labelSmall?.copyWith(
                         color: palette.mutedSepia,
+                        height: 1.35,
                       ),
                     ),
                   ),
@@ -278,18 +291,20 @@ class OrderCard extends StatelessWidget {
                   Material(
                     color: Colors.transparent,
                     child: InkWell(
-                      key: ValueKey('order-quick-status-${order.id}'),
-                      onTap: isUpdating ? null : onQuickStatusTap,
+                      key: ValueKey('order-cancel-btn-${order.id}'),
+                      onTap: isUpdating ? null : onCancelTap,
                       borderRadius: BorderRadius.circular(10),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
+                          horizontal: 11,
+                          vertical: 7,
                         ),
                         decoration: BoxDecoration(
-                          color: palette.softBeige,
+                          color: palette.errorSoft.withValues(alpha: 0.78),
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: palette.parchmentBorder),
+                          border: Border.all(
+                            color: palette.error.withValues(alpha: 0.35),
+                          ),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -300,20 +315,20 @@ class OrderCard extends StatelessWidget {
                                 height: 13,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: palette.espressoBrown,
+                                  color: palette.error,
                                 ),
                               )
                             else
                               Icon(
-                                PhosphorIconsRegular.arrowsClockwise,
-                                size: 14,
-                                color: palette.espressoBrown,
+                                PhosphorIconsRegular.xCircle,
+                                size: 15,
+                                color: palette.error,
                               ),
                             const SizedBox(width: 5),
                             Text(
-                              l10n.ordersUpdateStatusBtn,
+                              l10n.ordersCancelBtn,
                               style: theme.textTheme.labelSmall?.copyWith(
-                                color: palette.espressoBrown,
+                                color: palette.error,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -369,49 +384,6 @@ class _MiniCoversCluster extends StatelessWidget {
                 borderRadius: BorderRadius.circular(7),
               ),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CompactTag extends StatelessWidget {
-  const _CompactTag({
-    required this.label,
-    required this.color,
-    required this.backgroundColor,
-    this.icon,
-  });
-
-  final String label;
-  final Color color;
-  final Color backgroundColor;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 11, color: color),
-            const SizedBox(width: 4),
-          ],
-          Text(
-            label,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w700,
-              fontSize: 10.5,
-            ),
-          ),
         ],
       ),
     );

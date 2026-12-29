@@ -35,4 +35,12 @@ abstract interface class OrdersRepository {
     int orderId,
     PaymentStatus newPaymentStatus,
   );
+
+  /// Cancels a pending (`preparing`) borrowing order before the library owner
+  /// approves/dispatches it (`POST /api/orders/{id}/cancel`).
+  Future<void> cancelOrder(int orderId);
+
+  /// Rejects a borrowing order as the Library Owner with an optional reason
+  /// shown to the customer (`POST /api/owner/orders/{id}/reject`).
+  Future<OrderModel> rejectOrder(int orderId, {String? reason});
 }

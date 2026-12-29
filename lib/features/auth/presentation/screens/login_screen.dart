@@ -5,9 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
-import '../../../../core/config/app_config.dart';
-import '../../../../core/config/server_config_sheet.dart';
-import '../../../../core/di/repository_registry.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/routing/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -16,11 +13,31 @@ import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
 import '../widgets/auth_editorial_components.dart';
 
+/// Optional navigation arguments forwarded to [LoginScreen] (for example,
+/// pre-filling a newly registered phone number and displaying a confirmation
+/// banner after OTP verification).
+class LoginScreenArgs {
+  const LoginScreenArgs({
+    this.initialPhone,
+    this.successMessage,
+  });
+
+  final String? initialPhone;
+  final String? successMessage;
+}
+
 /// Calm, minimalist editorial login screen built on Kitabi's warm cotton-paper
 /// aesthetic with generous whitespace, quiet typography, subtle server config
 /// access, and optional demo account quick-fill pills.
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({
+    super.key,
+    this.initialPhone,
+    this.initialSuccessMessage,
+  });
+
+  final String? initialPhone;
+  final String? initialSuccessMessage;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -28,21 +45,101 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-  final TextEditingController _phoneController = TextEditingController();
+  late final TextEditingController _phoneController;
   final TextEditingController _passwordController = TextEditingController();
   String? _shownSessionExpiredMessage;
+  String? _successBannerMessage;
 
   @override
   void initState() {
     super.initState();
+    _phoneController = TextEditingController(
+      text: widget.initialPhone?.trim() ?? '',
+    );
+    _successBannerMessage = widget.initialSuccessMessage?.trim().isNotEmpty == true
+        ? widget.initialSuccessMessage!.trim()
+        : null;
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      if (_successBannerMessage != null) {
+        _showSuccessSnackBar(_successBannerMessage!);
+      }
       final authState = context.read<AuthCubit>().state;
       if (authState is Unauthenticated &&
           authState.sessionExpiredMessage != null) {
         _showSessionExpiredSnackBar(authState.sessionExpiredMessage!);
       }
     });
+  }
+
+  @override
+  void didUpdateWidget(covariant LoginScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialPhone != oldWidget.initialPhone &&
+        widget.initialPhone != null &&
+        widget.initialPhone!.trim().isNotEmpty) {
+      _phoneController.text = widget.initialPhone!.trim();
+    }
+    if (widget.initialSuccessMessage != oldWidget.initialSuccessMessage &&
+        widget.initialSuccessMessage != null &&
+        widget.initialSuccessMessage!.trim().isNotEmpty) {
+      _successBannerMessage = widget.initialSuccessMessage!.trim();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _successBannerMessage != null) {
+          _showSuccessSnackBar(_successBannerMessage!);
+        }
+      });
+    }
+  }
+
+  void _applyReturnedArgs(LoginScreenArgs args) {
+    if (!mounted) return;
+    setState(() {
+      if (args.initialPhone != null && args.initialPhone!.trim().isNotEmpty) {
+        _phoneController.text = args.initialPhone!.trim();
+        _passwordController.clear();
+      }
+      if (args.successMessage != null &&
+          args.successMessage!.trim().isNotEmpty) {
+        _successBannerMessage = args.successMessage!.trim();
+      }
+    });
+    if (args.successMessage != null && args.successMessage!.trim().isNotEmpty) {
+      _showSuccessSnackBar(args.successMessage!.trim());
+    }
+  }
+
+  void _showSuccessSnackBar(String message) {
+    if (!mounted || message.trim().isEmpty) return;
+    final palette = context.kitabiColors;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: palette.success,
+          content: Row(
+            children: [
+              Icon(
+                PhosphorIconsRegular.checkCircle,
+                size: 18,
+                color: palette.warmIvory,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  message,
+                  style: TextStyle(
+                    color: palette.warmIvory,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
   }
 
   void _showSessionExpiredSnackBar(String message) {
@@ -76,15 +173,6 @@ class _LoginScreenState extends State<LoginScreen> {
     _phoneController.dispose();
     _passwordController.dispose();
     super.dispose();
-  }
-
-  void _fillDemoAccount({
-    required String phone,
-    required String password,
-  }) {
-    _phoneController.text = phone;
-    _passwordController.text = password;
-    setState(() {});
   }
 
   Future<void> _submitLogin() async {
@@ -131,33 +219,17 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        // Minimal top bar with quiet brand signature & server config.
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                l10n.appNameDual,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  color: palette.espressoBrown
-                                      .withValues(alpha: 0.78),
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                            AuthCalmIconButton(
-                              buttonKey: const ValueKey(
-                                'login-server-settings-btn',
-                              ),
-                              tooltip: l10n.serverConfigTitle,
-                              onTap: () => showServerConfigSheet(context),
-                              icon: const Icon(
-                                PhosphorIconsRegular.slidersHorizontal,
-                                size: 18,
-                              ),
-                            ),
-                          ],
+                        // Minimal top bar with quiet centered brand signature.
+                        Text(
+                          l10n.appNameDual,
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: palette.espressoBrown
+                                .withValues(alpha: 0.78),
+                            fontWeight: FontWeight.w600,
+                          ),
                         ).animate().fadeIn(
                               duration: const Duration(milliseconds: 300),
                             ),
@@ -230,6 +302,16 @@ class _LoginScreenState extends State<LoginScreen> {
                                   crossAxisAlignment:
                                       CrossAxisAlignment.stretch,
                                   children: [
+                                    if (_successBannerMessage != null &&
+                                        errorMessage == null) ...[
+                                      AuthSuccessBanner(
+                                        key: const ValueKey(
+                                          'login-register-success-banner',
+                                        ),
+                                        message: _successBannerMessage!,
+                                      ),
+                                      const SizedBox(height: 18),
+                                    ],
                                     if (errorMessage != null) ...[
                                       AuthErrorBanner(message: errorMessage),
                                       const SizedBox(height: 18),
@@ -288,7 +370,56 @@ class _LoginScreenState extends State<LoginScreen> {
                                         return null;
                                       },
                                     ),
-                                    const SizedBox(height: 24),
+                                    const SizedBox(height: 6),
+                                    Align(
+                                      alignment:
+                                          AlignmentDirectional.centerEnd,
+                                      child: TextButton(
+                                        key: const ValueKey(
+                                          'login-forgot-password-btn',
+                                        ),
+                                        onPressed: isLoading
+                                            ? null
+                                            : () async {
+                                                final resetPhone =
+                                                    await context.push<String>(
+                                                      AppRoutes.forgotPassword,
+                                                      extra: _phoneController
+                                                          .text
+                                                          .trim(),
+                                                    );
+                                                if (resetPhone != null &&
+                                                    resetPhone.isNotEmpty &&
+                                                    mounted) {
+                                                  setState(() {
+                                                    _phoneController.text =
+                                                        resetPhone;
+                                                    _passwordController.clear();
+                                                  });
+                                                }
+                                              },
+                                        style: TextButton.styleFrom(
+                                          foregroundColor:
+                                              palette.espressoBrown,
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 6,
+                                            vertical: 4,
+                                          ),
+                                          minimumSize: const Size(0, 32),
+                                          tapTargetSize:
+                                              MaterialTapTargetSize.shrinkWrap,
+                                        ),
+                                        child: Text(
+                                          l10n.authForgotPasswordCta,
+                                          style: theme.textTheme.labelMedium
+                                              ?.copyWith(
+                                            color: palette.espressoBrown,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 18),
                                     KitabiAnimatedButton(
                                       label: l10n.authSignIn,
                                       leadingIcon: PhosphorIconsRegular.signIn,
@@ -306,113 +437,20 @@ class _LoginScreenState extends State<LoginScreen> {
                           },
                         ),
 
-                        // Quiet Demo Quick-Fill Strip (Mock Mode only).
-                        Builder(
-                          builder: (context) {
-                            final registry =
-                                context.read<RepositoryRegistry?>();
-
-                            Widget buildDemoStrip(bool showDemo) {
-                              if (!showDemo) return const SizedBox.shrink();
-                              return Padding(
-                                padding: const EdgeInsets.only(top: 20),
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: Divider(
-                                            color: palette.parchmentBorder
-                                                .withValues(alpha: 0.7),
-                                          ),
-                                        ),
-                                        Flexible(
-                                          flex: 3,
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 10,
-                                            ),
-                                            child: Text(
-                                              l10n.authDemoBarTitle,
-                                              textAlign: TextAlign.center,
-                                              maxLines: 2,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: theme.textTheme.labelSmall
-                                                  ?.copyWith(
-                                                color: palette.mutedSepia,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                        Expanded(
-                                          child: Divider(
-                                            color: palette.parchmentBorder
-                                                .withValues(alpha: 0.7),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 12),
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: _CalmDemoPill(
-                                            label: l10n.authFillBorrower,
-                                            icon: PhosphorIconsRegular.bookOpen,
-                                            onTap: () => _fillDemoAccount(
-                                              phone: '0911111111',
-                                              password: 'password123',
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 10),
-                                        Expanded(
-                                          child: _CalmDemoPill(
-                                            label: l10n.authFillOwner,
-                                            icon:
-                                                PhosphorIconsRegular.storefront,
-                                            onTap: () => _fillDemoAccount(
-                                              phone: '0922222222',
-                                              password: 'password123',
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              )
-                                  .animate(
-                                    delay: const Duration(milliseconds: 170),
-                                  )
-                                  .fadeIn(
-                                    duration: const Duration(milliseconds: 340),
-                                  );
-                            }
-
-                            if (registry == null) {
-                              return buildDemoStrip(
-                                AppConfig.activeUseMockData,
-                              );
-                            }
-                            return ListenableBuilder(
-                              listenable: registry.changes,
-                              builder: (context, child) =>
-                                  buildDemoStrip(registry.useMockData),
-                            );
-                          },
-                        ),
-
                         const SizedBox(height: 26),
 
                         // Quiet Footer Switch to Register.
                         AuthCalmFooterPrompt(
                           prompt: l10n.authNoAccountPrompt,
                           actionLabel: l10n.authCreateBorrowerCta,
-                          onTap: () => context.push(AppRoutes.register),
+                          onTap: () async {
+                            final result = await context.push<LoginScreenArgs>(
+                              AppRoutes.register,
+                            );
+                            if (result != null && mounted) {
+                              _applyReturnedArgs(result);
+                            }
+                          },
                         )
                             .animate(delay: const Duration(milliseconds: 210))
                             .fadeIn(
@@ -424,82 +462,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CalmDemoPill extends StatefulWidget {
-  const _CalmDemoPill({
-    required this.label,
-    required this.icon,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  State<_CalmDemoPill> createState() => _CalmDemoPillState();
-}
-
-class _CalmDemoPillState extends State<_CalmDemoPill> {
-  bool _pressed = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.kitabiColors;
-    final theme = Theme.of(context);
-
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _pressed = true),
-      onTapUp: (_) {
-        setState(() => _pressed = false);
-        widget.onTap();
-      },
-      onTapCancel: () => setState(() => _pressed = false),
-      child: AnimatedScale(
-        scale: _pressed ? 0.97 : 1.0,
-        duration: const Duration(milliseconds: 130),
-        curve: Curves.easeOutCubic,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-          decoration: BoxDecoration(
-            color: _pressed
-                ? palette.honeyGoldSoft.withValues(alpha: 0.7)
-                : palette.warmIvory.withValues(alpha: 0.88),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: _pressed
-                  ? palette.honeyGold.withValues(alpha: 0.7)
-                  : palette.parchmentBorder.withValues(alpha: 0.9),
-            ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                widget.icon,
-                size: 16,
-                color: palette.espressoBrown.withValues(alpha: 0.85),
-              ),
-              const SizedBox(width: 7),
-              Flexible(
-                child: Text(
-                  widget.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: palette.espressoBrown,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
           ),
         ),
       ),

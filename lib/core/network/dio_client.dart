@@ -65,8 +65,20 @@ class DioClient {
           responseHeader: false,
           error: true,
           compact: true,
+          filter: (options, args) => !_isSensitiveAuthPath(options.path),
         ),
     ]);
+  }
+
+  static bool _isSensitiveAuthPath(String path) {
+    final normalized = path.toLowerCase();
+    return normalized.endsWith(ApiEndpoints.login) ||
+        normalized.endsWith(ApiEndpoints.register) ||
+        normalized.endsWith(ApiEndpoints.registerSendOtp) ||
+        normalized.endsWith(ApiEndpoints.registerVerifyOtp) ||
+        normalized.endsWith(ApiEndpoints.forgotPassword) ||
+        normalized.endsWith(ApiEndpoints.verifyOtp) ||
+        normalized.endsWith(ApiEndpoints.resetPassword);
   }
 
   late final Dio _dio;
@@ -263,13 +275,8 @@ class _KitabiErrorInterceptor extends Interceptor {
   final LocaleCodeProvider localeProvider;
   final ValueChanged<ApiException>? onSessionExpired;
 
-  bool _isPublicAuthEndpoint(String path) {
-    final normalized = path.toLowerCase();
-    return normalized.endsWith(ApiEndpoints.login) ||
-        normalized.endsWith(ApiEndpoints.register) ||
-        normalized.endsWith(ApiEndpoints.forgotPassword) ||
-        normalized.endsWith(ApiEndpoints.resetPassword);
-  }
+  bool _isPublicAuthEndpoint(String path) =>
+      DioClient._isSensitiveAuthPath(path);
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {

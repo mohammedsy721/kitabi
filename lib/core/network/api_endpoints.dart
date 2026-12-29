@@ -9,11 +9,14 @@ abstract final class ApiEndpoints {
   // Authentication & Profile (Laravel Sanctum)
   static const String login = '/login';
   static const String register = '/register';
+  static const String registerSendOtp = '/register/send-otp';
+  static const String registerVerifyOtp = '/register/verify-otp';
   static const String logout = '/logout';
   static const String user = '/user';
   static const String updateProfile = '/profile';
   static const String refreshToken = '/refresh';
   static const String forgotPassword = '/forgot-password';
+  static const String verifyOtp = '/verify-otp';
   static const String resetPassword = '/reset-password';
 
   // Books Catalog
@@ -34,6 +37,7 @@ abstract final class ApiEndpoints {
   static String ownerBookStock(int id) => '/owner/books/$id/stock';
   static const String ownerOrders = '/owner/orders';
   static String ownerOrderStatus(int id) => '/owner/orders/$id/status';
+  static String ownerRejectOrder(int id) => '/owner/orders/$id/reject';
   static String ownerOrderPaymentStatus(int id) =>
       '/owner/orders/$id/payment-status';
 
@@ -52,8 +56,19 @@ abstract final class ApiEndpoints {
 
   // Notifications
   static const String notifications = '/notifications';
+  static const String checkNotificationDeadlines =
+      '/notifications/check-deadlines';
   static String markNotificationRead(String id) => '/notifications/$id/read';
   static const String markAllNotificationsRead = '/notifications/read-all';
+
+  // Wallet & Owner Top-Up Review
+  static const String wallet = '/wallet';
+  static const String walletTopupRequests = '/wallet/topup-requests';
+  static const String ownerWalletTopupRequests = '/owner/wallet/topup-requests';
+  static String ownerApproveWalletTopup(int id) =>
+      '/owner/wallet/topup-requests/$id/approve';
+  static String ownerRejectWalletTopup(int id) =>
+      '/owner/wallet/topup-requests/$id/reject';
 
   // Reports & Library Analytics
   static const String reportsSummary = '/reports/summary';

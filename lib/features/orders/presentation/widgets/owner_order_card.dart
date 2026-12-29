@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/localization/app_localizations.dart';
@@ -21,6 +20,7 @@ class OwnerOrderCard extends StatelessWidget {
     required this.onTap,
     required this.onQuickStatusTap,
     required this.onPaymentStatusChanged,
+    this.onRejectTap,
     this.isUpdatingStatus = false,
     this.isUpdatingPayment = false,
   });
@@ -30,6 +30,7 @@ class OwnerOrderCard extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onQuickStatusTap;
   final ValueChanged<PaymentStatus> onPaymentStatusChanged;
+  final VoidCallback? onRejectTap;
   final bool isUpdatingStatus;
   final bool isUpdatingPayment;
 
@@ -38,13 +39,10 @@ class OwnerOrderCard extends StatelessWidget {
     final palette = context.kitabiColors;
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final locale = Localizations.localeOf(context);
 
     final statusColor = order.status.statusColor(palette);
     final statusSoft = order.status.statusSoftColor(palette);
-    final createdLabel = DateFormat.yMMMd(
-      locale.languageCode,
-    ).format(order.createdAt);
+    final elapsedLabel = l10n.formatRelativeTime(order.createdAt);
 
     return StaggeredListItem(
       index: index,
@@ -89,13 +87,27 @@ class OwnerOrderCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
-                        '$createdLabel • ${l10n.ordersItemsCount(order.totalBooksCount)}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: palette.mutedSepia,
-                        ),
+                      Row(
+                        children: [
+                          Icon(
+                            PhosphorIconsRegular.clock,
+                            size: 13,
+                            color: palette.espressoBrown,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              '$elapsedLabel • ${l10n.ordersItemsCount(order.totalBooksCount)}',
+                              key: ValueKey('owner-order-elapsed-${order.id}'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: palette.mutedSepia,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -198,38 +210,6 @@ class OwnerOrderCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if (order.stockDeducted) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: palette.successSoft,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                PhosphorIconsRegular.package,
-                                size: 11,
-                                color: palette.success,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                l10n.orderDetailsStockDeductedBadge,
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  color: palette.success,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 10.5,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
                     ],
                   ),
                 ],
@@ -241,6 +221,30 @@ class OwnerOrderCard extends StatelessWidget {
               currentStatus: order.status,
               compact: true,
             ),
+
+            if (order.isRejected && order.hasRejectionReason) ...[
+              const SizedBox(height: 10),
+              Container(
+                key: ValueKey('owner-order-rejection-reason-${order.id}'),
+                width: double.infinity,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: palette.errorSoft.withValues(alpha: 0.72),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: palette.error.withValues(alpha: 0.28),
+                  ),
+                ),
+                child: Text(
+                  '${l10n.orderRejectionReasonLabel}: ${order.rejectionReason!}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: palette.deepInk,
+                    fontWeight: FontWeight.w600,
+                    height: 1.35,
+                  ),
+                ),
+              ),
+            ],
 
             const SizedBox(height: 12),
             // Books concise list
@@ -307,57 +311,107 @@ class OwnerOrderCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 10),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  key: ValueKey('owner-order-quick-status-${order.id}'),
-                  onTap: isUpdatingStatus ? null : onQuickStatusTap,
-                  borderRadius: BorderRadius.circular(10),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: palette.softBeige,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: palette.parchmentBorder),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (isUpdatingStatus)
-                          SizedBox(
-                            width: 13,
-                            height: 13,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: palette.espressoBrown,
+            if (!order.isRejected) ...[
+              const SizedBox(height: 10),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.end,
+                  children: [
+                    if (onRejectTap != null &&
+                        order.status != OrderStatus.received)
+                      Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          key: ValueKey('owner-order-reject-${order.id}'),
+                          onTap: isUpdatingStatus ? null : onRejectTap,
+                          borderRadius: BorderRadius.circular(10),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 7,
                             ),
-                          )
-                        else
-                          Icon(
-                            PhosphorIconsRegular.arrowsClockwise,
-                            size: 14,
-                            color: palette.espressoBrown,
-                          ),
-                        const SizedBox(width: 6),
-                        Text(
-                          l10n.ordersUpdateStatusBtn,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: palette.espressoBrown,
-                            fontWeight: FontWeight.w700,
+                            decoration: BoxDecoration(
+                              color: palette.errorSoft.withValues(alpha: 0.78),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: palette.error.withValues(alpha: 0.38),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  PhosphorIconsRegular.xCircle,
+                                  size: 14,
+                                  color: palette.error,
+                                ),
+                                const SizedBox(width: 5),
+                                Text(
+                                  l10n.ownerOrderRejectBtn,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: palette.error,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ],
+                      ),
+                    Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        key: ValueKey('owner-order-quick-status-${order.id}'),
+                        onTap: isUpdatingStatus ? null : onQuickStatusTap,
+                        borderRadius: BorderRadius.circular(10),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 7,
+                          ),
+                          decoration: BoxDecoration(
+                            color: palette.softBeige,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: palette.parchmentBorder),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (isUpdatingStatus)
+                                SizedBox(
+                                  width: 13,
+                                  height: 13,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: palette.espressoBrown,
+                                  ),
+                                )
+                              else
+                                Icon(
+                                  PhosphorIconsRegular.arrowsClockwise,
+                                  size: 14,
+                                  color: palette.espressoBrown,
+                                ),
+                              const SizedBox(width: 6),
+                              Text(
+                                l10n.ordersUpdateStatusBtn,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: palette.espressoBrown,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
-            ),
+            ],
           ],
         ),
       ),

@@ -64,6 +64,8 @@ dependencies:
 
   # Charts (Reports Module)
   fl_chart: ^0.70.2
+  pdf: ^3.12.0
+  printing: ^5.14.3
   flutter_map: ^8.4.0
   latlong2: ^0.10.1
   url_launcher: ^6.3.3
@@ -80,6 +82,11 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
 
+# image 4.11.0 calls archive.ZLibDecoder.decodeLazy (archive >=4.5), while
+# pdf 3.12.0 pins archive <4.1.0. Pinning image <=4.8.0 keeps builds clean.
+dependency_overrides:
+  image: ">=4.3.0 <=4.8.0"
+
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 
@@ -93,6 +100,7 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/fonts/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

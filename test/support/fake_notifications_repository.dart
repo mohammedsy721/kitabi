@@ -1,11 +1,12 @@
-import '../../../../core/config/app_config.dart';
-import '../../../../core/localization/app_localizations.dart';
-import '../../../../core/mock/mock_database.dart';
-import '../../../../core/network/api_exception.dart';
-import '../../../../core/network/dio_client.dart';
-import '../../../auth/data/models/user_model.dart';
-import '../models/notification_model.dart';
-import 'notifications_repository.dart';
+import 'package:kitabi/core/config/app_config.dart';
+import 'package:kitabi/core/localization/app_localizations.dart';
+import 'package:kitabi/core/network/api_exception.dart';
+import 'package:kitabi/core/network/dio_client.dart';
+import 'package:kitabi/features/auth/data/models/user_model.dart';
+import 'package:kitabi/features/notifications/data/models/notification_model.dart';
+import 'package:kitabi/features/notifications/data/repositories/notifications_repository.dart';
+
+import 'test_memory_store.dart';
 
 /// In-memory mock implementation of [NotificationsRepository] backed by
 /// [MockDatabase], dynamically synchronizing Borrower return-deadline reminders
@@ -44,14 +45,14 @@ class MockNotificationsRepository implements NotificationsRepository {
   }
 
   @override
-  Future<NotificationModel> markAsRead(int id) async {
+  Future<NotificationModel> markAsRead(String id) async {
     await Future<void>.delayed(simulatedDelay);
     _database.ensureSeeded();
 
     final current = _database.notifications.value
         .map((item) => Map<String, dynamic>.from(item))
         .toList();
-    final idx = current.indexWhere((item) => item['id'] == id);
+    final idx = current.indexWhere((item) => '${item['id']}' == id);
     if (idx == -1) {
       throw ApiException(
         type: ApiErrorType.notFound,

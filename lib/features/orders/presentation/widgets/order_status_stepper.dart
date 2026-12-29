@@ -22,7 +22,48 @@ class OrderStatusStepper extends StatelessWidget {
     final palette = context.kitabiColors;
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    const steps = OrderStatus.values;
+
+    if (currentStatus == OrderStatus.rejected) {
+      return Container(
+        key: const ValueKey('order-status-rejected-banner'),
+        width: double.infinity,
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? 12 : 14,
+          vertical: compact ? 10 : 12,
+        ),
+        decoration: BoxDecoration(
+          color: palette.errorSoft,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: palette.error.withValues(alpha: 0.35),
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              PhosphorIconsRegular.xCircle,
+              size: compact ? 18 : 22,
+              color: palette.error,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                l10n.orderRejectedBannerTitle,
+                style: (compact
+                        ? theme.textTheme.labelMedium
+                        : theme.textTheme.titleSmall)
+                    ?.copyWith(
+                  color: palette.error,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    const steps = OrderStatus.progressionSteps;
     final activeIndex = currentStatus.stepIndex;
 
     final nodeSize = compact ? 32.0 : 40.0;

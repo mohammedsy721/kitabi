@@ -8,7 +8,10 @@ import '../../../auth/data/models/user_model.dart';
 enum NotificationType {
   returnReminder('return_reminder'),
   newOrder('new_order'),
-  orderStatusChanged('order_status_changed');
+  orderStatusChanged('order_status_changed'),
+  walletTopupRequest('wallet_topup_request'),
+  walletTopupApproved('wallet_topup_approved'),
+  walletTopupRejected('wallet_topup_rejected');
 
   const NotificationType(this.apiValue);
 
@@ -23,6 +26,15 @@ enum NotificationType {
       case 'order_status_changed':
       case 'orderstatuschanged':
         return NotificationType.orderStatusChanged;
+      case 'wallet_topup_request':
+      case 'wallettopuprequest':
+        return NotificationType.walletTopupRequest;
+      case 'wallet_topup_approved':
+      case 'wallettopupapproved':
+        return NotificationType.walletTopupApproved;
+      case 'wallet_topup_rejected':
+      case 'wallettopuprejected':
+        return NotificationType.walletTopupRejected;
       case 'return_reminder':
       case 'returnreminder':
       default:
@@ -48,7 +60,7 @@ class NotificationModel extends Equatable {
     required this.createdAt,
   });
 
-  final int id;
+  final String id;
   final UserRole targetRole;
   final NotificationType type;
   final String titleAr;
@@ -86,6 +98,11 @@ class NotificationModel extends Equatable {
       remainingDays != null &&
       remainingDays! < 0;
 
+  bool get isWalletNotification =>
+      type == NotificationType.walletTopupRequest ||
+      type == NotificationType.walletTopupApproved ||
+      type == NotificationType.walletTopupRejected;
+
   factory NotificationModel.fromJson(Map<String, dynamic> json) {
     final fallbackTitle = json['title']?.toString().trim() ?? '';
     final fallbackBody = json['body']?.toString().trim() ?? '';
@@ -106,7 +123,7 @@ class NotificationModel extends Equatable {
     final rawRemainingDays = json['remaining_days'] ?? json['remainingDays'];
 
     return NotificationModel(
-      id: JsonParsers.parseInt(json['id']),
+      id: (json['id'] ?? '').toString().trim(),
       targetRole: targetRole,
       type: NotificationType.fromValue(json['type']),
       titleAr: (rawTitleAr != null && rawTitleAr.isNotEmpty)
@@ -148,7 +165,7 @@ class NotificationModel extends Equatable {
   }
 
   NotificationModel copyWith({
-    int? id,
+    String? id,
     UserRole? targetRole,
     NotificationType? type,
     String? titleAr,

@@ -10,6 +10,9 @@ import '../../../../core/widgets/kitabi_widgets.dart';
 import '../../../auth/data/models/user_model.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../notifications/presentation/widgets/notification_bell_button.dart';
+import '../../../wallet/presentation/widgets/owner_wallet_button.dart';
+import '../../data/models/report_models.dart';
+import '../../data/services/report_pdf_service.dart';
 import '../cubit/reports_cubit.dart';
 import '../cubit/reports_state.dart';
 import '../widgets/date_range_selector_bar.dart';
@@ -23,15 +26,78 @@ class ReportsScreen extends StatefulWidget {
   const ReportsScreen({
     super.key,
     this.showBackButton = false,
+    this.onExportPdfOverride,
   });
 
   final bool showBackButton;
+
+  /// Optional test hook replacing native share sheet export.
+  final Future<void> Function(LibraryReportSummary summary)?
+  onExportPdfOverride;
 
   @override
   State<ReportsScreen> createState() => _ReportsScreenState();
 }
 
 class _ReportsScreenState extends State<ReportsScreen> {
+  bool _isExportingPdf = false;
+
+  Future<void> _exportReportPdf(
+    LibraryReportSummary summary, {
+    required String libraryName,
+  }) async {
+    if (_isExportingPdf) return;
+    final palette = context.kitabiColors;
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context);
+
+    setState(() => _isExportingPdf = true);
+    try {
+      if (widget.onExportPdfOverride != null) {
+        await widget.onExportPdfOverride!(summary);
+      } else {
+        await const ReportPdfService().exportAndShareReport(
+          summary: summary,
+          l10n: l10n,
+          locale: locale,
+          libraryName: libraryName,
+        );
+      }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: palette.error,
+            content: Row(
+              children: [
+                Icon(
+                  PhosphorIconsRegular.warningCircle,
+                  size: 18,
+                  color: palette.warmIvory,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l10n.reportsExportPdfError,
+                    style: TextStyle(
+                      color: palette.warmIvory,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+    } finally {
+      if (mounted) {
+        setState(() => _isExportingPdf = false);
+      }
+    }
+  }
   @override
   void initState() {
     super.initState();
@@ -119,6 +185,12 @@ class _ReportsScreenState extends State<ReportsScreen> {
                                     ],
                                   ),
                                 ),
+                                if (isOwner) ...[
+                                  const SizedBox(width: 8),
+                                  const OwnerWalletRequestsButton(
+                                    key: ValueKey('owner-reports-wallet-btn'),
+                                  ),
+                                ],
                                 const SizedBox(width: 8),
                                 const NotificationBellButton(),
                               ],
@@ -149,6 +221,26 @@ class _ReportsScreenState extends State<ReportsScreen> {
                                   userId: user?.id,
                                 ),
                           ),
+                          if (isOwner && summary != null) ...[
+                            const SizedBox(height: 12),
+                            KitabiAnimatedButton(
+                              key: const ValueKey('reports-export-pdf-btn'),
+                              label: _isExportingPdf
+                                  ? l10n.reportsExportPdfGenerating
+                                  : l10n.reportsExportPdfBtn,
+                              leadingIcon: PhosphorIconsRegular.filePdf,
+                              variant: KitabiButtonVariant.primary,
+                              expanded: true,
+                              isLoading: _isExportingPdf,
+                              onPressed: _isExportingPdf
+                                  ? null
+                                  : () => _exportReportPdf(
+                                        summary,
+                                        libraryName:
+                                            user?.name ?? l10n.appNameDual,
+                                      ),
+                            ),
+                          ],
                           const SizedBox(height: 16),
                         ],
                       ),

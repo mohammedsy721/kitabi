@@ -1,13 +1,10 @@
-import '../../../../core/config/app_config.dart';
-import '../../../../core/mock/mock_database.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/network/api_response.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../books/data/models/book_model.dart';
 
-/// Reading shelf favorites contract shared by mock and Laravel REST API
-/// implementations.
+/// Reading shelf favorites contract backed by the Laravel Sanctum REST API.
 abstract class FavoritesRepository {
   Future<List<BookModel>> getFavorites();
 
@@ -77,53 +74,5 @@ class RemoteFavoritesRepository implements FavoritesRepository {
       type: ApiErrorType.unknown,
       message: 'Invalid server response format.',
     );
-  }
-}
-
-/// In-memory mock implementation of [FavoritesRepository] backed by
-/// [MockDatabase].
-class MockFavoritesRepository implements FavoritesRepository {
-  MockFavoritesRepository({
-    MockDatabase? database,
-    LocaleCodeProvider? localeProvider,
-    this.simulatedDelay = const Duration(milliseconds: 400),
-  }) : _database = database ?? MockDatabase.instance,
-       localeProvider = localeProvider ?? (() => AppConfig.defaultLocaleCode) {
-    _database.ensureSeeded();
-  }
-
-  final MockDatabase _database;
-  final LocaleCodeProvider localeProvider;
-  final Duration simulatedDelay;
-
-  @override
-  Future<List<BookModel>> getFavorites() async {
-    _database.ensureSeeded();
-    await Future<void>.delayed(simulatedDelay);
-
-    final favoriteIds = _database.favoriteBookIds.value;
-    return _database.books.value
-        .map(BookModel.fromJson)
-        .where((book) => favoriteIds.contains(book.id))
-        .map((book) => book.copyWith(isFavorite: true))
-        .toList();
-  }
-
-  @override
-  Future<bool> toggleFavorite(int bookId) async {
-    _database.ensureSeeded();
-    await Future<void>.delayed(simulatedDelay);
-
-    final updated = Set<int>.from(_database.favoriteBookIds.value);
-    final bool isNowFavorite;
-    if (updated.contains(bookId)) {
-      updated.remove(bookId);
-      isNowFavorite = false;
-    } else {
-      updated.add(bookId);
-      isNowFavorite = true;
-    }
-    _database.favoriteBookIds.value = updated;
-    return isNowFavorite;
   }
 }

@@ -11,6 +11,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/kitabi_widgets.dart';
 import '../../../books/data/models/book_model.dart';
 import '../../../books/presentation/widgets/book_card.dart';
+import '../../../notifications/presentation/widgets/notification_bell_button.dart';
+import '../../../wallet/presentation/widgets/customer_wallet_button.dart';
 import '../cubit/favorites_cubit.dart';
 import '../cubit/favorites_state.dart';
 
@@ -215,6 +217,12 @@ class _FavoritesHeader extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(width: 8),
+          const CustomerWalletButton(
+            key: ValueKey('favorites-wallet-btn'),
+          ),
+          const SizedBox(width: 8),
+          const NotificationBellButton(),
         ],
       ),
     ).animate().fadeIn(duration: const Duration(milliseconds: 280));

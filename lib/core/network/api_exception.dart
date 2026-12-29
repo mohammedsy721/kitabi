@@ -8,6 +8,7 @@ enum ApiErrorType {
   forbidden,
   notFound,
   validation,
+  tooManyRequests,
   server,
   cancelled,
   unknown,
@@ -112,6 +113,18 @@ class ApiException implements Exception {
               AppLocalizations.translateForLocale(
                 languageCode,
                 'error_validation',
+              ),
+          fieldErrors: parsedErrors,
+          rawError: rawError,
+        );
+      case 429:
+        return ApiException(
+          statusCode: statusCode,
+          type: ApiErrorType.tooManyRequests,
+          message: parsedMessage ??
+              AppLocalizations.translateForLocale(
+                languageCode,
+                'error_too_many_requests',
               ),
           fieldErrors: parsedErrors,
           rawError: rawError,

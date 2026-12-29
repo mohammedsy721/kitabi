@@ -35,6 +35,7 @@ class RemoteBooksRepository implements BooksRepository {
       queryParameters: <String, dynamic>{
         'category_id': ?categoryId,
         'search': ?searchParam,
+        'per_page': 100,
       },
     );
     final items = extractList(response.data, fallbackKey: 'books');

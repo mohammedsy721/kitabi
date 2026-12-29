@@ -1,13 +1,13 @@
 import 'package:intl/intl.dart';
+import 'package:kitabi/core/config/app_config.dart';
+import 'package:kitabi/core/network/dio_client.dart';
+import 'package:kitabi/features/auth/data/models/user_model.dart';
+import 'package:kitabi/features/orders/data/models/order_enums.dart';
+import 'package:kitabi/features/orders/data/models/order_model.dart';
+import 'package:kitabi/features/reports/data/models/report_models.dart';
+import 'package:kitabi/features/reports/data/repositories/reports_repository.dart';
 
-import '../../../../core/config/app_config.dart';
-import '../../../../core/mock/mock_database.dart';
-import '../../../../core/network/dio_client.dart';
-import '../../../auth/data/models/user_model.dart';
-import '../../../orders/data/models/order_enums.dart';
-import '../../../orders/data/models/order_model.dart';
-import '../models/report_models.dart';
-import 'reports_repository.dart';
+import 'test_memory_store.dart';
 
 /// Dynamic mock analytics aggregator computing real-time metrics, time-series
 /// buckets, status breakdown, and category rankings from [MockDatabase].
@@ -67,6 +67,7 @@ class MockReportsRepository implements ReportsRepository {
     var preparing = 0;
     var sent = 0;
     var received = 0;
+    var rejected = 0;
 
     final bookCategoryById = <int, int>{};
     for (final book in _database.books.value) {
@@ -99,6 +100,8 @@ class MockReportsRepository implements ReportsRepository {
           sent++;
         case OrderStatus.received:
           received++;
+        case OrderStatus.rejected:
+          rejected++;
       }
 
       for (final item in order.items) {
@@ -149,6 +152,7 @@ class MockReportsRepository implements ReportsRepository {
         preparing: preparing,
         sent: sent,
         received: received,
+        rejected: rejected,
       ),
       categoryStats: List<CategoryBorrowStat>.unmodifiable(categoryStats),
     );

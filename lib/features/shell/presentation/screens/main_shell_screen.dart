@@ -26,6 +26,10 @@ import '../../../profile/presentation/screens/profile_screen.dart';
 import '../../../reports/presentation/cubit/reports_cubit.dart';
 import '../../../reports/presentation/cubit/reports_state.dart';
 import '../../../reports/presentation/screens/reports_screen.dart';
+import '../../../wallet/presentation/cubit/owner_wallet_cubit.dart';
+import '../../../wallet/presentation/cubit/owner_wallet_state.dart';
+import '../../../wallet/presentation/cubit/wallet_cubit.dart';
+import '../../../wallet/presentation/cubit/wallet_state.dart';
 import '../widgets/page_sheet_nav_icon.dart';
 
 class _ShellTabSpec {
@@ -95,6 +99,12 @@ class _MainShellScreenState extends State<MainShellScreen> {
       if (ordersCubit.state is BorrowerOrdersInitial) {
         ordersCubit.loadOrders(borrowerId: user?.id);
       }
+      try {
+        final walletCubit = context.read<WalletCubit>();
+        if (walletCubit.state is WalletInitial) {
+          walletCubit.loadWallet();
+        }
+      } catch (_) {}
     } else if (user?.isOwner == true) {
       final ownerOrdersCubit = context.read<OwnerOrdersCubit>();
       if (ownerOrdersCubit.state is OwnerOrdersInitial) {
@@ -104,6 +114,12 @@ class _MainShellScreenState extends State<MainShellScreen> {
       if (reportsCubit.state is ReportsInitial) {
         reportsCubit.loadReport(role: user!.role, userId: user.id);
       }
+      try {
+        final ownerWalletCubit = context.read<OwnerWalletCubit>();
+        if (ownerWalletCubit.state is OwnerWalletInitial) {
+          ownerWalletCubit.loadRequests();
+        }
+      } catch (_) {}
     }
 
     if (user != null) {

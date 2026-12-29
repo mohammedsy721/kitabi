@@ -25,12 +25,13 @@ class NotificationBellButton extends StatelessWidget {
     final palette = context.kitabiColors;
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final unreadCount = context.select<NotificationsCubit, int>(
-      (cubit) => cubit.unreadCount,
-    );
-    final hasUrgent = context.select<NotificationsCubit, bool>(
-      (cubit) => cubit.state.notifications.any((n) => !n.isRead && n.isUrgent),
-    );
+    var unreadCount = 0;
+    var hasUrgent = false;
+    try {
+      final cubit = context.watch<NotificationsCubit>();
+      unreadCount = cubit.unreadCount;
+      hasUrgent = cubit.state.notifications.any((n) => !n.isRead && n.isUrgent);
+    } catch (_) {}
 
     final badgeColor = hasUrgent ? palette.error : palette.honeyGold;
     final badgeFg = hasUrgent ? palette.warmIvory : palette.deepInk;

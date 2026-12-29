@@ -196,6 +196,10 @@ class BorrowerOrdersCubit extends Cubit<BorrowerOrdersState> {
           lang,
           'order_status_received',
         ),
+        OrderStatus.rejected => AppLocalizations.translateForLocale(
+          lang,
+          'order_status_rejected',
+        ),
       };
       final successMsg = AppLocalizations.translateForLocale(
         lang,
@@ -205,6 +209,69 @@ class BorrowerOrdersCubit extends Cubit<BorrowerOrdersState> {
       emit(
         BorrowerOrdersLoaded(
           allOrders: List<OrderModel>.unmodifiable(nextOrders),
+          filter: _filter,
+          actionSuccess: successMsg,
+        ),
+      );
+      return true;
+    } on ApiException catch (error) {
+      if (isClosed || epoch != _sessionEpoch) return false;
+      emit(
+        BorrowerOrdersLoaded(
+          allOrders: List<OrderModel>.unmodifiable(previousOrders),
+          filter: _filter,
+          actionError: error.message,
+        ),
+      );
+      return false;
+    } catch (_) {
+      if (isClosed || epoch != _sessionEpoch) return false;
+      emit(
+        BorrowerOrdersLoaded(
+          allOrders: List<OrderModel>.unmodifiable(previousOrders),
+          filter: _filter,
+          actionError: AppLocalizations.translateForLocale(
+            _localeProvider(),
+            'error_unknown',
+          ),
+        ),
+      );
+      return false;
+    }
+  }
+
+  /// Cancels a pending (`preparing`) borrowing order before the library owner
+  /// approves it (`POST /api/orders/{orderId}/cancel`).
+  Future<bool> cancelOrder(int orderId) async {
+    final epoch = _sessionEpoch;
+    final current = state;
+    final previousOrders = current.allOrders;
+
+    if (current is BorrowerOrdersLoaded) {
+      emit(
+        current.copyWith(
+          updatingOrderId: orderId,
+          clearActionError: true,
+          clearActionSuccess: true,
+        ),
+      );
+    }
+
+    try {
+      await _ordersRepository.cancelOrder(orderId);
+      if (isClosed || epoch != _sessionEpoch) return false;
+
+      final remaining = state.allOrders
+          .where((order) => order.id != orderId)
+          .toList(growable: false);
+      final successMsg = AppLocalizations.translateForLocale(
+        _localeProvider(),
+        'orders_cancel_success_toast',
+      );
+
+      emit(
+        BorrowerOrdersLoaded(
+          allOrders: List<OrderModel>.unmodifiable(remaining),
           filter: _filter,
           actionSuccess: successMsg,
         ),

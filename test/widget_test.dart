@@ -3,17 +3,13 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:kitabi/core/config/app_config.dart';
-import 'package:kitabi/core/localization/app_localizations.dart';
 import 'package:kitabi/core/localization/ar_strings.dart';
 import 'package:kitabi/core/localization/en_strings.dart';
 import 'package:kitabi/core/localization/locale_cubit.dart';
-import 'package:kitabi/core/mock/mock_database.dart';
 import 'package:kitabi/core/network/api_endpoints.dart';
 import 'package:kitabi/core/network/api_exception.dart';
 import 'package:kitabi/core/network/dio_client.dart';
@@ -22,14 +18,17 @@ import 'package:kitabi/core/theme/app_theme.dart';
 import 'package:kitabi/core/widgets/kitabi_widgets.dart';
 import 'package:kitabi/core/widgets/library_map_widgets.dart';
 import 'package:kitabi/features/auth/data/models/user_model.dart';
-import 'package:kitabi/features/auth/data/repositories/mock_auth_repository.dart';
 import 'package:kitabi/features/auth/data/repositories/remote_auth_repository.dart';
 import 'package:kitabi/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:kitabi/features/auth/presentation/cubit/auth_state.dart';
+import 'package:kitabi/features/auth/presentation/screens/forgot_password_screen.dart';
+import 'package:kitabi/features/auth/presentation/widgets/otp_success_celebration.dart';
+import 'package:kitabi/features/auth/presentation/widgets/paper_page_otp_field.dart';
 import 'package:kitabi/features/onboarding/presentation/pages/onboarding_page.dart';
-import 'package:kitabi/features/profile/presentation/screens/profile_screen.dart';
 import 'package:kitabi/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/test_doubles.dart';
 
 class _FakeSecureStorage extends FlutterSecureStorage {
   final Map<String, String> _store = <String, String>{};
@@ -481,6 +480,11 @@ void main() {
           localeCubit: localeCubit,
           authRepository: authRepo,
           authCubit: authCubit,
+          booksRepository: MockBooksRepository(simulatedDelay: Duration.zero),
+          favoritesRepository: MockFavoritesRepository(simulatedDelay: Duration.zero),
+          ordersRepository: MockOrdersRepository(simulatedDelay: Duration.zero),
+          notificationsRepository: MockNotificationsRepository(simulatedDelay: Duration.zero),
+          reportsRepository: MockReportsRepository(simulatedDelay: Duration.zero),
         ),
       );
       await tester.pump();
@@ -516,10 +520,18 @@ void main() {
       expect(find.text(enStrings['auth_login_welcome']!), findsOneWidget);
       expect(find.byType(LanguageToggleButton), findsNothing);
 
-      // Tap "Fill Borrower" demo chip & sign in
-      final fillBorrower = find.text(enStrings['auth_fill_borrower']!);
-      await tester.ensureVisible(fillBorrower);
-      await tester.tap(fillBorrower);
+      // Enter credentials into real phone/password fields (no Demo Quick Fill pills)
+      expect(find.text(enStrings['auth_fill_borrower']!), findsNothing);
+      final phoneField = find
+          .widgetWithText(KitabiTextField, enStrings['auth_phone_label']!)
+          .first;
+      await tester.ensureVisible(phoneField);
+      await tester.enterText(phoneField, '0911111111');
+      final passField = find
+          .widgetWithText(KitabiTextField, enStrings['auth_password_label']!)
+          .first;
+      await tester.ensureVisible(passField);
+      await tester.enterText(passField, 'password123');
       await tester.pump();
 
       final signInButton = find.text(enStrings['auth_sign_in']!);
@@ -544,8 +556,12 @@ void main() {
       expect(find.text(enStrings['profile_title']!), findsOneWidget);
       expect(find.text(enStrings['role_borrower']!), findsOneWidget);
       expect(find.text('0911111111'), findsOneWidget);
+      // Customer profile hides Delivery & Payment details (entered inside order)
+      expect(find.text(enStrings['profile_section_details']!), findsNothing);
+      expect(find.text(enStrings['auth_location_label']!), findsNothing);
+      expect(find.text(enStrings['auth_payment_label']!), findsNothing);
 
-      // Open Edit Profile Sheet and update Name + Location + Payment Info
+      // Open Edit Profile Sheet and verify Customer only edits Name (no location/payment)
       final editBtn = find.text(enStrings['profile_edit_btn']!);
       await tester.ensureVisible(editBtn);
       await tester.pump();
@@ -555,11 +571,13 @@ void main() {
       await tester.pump();
 
       expect(find.text(enStrings['profile_edit_sheet_title']!), findsOneWidget);
-
-      final nameField = find.widgetWithText(
-        KitabiTextField,
-        enStrings['auth_full_name_label']!,
+      expect(
+        find.byKey(const ValueKey('edit-profile-location-field')),
+        findsNothing,
       );
+      expect(find.byKey(const ValueKey('profile-payment-cod')), findsNothing);
+
+      final nameField = find.byKey(const ValueKey('edit-profile-name-field'));
       await tester.enterText(nameField, 'Ahmad Al-Qari');
 
       final saveBtn = find.text(enStrings['common_save']!);
@@ -641,6 +659,11 @@ void main() {
           localeCubit: localeCubit,
           authRepository: authRepo,
           authCubit: authCubit,
+          booksRepository: MockBooksRepository(simulatedDelay: Duration.zero),
+          favoritesRepository: MockFavoritesRepository(simulatedDelay: Duration.zero),
+          ordersRepository: MockOrdersRepository(simulatedDelay: Duration.zero),
+          notificationsRepository: MockNotificationsRepository(simulatedDelay: Duration.zero),
+          reportsRepository: MockReportsRepository(simulatedDelay: Duration.zero),
         ),
       );
       await tester.pump();
@@ -707,6 +730,11 @@ void main() {
           localeCubit: localeCubit,
           authRepository: authRepo,
           authCubit: authCubit,
+          booksRepository: MockBooksRepository(simulatedDelay: Duration.zero),
+          favoritesRepository: MockFavoritesRepository(simulatedDelay: Duration.zero),
+          ordersRepository: MockOrdersRepository(simulatedDelay: Duration.zero),
+          notificationsRepository: MockNotificationsRepository(simulatedDelay: Duration.zero),
+          reportsRepository: MockReportsRepository(simulatedDelay: Duration.zero),
           router: router,
         ),
       );
@@ -733,43 +761,127 @@ void main() {
         findsNothing,
       );
 
-      // Fill borrower registration form (4 fields only)
-      Future<void> fill(String label, String text) async {
-        final field = find.widgetWithText(KitabiTextField, label);
+      // Fill borrower registration form (4 fields only) & verify hint matches label
+      Future<void> fill(String keyName, String expectedLabel, String text) async {
+        final field = find.byKey(ValueKey(keyName));
+        final widget = tester.widget<KitabiTextField>(field);
+        expect(widget.labelText, equals(expectedLabel));
+        expect(widget.hintText, equals(expectedLabel));
         await tester.ensureVisible(field);
         await tester.pump();
         await tester.enterText(field, text);
         await tester.pump();
       }
 
-      await fill(enStrings['auth_full_name_label']!, 'Nour Al-Huda');
-      await fill(enStrings['auth_phone_label']!, '0955555555');
-      await fill(enStrings['auth_password_label']!, 'secret123');
-      await fill(enStrings['auth_confirm_password_label']!, 'secret123');
+      await fill(
+        'register-name-field',
+        enStrings['auth_full_name_label']!,
+        'Nour Al-Huda',
+      );
+      await fill(
+        'register-phone-field',
+        enStrings['auth_phone_label']!,
+        '0955555555',
+      );
+      await fill(
+        'register-password-field',
+        enStrings['auth_password_label']!,
+        'secret123',
+      );
+      await fill(
+        'register-confirm-password-field',
+        enStrings['auth_confirm_password_label']!,
+        'secret123',
+      );
 
-      final createBtn = find.text(enStrings['auth_register']!);
+      final createBtn = find.byKey(const ValueKey('register-send-otp-btn'));
       await tester.ensureVisible(createBtn);
       await tester.pump();
       await tester.tap(createBtn);
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+
+      // Step 2: Paper-page OTP verification screen appears — NEVER displays OTP in UI!
+      expect(find.text(enStrings['auth_register_otp_title']!), findsOneWidget);
+      expect(find.byType(PaperPageOtpField), findsOneWidget);
+      expect(find.byKey(const ValueKey('register-demo-otp-hint')), findsNothing);
+      expect(find.textContaining(MockAuthRepository.demoOtpCode), findsNothing);
+
+      // Invalid OTP shows localized error
+      final registerOtpField = find.byKey(const ValueKey('register-otp-field'));
+      await tester.enterText(registerOtpField, '000000');
+      await tester.pump();
+      final verifyRegisterOtpBtn = find.byKey(
+        const ValueKey('register-verify-otp-btn'),
+      );
+      await tester.ensureVisible(verifyRegisterOtpBtn);
+      await tester.tap(verifyRegisterOtpBtn);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(find.text(enStrings['auth_error_otp_invalid']!), findsOneWidget);
+
+      // Valid OTP triggers the book-seal celebration animation, then routes to Login
+      await tester.enterText(registerOtpField, MockAuthRepository.demoOtpCode);
+      await tester.pump();
+      await tester.ensureVisible(verifyRegisterOtpBtn);
+      await tester.tap(verifyRegisterOtpBtn);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+
+      expect(find.byType(OtpSuccessCelebration), findsOneWidget);
+      expect(find.text(enStrings['auth_otp_verified_title']!), findsOneWidget);
+
+      // Wait for celebration (1100ms + 220ms hold) & book-page pop transition
+      await tester.pump(const Duration(milliseconds: 1150));
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pump(const Duration(milliseconds: 500));
+
+      // User lands on LoginScreen (not auto-authenticated) with confirmation banner
+      expect(authCubit.state, isNot(isA<Authenticated>()));
+      expect(find.text(enStrings['auth_login_welcome']!), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('login-register-success-banner')),
+        findsOneWidget,
+      );
+      expect(
+        find.text(enStrings['auth_register_otp_success_login']!),
+        findsWidgets,
+      );
+
+      // Dismiss SnackBar before signing in on 360x640
+      ScaffoldMessenger.of(tester.element(find.byType(Scaffold).first))
+          .removeCurrentSnackBar();
+      await tester.pump();
+
+      // Phone is pre-filled; enter password & sign in as the newly verified Borrower
+      final loginPassField = find
+          .widgetWithText(KitabiTextField, enStrings['auth_password_label']!)
+          .first;
+      await tester.ensureVisible(loginPassField);
+      await tester.enterText(loginPassField, 'secret123');
+      final signInBtn = find.widgetWithText(
+        KitabiAnimatedButton,
+        enStrings['auth_sign_in']!,
+      );
+      await tester.ensureVisible(signInBtn);
+      await tester.tap(signInBtn);
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 120));
-      // Pump >= 900ms across frames after landing on /home so MockBooksRepository
-      // (400ms) and BookCard flutter_animate stagger timers finish cleanly.
       await tester.pump(const Duration(milliseconds: 450));
       await tester.pump(const Duration(milliseconds: 450));
       await tester.pump(const Duration(milliseconds: 450));
 
       expect(authCubit.state, isA<Authenticated>());
       expect(authCubit.currentUser?.role, equals(UserRole.borrower));
+      expect(authCubit.currentUser?.phone, equals('0955555555'));
       expect(find.text(enStrings['nav_library']!), findsOneWidget);
-      expect(find.text(enStrings['auth_register_success']!), findsOneWidget);
 
       await authCubit.close();
       await localeCubit.close();
     });
 
     testWidgets(
-        'Register screen allows Library Owner signup with optional address and real map pin is configured in Owner Profile settings',
+        'Register screen is strictly Customer-only (no Owner signup) and the single Library Owner edits plain-text library address without map or Sham Cash upload',
         (tester) async {
       await tester.binding.setSurfaceSize(const Size(360, 690));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -800,210 +912,108 @@ void main() {
           localeCubit: localeCubit,
           authRepository: authRepo,
           authCubit: authCubit,
+          booksRepository: MockBooksRepository(simulatedDelay: Duration.zero),
+          favoritesRepository: MockFavoritesRepository(simulatedDelay: Duration.zero),
+          ordersRepository: MockOrdersRepository(simulatedDelay: Duration.zero),
+          notificationsRepository: MockNotificationsRepository(simulatedDelay: Duration.zero),
+          reportsRepository: MockReportsRepository(simulatedDelay: Duration.zero),
+          walletRepository: MockWalletRepository(simulatedDelay: Duration.zero),
           router: router,
         ),
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
 
-      // Switch account type to Library Owner
-      final ownerOption = find.byKey(const ValueKey('register-role-owner'));
-      await tester.ensureVisible(ownerOption);
-      await tester.tap(ownerOption);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
-
+      // Registration is Customer-only: no role selector and no Owner library fields.
+      expect(find.byKey(const ValueKey('register-role-owner')), findsNothing);
+      expect(find.byKey(const ValueKey('register-role-borrower')), findsNothing);
       expect(
         find.widgetWithText(
           KitabiTextField,
           enStrings['auth_library_name_label']!,
         ),
-        findsOneWidget,
+        findsNothing,
       );
       expect(
         find.widgetWithText(
           KitabiTextField,
           enStrings['auth_library_address_optional_label']!,
         ),
-        findsOneWidget,
+        findsNothing,
       );
-      // Real map location picker is NOT shown on RegisterScreen; it belongs in Profile settings.
       expect(find.byKey(const ValueKey('register-pick-map-btn')), findsNothing);
       expect(find.byType(LibraryMapPreviewCard), findsNothing);
 
-      Future<void> fill(String label, String text) async {
-        final field = find.widgetWithText(KitabiTextField, label);
-        await tester.ensureVisible(field);
-        await tester.pump();
-        await tester.enterText(field, text);
-        await tester.pump();
-      }
-
-      // Fill required owner fields, leave library address intentionally blank (optional)
-      await fill(enStrings['auth_library_name_label']!, 'Al-Noor Bookshop');
-      await fill(enStrings['auth_phone_label']!, '0966666666');
-      await fill(enStrings['auth_password_label']!, 'ownerPass123');
-      await fill(enStrings['auth_confirm_password_label']!, 'ownerPass123');
-
-      final createBtn = find.text(enStrings['auth_register']!);
-      await tester.ensureVisible(createBtn);
-      await tester.pump();
-      await tester.tap(createBtn);
+      // Single Library Owner signs in and sees Wallet Requests icon beside Notifications.
+      authCubit.login(phone: '0922222222', password: 'password123');
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 120));
-      await tester.pump(const Duration(milliseconds: 450));
       await tester.pump(const Duration(milliseconds: 450));
       await tester.pump(const Duration(milliseconds: 450));
 
       expect(authCubit.state, isA<Authenticated>());
       expect(authCubit.currentUser?.role, equals(UserRole.owner));
-      expect(authCubit.currentUser?.name, equals('Al-Noor Bookshop'));
-      expect(authCubit.currentUser?.location, isNull);
-      expect(authCubit.currentUser?.hasMapLocation, isFalse);
       expect(find.text(enStrings['nav_inventory']!), findsOneWidget);
       expect(
-        find.text(enStrings['auth_owner_register_success']!),
+        find.byKey(const ValueKey('owner-catalog-wallet-btn')),
         findsOneWidget,
       );
 
-      // Dismiss the welcome SnackBar (which floats over the bottom nav bar)
-      // then switch to Owner Profile settings and pin the real library location.
-      ScaffoldMessenger.of(tester.element(find.byType(Scaffold).first))
-          .removeCurrentSnackBar();
-      await tester.pump();
+      // Open Owner Profile -> NO map picker, NO map preview, NO Sham Cash upload!
       await tester.tap(find.text(enStrings['nav_profile']!));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 450));
       await tester.pump(const Duration(milliseconds: 450));
 
-      final profilePickMapBtn =
-          find.byKey(const ValueKey('profile-pick-map-btn'));
-      await tester.ensureVisible(profilePickMapBtn);
+      expect(
+        find.byKey(const ValueKey('owner-profile-wallet-btn')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('profile-owner-wallet-card')),
+        findsNothing,
+      );
+      expect(find.byKey(const ValueKey('profile-pick-map-btn')), findsNothing);
+      expect(find.byType(LibraryMapPreviewCard), findsNothing);
+      expect(
+        find.byKey(const ValueKey('profile-pick-shamcash-btn')),
+        findsNothing,
+      );
+
+      // Owner edits library address cleanly as plain text in EditProfileSheet
+      final editBtn = find.text(enStrings['profile_edit_btn']!);
+      await tester.ensureVisible(editBtn);
       await tester.pump();
-      await tester.tap(profilePickMapBtn);
+      await tester.tap(editBtn);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 450));
 
-      final mapSearchField =
-          find.byKey(const ValueKey('map-picker-search-field'));
-      expect(mapSearchField, findsOneWidget);
-      await tester.enterText(mapSearchField, 'Aleppo');
-      await tester.pump(const Duration(milliseconds: 420));
+      expect(
+        find.byKey(const ValueKey('edit-profile-pick-shamcash-btn')),
+        findsNothing,
+      );
+      expect(find.byType(LibraryMapPreviewCard), findsNothing);
 
-      final firstSuggestion = find.byKey(const ValueKey('map-suggestion-0'));
-      expect(firstSuggestion, findsOneWidget);
-      await tester.tap(firstSuggestion);
+      final locationField = find.byKey(
+        const ValueKey('edit-profile-location-field'),
+      );
+      expect(locationField, findsOneWidget);
+      await tester.enterText(locationField, 'Aleppo - Al-Jamiliyah');
+
+      final saveBtn = find.text(enStrings['common_save']!);
+      await tester.ensureVisible(saveBtn);
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-
-      final confirmMapBtn =
-          find.byKey(const ValueKey('confirm-map-location-btn'));
-      expect(confirmMapBtn, findsOneWidget);
-      await tester.tap(confirmMapBtn);
+      await tester.tap(saveBtn);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 120));
       await tester.pump(const Duration(milliseconds: 450));
 
-      expect(authCubit.currentUser?.hasMapLocation, isTrue);
-      expect(authCubit.currentUser?.latitude, closeTo(36.2021, 0.01));
-      expect(authCubit.currentUser?.longitude, closeTo(37.1343, 0.01));
-      expect(find.byType(LibraryMapPreviewCard), findsOneWidget);
+      expect(authCubit.currentUser?.location, equals('Aleppo - Al-Jamiliyah'));
+      expect(find.text('Aleppo - Al-Jamiliyah'), findsOneWidget);
 
       await authCubit.close();
       await localeCubit.close();
     });
-
-    testWidgets(
-      'Library Owner uploads and removes Sham Cash account image in Profile settings',
-      (tester) async {
-        await tester.binding.setSurfaceSize(const Size(360, 690));
-        addTearDown(() => tester.binding.setSurfaceSize(null));
-
-        final storage = _FakeSecureStorage();
-        final localeCubit = LocaleCubit();
-        final authRepo = MockAuthRepository(
-          secureStorage: storage,
-          localeProvider: () => 'ar',
-          simulatedDelay: Duration.zero,
-        );
-        final authCubit = AuthCubit(
-          authRepository: authRepo,
-          localeProvider: () => 'ar',
-        );
-        addTearDown(() async {
-          await authCubit.close();
-          await localeCubit.close();
-        });
-
-        await tester.pumpWidget(
-          MultiBlocProvider(
-            providers: [
-              BlocProvider<LocaleCubit>.value(value: localeCubit),
-              BlocProvider<AuthCubit>.value(value: authCubit),
-            ],
-            child: MaterialApp(
-              locale: const Locale('ar'),
-              supportedLocales: AppLocalizations.supportedLocales,
-              localizationsDelegates: const [
-                AppLocalizations.delegate,
-                GlobalMaterialLocalizations.delegate,
-                GlobalWidgetsLocalizations.delegate,
-                GlobalCupertinoLocalizations.delegate,
-              ],
-              theme: KitabiTheme.light(const Locale('ar')),
-              home: Scaffold(
-                body: ProfileScreen(
-                  shamCashImagePicker: () async =>
-                      '/storage/emulated/0/Pictures/shamcash_qr.png',
-                ),
-              ),
-            ),
-          ),
-        );
-
-        // Sign in as demo Owner inside FakeAsync and pump frames
-        authCubit.login(phone: '0922222222', password: 'password123');
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 500));
-        await tester.pump(const Duration(milliseconds: 500));
-
-        expect(authCubit.currentUser?.isOwner, isTrue);
-        expect(authCubit.currentUser?.hasShamCashImage, isFalse);
-
-        final pickShamCashBtn = find.byKey(
-          const ValueKey('profile-pick-shamcash-btn'),
-        );
-        await tester.ensureVisible(pickShamCashBtn);
-        await tester.pump();
-        await tester.tap(pickShamCashBtn);
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 450));
-
-        expect(authCubit.currentUser?.hasShamCashImage, isTrue);
-        expect(
-          authCubit.currentUser?.shamCashImageUrl,
-          equals('/storage/emulated/0/Pictures/shamcash_qr.png'),
-        );
-        expect(
-          find.text(arStrings['shamcash_owner_ready_badge']!),
-          findsOneWidget,
-        );
-
-        // Remove Sham Cash image cleanly
-        final clearShamCashBtn = find.byKey(
-          const ValueKey('profile-clear-shamcash-btn'),
-        );
-        await tester.ensureVisible(clearShamCashBtn);
-        await tester.pump();
-        await tester.tap(clearShamCashBtn);
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 450));
-        await tester.pump(const Duration(seconds: 5));
-
-        expect(authCubit.currentUser?.hasShamCashImage, isFalse);
-        expect(tester.takeException(), isNull);
-      },
-    );
 
     testWidgets(
       'Arabic RTL Onboarding renders all 3 illustrated slides cleanly at 360x690 and Skip opens Login',
@@ -1051,5 +1061,515 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    test(
+      'RemoteAuthRepository hits Laravel /forgot-password, /verify-otp, and /reset-password endpoints with expected JSON payloads',
+      () async {
+        final storage = _FakeSecureStorage();
+        final dio = Dio(BaseOptions(baseUrl: AppConfig.baseUrl));
+        final calls = <Map<String, dynamic>>[];
+
+        dio.httpClientAdapter = _FakeHttpClientAdapter((options) {
+          calls.add(<String, dynamic>{
+            'method': options.method,
+            'path': options.path,
+            'data': options.data,
+          });
+          if (options.path == ApiEndpoints.forgotPassword) {
+            return ResponseBody.fromString(
+              jsonEncode(<String, dynamic>{
+                'message': 'OTP sent',
+                'data': <String, dynamic>{
+                  'expires_in': 300,
+                  'resend_after': 60,
+                },
+              }),
+              200,
+              headers: <String, List<String>>{
+                Headers.contentTypeHeader: <String>[Headers.jsonContentType],
+              },
+            );
+          }
+          if (options.path == ApiEndpoints.verifyOtp) {
+            return ResponseBody.fromString(
+              jsonEncode(<String, dynamic>{
+                'message': 'OTP verified',
+                'data': <String, dynamic>{'reset_token': 'laravel_reset_tok_99'},
+              }),
+              200,
+              headers: <String, List<String>>{
+                Headers.contentTypeHeader: <String>[Headers.jsonContentType],
+              },
+            );
+          }
+          return ResponseBody.fromString(
+            jsonEncode(<String, dynamic>{'message': 'Password reset ok'}),
+            200,
+            headers: <String, List<String>>{
+              Headers.contentTypeHeader: <String>[Headers.jsonContentType],
+            },
+          );
+        });
+
+        final dioClient = DioClient(
+          localeProvider: () => 'ar',
+          secureStorage: storage,
+          dio: dio,
+        );
+        final remote = RemoteAuthRepository(dioClient: dioClient);
+
+        final otpReq = await remote.requestPasswordResetOtp(
+          phone: '0911111111',
+        );
+        expect(otpReq.expiresInSeconds, equals(300));
+        expect(otpReq.resendAfterSeconds, equals(60));
+        expect(calls.last['path'], equals(ApiEndpoints.forgotPassword));
+        expect(calls.last['data'], equals(<String, dynamic>{'phone': '0911111111'}));
+
+        final otpVerify = await remote.verifyPasswordResetOtp(
+          phone: '0911111111',
+          otp: '654321',
+        );
+        expect(otpVerify.resetToken, equals('laravel_reset_tok_99'));
+        expect(calls.last['path'], equals(ApiEndpoints.verifyOtp));
+        expect(
+          calls.last['data'],
+          equals(<String, dynamic>{'phone': '0911111111', 'otp': '654321'}),
+        );
+
+        await remote.resetPassword(
+          phone: '0911111111',
+          otp: '654321',
+          newPassword: 'newStrongPassword',
+          resetToken: otpVerify.resetToken,
+        );
+        expect(calls.last['path'], equals(ApiEndpoints.resetPassword));
+        expect(
+          calls.last['data'],
+          equals(<String, dynamic>{
+            'phone': '0911111111',
+            'otp': '654321',
+            'reset_token': 'laravel_reset_tok_99',
+            'password': 'newStrongPassword',
+            'password_confirmation': 'newStrongPassword',
+          }),
+        );
+      },
+    );
+
+    testWidgets(
+      'Arabic RTL Forgot Password -> 6-digit OTP verification -> Reset Password -> Login works cleanly at 360x690',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(360, 690));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        final storage = _FakeSecureStorage();
+        final localeCubit = LocaleCubit();
+        await localeCubit.setLocale(const Locale('ar'));
+        final authRepo = MockAuthRepository(
+          secureStorage: storage,
+          localeProvider: () => localeCubit.state.languageCode,
+          simulatedDelay: Duration.zero,
+        );
+        final authCubit = AuthCubit(
+          authRepository: authRepo,
+          localeProvider: () => localeCubit.state.languageCode,
+        );
+        addTearDown(() async {
+          await authCubit.close();
+          await localeCubit.close();
+        });
+
+        await tester.pumpWidget(
+          KitabiApp(
+            localeCubit: localeCubit,
+            authRepository: authRepo,
+            authCubit: authCubit,
+            booksRepository: MockBooksRepository(simulatedDelay: Duration.zero),
+            favoritesRepository: MockFavoritesRepository(simulatedDelay: Duration.zero),
+            ordersRepository: MockOrdersRepository(simulatedDelay: Duration.zero),
+            notificationsRepository: MockNotificationsRepository(simulatedDelay: Duration.zero),
+            reportsRepository: MockReportsRepository(simulatedDelay: Duration.zero),
+            initialLocation: AppRoutes.login,
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+
+        // Tap "نسيت كلمة المرور؟" on LoginScreen
+        final forgotBtn = find.byKey(const ValueKey('login-forgot-password-btn'));
+        await tester.ensureVisible(forgotBtn);
+        await tester.tap(forgotBtn);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+
+        expect(find.byType(ForgotPasswordScreen), findsOneWidget);
+        expect(find.text(arStrings['auth_forgot_title']!), findsOneWidget);
+
+        // Step 1: Unregistered phone surfaces localized 422 error
+        final phoneField = find.byKey(const ValueKey('forgot-phone-field'));
+        await tester.enterText(phoneField, '0999888777');
+        await tester.tap(find.byKey(const ValueKey('forgot-send-otp-btn')));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 250));
+        expect(find.text(arStrings['auth_error_phone_not_found']!), findsOneWidget);
+
+        // Step 1: Registered phone advances to Step 2 (OTP verification)
+        await tester.enterText(phoneField, '0911111111');
+        await tester.tap(find.byKey(const ValueKey('forgot-send-otp-btn')));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+
+        expect(find.text(arStrings['auth_otp_title']!), findsOneWidget);
+        expect(find.byType(PaperPageOtpField), findsOneWidget);
+        expect(find.byKey(const ValueKey('forgot-demo-otp-hint')), findsNothing);
+        expect(find.textContaining(MockAuthRepository.demoOtpCode), findsNothing);
+
+        // Step 2: Invalid OTP surfaces localized error
+        final otpField = find.byKey(const ValueKey('forgot-otp-field'));
+        await tester.enterText(otpField, '000000');
+        await tester.pump();
+        await tester.tap(find.byKey(const ValueKey('forgot-verify-otp-btn')));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text(arStrings['auth_error_otp_invalid']!), findsOneWidget);
+
+        // Step 2: Valid OTP (123456) plays celebration animation then advances to Step 3
+        await tester.enterText(otpField, MockAuthRepository.demoOtpCode);
+        await tester.pump();
+        await tester.tap(find.byKey(const ValueKey('forgot-verify-otp-btn')));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 250));
+
+        expect(find.byType(OtpSuccessCelebration), findsOneWidget);
+        expect(find.text(arStrings['auth_otp_verified_title']!), findsOneWidget);
+
+        // Wait for celebration (1100ms + 220ms hold) & step switch animation
+        await tester.pump(const Duration(milliseconds: 1150));
+        await tester.pump(const Duration(milliseconds: 350));
+        await tester.pump(const Duration(milliseconds: 350));
+
+        expect(find.text(arStrings['auth_reset_title']!), findsOneWidget);
+
+        // Step 3: Set matching new password & save -> returns to Login with phone pre-filled
+        final newPassField = find.byKey(
+          const ValueKey('forgot-new-password-field'),
+        );
+        final confirmPassField = find.byKey(
+          const ValueKey('forgot-confirm-password-field'),
+        );
+        await tester.enterText(newPassField, 'newSecret123');
+        await tester.enterText(confirmPassField, 'newSecret123');
+        await tester.pump();
+
+        final submitResetBtn = find.byKey(
+          const ValueKey('forgot-reset-submit-btn'),
+        );
+        await tester.ensureVisible(submitResetBtn);
+        await tester.tap(submitResetBtn);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.pump(const Duration(milliseconds: 500));
+
+        expect(find.text(arStrings['auth_login_welcome']!), findsOneWidget);
+        expect(find.text(arStrings['auth_reset_success_toast']!), findsWidgets);
+
+        // Dismiss success SnackBar before tapping Sign In on 360x690
+        ScaffoldMessenger.of(tester.element(find.byType(Scaffold).first))
+            .removeCurrentSnackBar();
+        await tester.pump();
+
+        // Sign in immediately with the brand-new password!
+        final loginPasswordField = find
+            .widgetWithText(KitabiTextField, arStrings['auth_password_label']!)
+            .first;
+        await tester.ensureVisible(loginPasswordField);
+        await tester.enterText(loginPasswordField, 'newSecret123');
+        final signInBtn = find.widgetWithText(
+          KitabiAnimatedButton,
+          arStrings['auth_sign_in']!,
+        );
+        await tester.ensureVisible(signInBtn);
+        await tester.tap(signInBtn);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.pump(const Duration(milliseconds: 500));
+
+        expect(authCubit.state, isA<Authenticated>());
+        expect(authCubit.currentUser?.phone, equals('0911111111'));
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    test(
+      'RemoteAuthRepository hits Laravel /register/send-otp and /register/verify-otp without auto-saving token',
+      () async {
+        final storage = _FakeSecureStorage();
+        final dio = Dio(BaseOptions(baseUrl: AppConfig.baseUrl));
+        final calls = <Map<String, dynamic>>[];
+
+        dio.httpClientAdapter = _FakeHttpClientAdapter((options) {
+          calls.add(<String, dynamic>{
+            'method': options.method,
+            'path': options.path,
+            'data': options.data,
+          });
+          if (options.path == ApiEndpoints.registerSendOtp) {
+            return ResponseBody.fromString(
+              jsonEncode(<String, dynamic>{
+                'message': 'Registration OTP sent',
+                'data': <String, dynamic>{
+                  'expires_in': 300,
+                  'resend_after': 60,
+                },
+              }),
+              200,
+              headers: <String, List<String>>{
+                Headers.contentTypeHeader: <String>[Headers.jsonContentType],
+              },
+            );
+          }
+          return ResponseBody.fromString(
+            jsonEncode(<String, dynamic>{
+              'message': 'Account created and verified',
+              'data': <String, dynamic>{
+                'user': <String, dynamic>{
+                  'id': 42,
+                  'name': 'Salma Hasan',
+                  'phone': '0988776655',
+                  'role': 'borrower',
+                  'created_at': '2026-12-23T00:00:00Z',
+                },
+              },
+            }),
+            201,
+            headers: <String, List<String>>{
+              Headers.contentTypeHeader: <String>[Headers.jsonContentType],
+            },
+          );
+        });
+
+        final dioClient = DioClient(
+          localeProvider: () => 'ar',
+          secureStorage: storage,
+          dio: dio,
+        );
+        final remote = RemoteAuthRepository(dioClient: dioClient);
+
+        final sendResult = await remote.requestRegistrationOtp(
+          name: 'Salma Hasan',
+          phone: '0988776655',
+          password: 'password123',
+        );
+        expect(sendResult.expiresInSeconds, equals(300));
+        expect(calls.last['path'], equals(ApiEndpoints.registerSendOtp));
+        expect(
+          calls.last['data'],
+          equals(<String, dynamic>{
+            'name': 'Salma Hasan',
+            'phone': '0988776655',
+            'password': 'password123',
+            'password_confirmation': 'password123',
+            'role': 'borrower',
+          }),
+        );
+
+        final createdUser = await remote.verifyRegistrationOtp(
+          name: 'Salma Hasan',
+          phone: '0988776655',
+          password: 'password123',
+          otp: '123456',
+        );
+        expect(createdUser.id, equals(42));
+        expect(createdUser.role, equals(UserRole.borrower));
+        expect(calls.last['path'], equals(ApiEndpoints.registerVerifyOtp));
+        expect(
+          calls.last['data'],
+          equals(<String, dynamic>{
+            'name': 'Salma Hasan',
+            'phone': '0988776655',
+            'password': 'password123',
+            'password_confirmation': 'password123',
+            'role': 'borrower',
+            'otp': '123456',
+          }),
+        );
+        // Must NOT auto-save auth token so the user proceeds to LoginScreen
+        expect(await dioClient.readAuthToken(), isNull);
+      },
+    );
+
+    testWidgets(
+      'PaperPageOtpField renders folded paper pages cleanly in RTL and LTR across states',
+      (tester) async {
+        final controller = TextEditingController(text: '123');
+        final focusNode = FocusNode();
+        addTearDown(() {
+          controller.dispose();
+          focusNode.dispose();
+        });
+
+        for (final direction in <TextDirection>[
+          TextDirection.rtl,
+          TextDirection.ltr,
+        ]) {
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: KitabiTheme.light(
+                direction == TextDirection.rtl
+                    ? const Locale('ar')
+                    : const Locale('en'),
+              ),
+              home: Directionality(
+                textDirection: direction,
+                child: Scaffold(
+                  body: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: PaperPageOtpField(
+                        fieldKey: const ValueKey('test-paper-otp'),
+                        controller: controller,
+                        focusNode: focusNode,
+                        enabled: true,
+                        hasError: false,
+                        isVerified: direction == TextDirection.ltr,
+                        onChanged: (_) {},
+                        onSubmitted: (_) {},
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 350));
+
+          expect(find.byType(PaperPageOtpField), findsOneWidget);
+          expect(find.text('1'), findsOneWidget);
+          expect(find.text('2'), findsOneWidget);
+          expect(find.text('3'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        }
+      },
+    );
+
+    test('All AR & EN field hints match field names with zero example prefixes', () {
+      expect(arStrings['auth_library_address_hint'], equals('عنوان المكتبة'));
+      expect(enStrings['auth_library_address_hint'], equals('Library Address'));
+
+      for (final entry in arStrings.entries) {
+        if (entry.key.endsWith('_hint')) {
+          expect(
+            entry.value.contains('مثال'),
+            isFalse,
+            reason: 'AR hint ${entry.key} must not contain مثال: ${entry.value}',
+          );
+        }
+      }
+      for (final entry in enStrings.entries) {
+        if (entry.key.endsWith('_hint')) {
+          expect(
+            entry.value.toLowerCase().contains('e.g.'),
+            isFalse,
+            reason: 'EN hint ${entry.key} must not contain e.g.: ${entry.value}',
+          );
+        }
+      }
+    });
+
+    test('Hardened OTP security: HTTP 429 maps to tooManyRequests and OTP lockout + mandatory reset_token are enforced', () async {
+      final storage = _FakeSecureStorage();
+      final dio = Dio(BaseOptions(baseUrl: AppConfig.baseUrl));
+      dio.httpClientAdapter = _FakeHttpClientAdapter((options) {
+        return ResponseBody.fromString(
+          jsonEncode(<String, dynamic>{
+            'message': 'تم تعليق التحقق مؤقتاً بعد عدة محاولات خاطئة.',
+          }),
+          429,
+          headers: <String, List<String>>{
+            Headers.contentTypeHeader: <String>[Headers.jsonContentType],
+          },
+        );
+      });
+
+      final dioClient = DioClient(
+        localeProvider: () => 'ar',
+        secureStorage: storage,
+        dio: dio,
+      );
+      addTearDown(dioClient.dispose);
+
+      final remote = RemoteAuthRepository(dioClient: dioClient);
+      await expectLater(
+        () => remote.requestPasswordResetOtp(phone: '0911111111'),
+        throwsA(
+          isA<ApiException>()
+              .having((e) => e.statusCode, 'statusCode', 429)
+              .having((e) => e.type, 'type', ApiErrorType.tooManyRequests)
+              .having(
+                (e) => e.message,
+                'server Arabic message',
+                'تم تعليق التحقق مؤقتاً بعد عدة محاولات خاطئة.',
+              ),
+        ),
+      );
+
+      // Default localized fallback when 429 has no message body
+      final fallback429 = ApiException.fromHttpStatus(
+        statusCode: 429,
+        languageCode: 'ar',
+      );
+      expect(fallback429.type, equals(ApiErrorType.tooManyRequests));
+      expect(fallback429.message, equals(arStrings['error_too_many_requests']));
+
+      // Brute-force lockout after 5 wrong OTP attempts & mandatory reset_token
+      final mockRepo = MockAuthRepository(
+        secureStorage: _FakeSecureStorage(),
+        localeProvider: () => 'ar',
+        simulatedDelay: Duration.zero,
+      );
+      await mockRepo.requestPasswordResetOtp(phone: '0911111111');
+
+      // Trying resetPassword without resetToken MUST fail
+      await expectLater(
+        () => mockRepo.resetPassword(
+          phone: '0911111111',
+          otp: MockAuthRepository.demoOtpCode,
+          newPassword: 'newPassword123',
+        ),
+        throwsA(isA<ApiException>().having((e) => e.statusCode, 'statusCode', 422)),
+      );
+
+      // 4 invalid tries return 422, 5th invalid try locks with 429
+      for (var attempt = 1; attempt <= 4; attempt++) {
+        await expectLater(
+          () => mockRepo.verifyPasswordResetOtp(
+            phone: '0911111111',
+            otp: '000000',
+          ),
+          throwsA(isA<ApiException>().having((e) => e.statusCode, 'statusCode', 422)),
+        );
+      }
+      await expectLater(
+        () => mockRepo.verifyPasswordResetOtp(
+          phone: '0911111111',
+          otp: '000000',
+        ),
+        throwsA(
+          isA<ApiException>()
+              .having((e) => e.statusCode, 'statusCode', 429)
+              .having((e) => e.type, 'type', ApiErrorType.tooManyRequests),
+        ),
+      );
+      // Even the correct code is rejected once locked
+      await expectLater(
+        () => mockRepo.verifyPasswordResetOtp(
+          phone: '0911111111',
+          otp: MockAuthRepository.demoOtpCode,
+        ),
+        throwsA(isA<ApiException>().having((e) => e.statusCode, 'statusCode', 429)),
+      );
+    });
   });
 }

@@ -42,17 +42,17 @@ const Map<String, String> enStrings = {
   'auth_register_subtitle':
       'Create a reader account with your mobile number and start borrowing curated books.',
   'auth_phone_label': 'Mobile Number',
-  'auth_phone_hint': '09XXXXXXXX',
+  'auth_phone_hint': 'Mobile Number',
   'auth_password_label': 'Password',
-  'auth_password_hint': 'Enter your password',
+  'auth_password_hint': 'Password',
   'auth_confirm_password_label': 'Confirm Password',
-  'auth_confirm_password_hint': 'Re-enter your password',
+  'auth_confirm_password_hint': 'Confirm Password',
   'auth_full_name_label': 'Full Name',
-  'auth_full_name_hint': 'e.g. Ahmad Reader',
+  'auth_full_name_hint': 'Full Name',
   'auth_location_label': 'Delivery / Library Address',
-  'auth_location_hint': 'e.g. Damascus - Al-Mazzeh',
+  'auth_location_hint': 'Delivery Address',
   'auth_payment_label': 'Preferred Payment Method',
-  'auth_payment_hint': 'e.g. Cash on Delivery or ShamCash',
+  'auth_payment_hint': 'Preferred Payment Method',
   'auth_no_account_prompt': 'New to Kitabi?',
   'auth_create_borrower_cta': 'Register as Reader',
   'auth_have_account_prompt': 'Already have an account?',
@@ -76,10 +76,10 @@ const Map<String, String> enStrings = {
   'auth_role_library_owner': 'Library Owner',
   'auth_role_library_owner_sub': 'Manage catalog, orders & map pin',
   'auth_library_name_label': 'Library Name',
-  'auth_library_name_hint': 'e.g. Al-Maarifah Cultural Library',
+  'auth_library_name_hint': 'Library Name',
   'auth_error_library_name_required': 'Please enter your library name.',
   'auth_library_address_optional_label': 'Library Address (Optional)',
-  'auth_library_address_hint': 'e.g. Damascus - Al-Baramkeh',
+  'auth_library_address_hint': 'Library Address',
   'auth_section_library': 'Library Details',
   'auth_section_library_location': 'Library Map Location',
   'auth_owner_register_success':
@@ -275,16 +275,14 @@ const Map<String, String> enStrings = {
   'order_details_not_found': 'This borrowing order could not be found.',
   'order_details_timeline_heading': 'Order Progress',
   'order_details_status_switcher_heading': 'Manage Order Status',
-  'order_details_status_switcher_hint':
-      'Update the current order stage and synchronize book availability.',
+  'order_details_status_switcher_hint': 'Update the current order stage.',
   'order_details_sent_stock_notice':
       'Marking an order as Sent automatically deducts ordered quantities from book stock.',
   'order_details_stock_deducted_badge': 'Stock Synced',
   'order_details_confirm_status_title': 'Update Order Status?',
   'order_details_confirm_status_body':
       'Change order {orderNumber} status to {status}?',
-  'order_details_confirm_sent_body':
-      'Mark order {orderNumber} as Sent? Book stock quantities will be deducted automatically.',
+  'order_details_confirm_sent_body': 'Mark order {orderNumber} as Sent?',
   'order_details_status_updated': 'Order status updated to {status}.',
   'order_details_books_heading': 'Borrowed Books & Return Dates',
   'order_details_summary_heading': 'Delivery & Payment Summary',
@@ -305,23 +303,22 @@ const Map<String, String> enStrings = {
   'book_form_preview_heading': 'Live Shelf Preview',
   'book_form_details_heading': 'Book Information',
   'book_form_title_label': 'Book Title',
-  'book_form_title_hint': 'e.g. Clean Architecture',
+  'book_form_title_hint': 'Book Title',
   'book_form_author_label': 'Author Name',
-  'book_form_author_hint': 'e.g. Robert C. Martin',
+  'book_form_author_hint': 'Author Name',
   'book_form_category_label': 'Category',
-  'book_form_category_hint': 'e.g. Historical Fiction, Tech, Literature...',
+  'book_form_category_hint': 'Category',
   'book_form_category_existing_hint': 'Or choose an existing category',
   'book_form_category_icon_label': 'Choose Category Icon',
   'book_form_section_category': 'Category & Icon',
   'book_form_section_inventory': 'Stock & Pricing',
   'book_form_quantity_label': 'Available Copies',
   'book_form_price_label': 'Borrowing Price (ل.س)',
-  'book_form_price_hint': 'e.g. 5000',
+  'book_form_price_hint': 'Borrowing Price (ل.س)',
   'book_form_description_label': 'Book Synopsis',
-  'book_form_description_hint':
-      'Describe the book, themes, and why readers will enjoy it...',
+  'book_form_description_hint': 'Book Synopsis',
   'book_form_cover_url_label': 'Cover Image URL (Optional)',
-  'book_form_cover_url_hint': 'https://covers.openlibrary.org/...',
+  'book_form_cover_url_hint': 'Cover Image URL',
   'book_form_cover_section_label': 'Book Cover',
   'book_form_cover_upload_title': 'Upload Cover Image from Files',
   'book_form_cover_upload_subtitle':
@@ -446,7 +443,7 @@ const Map<String, String> enStrings = {
   'preview_btn_trigger_error': 'Trigger Error Shake',
   'preview_btn_clear_error': 'Clear Error',
   'preview_input_label': 'Library Card or Email',
-  'preview_input_hint': 'reader@kitabi.library',
+  'preview_input_hint': 'Library Card or Email',
   'preview_input_error_sample': 'Please enter a valid library email address.',
   'preview_network_mode_label': 'Data Source',
   'preview_network_url_label': 'Laravel Base URL',
@@ -471,6 +468,8 @@ const Map<String, String> enStrings = {
   'error_forbidden': 'You do not have permission to perform this action.',
   'error_not_found': 'The requested library resource could not be found.',
   'error_validation': 'Please review the highlighted fields and try again.',
+  'error_too_many_requests':
+      'Too many attempts. Please wait a moment before trying again.',
   'error_server':
       'A library server error occurred. Our team is looking into it.',
   'error_cancelled': 'The request was cancelled.',
@@ -488,7 +487,7 @@ const Map<String, String> enStrings = {
   'server_mode_live_subtitle':
       'Connects directly to your Laravel Sanctum REST backend.',
   'server_url_label': 'Laravel API Base URL',
-  'server_url_hint': 'http://10.0.2.2:8000/api',
+  'server_url_hint': 'Laravel API Base URL',
   'server_url_invalid': 'Enter a valid http:// or https:// API base URL.',
   'server_presets_label': 'Quick Server Presets',
   'server_preset_emulator': 'Android Emulator',
@@ -523,7 +522,7 @@ const Map<String, String> enStrings = {
   'shamcash_customer_not_added':
       'The library owner has not added their Sham Cash account image yet. You can contact the library or choose Cash on Delivery.',
   'shamcash_ref_label': 'Transaction Number (Sham Cash)',
-  'shamcash_ref_hint': 'Enter the transfer operation number to confirm payment',
+  'shamcash_ref_hint': 'Transaction Number',
   'shamcash_ref_helper':
       'Your transaction number will be sent to the library owner to confirm electronic payment.',
   'shamcash_ref_required':
@@ -540,13 +539,194 @@ const Map<String, String> enStrings = {
   'onboarding_slide_1_tag': 'Browse & Discover',
   'onboarding_slide_1_title': 'A Warm Library in Your Hands',
   'onboarding_slide_1_subtitle':
-      'Explore carefully curated books by category and find your next read from nearby libraries effortlessly.',
+      'Explore carefully curated books by category and find your next read in the library effortlessly.',
   'onboarding_slide_2_tag': 'Borrow & Track',
   'onboarding_slide_2_title': 'Borrow & Track with Ease',
   'onboarding_slide_2_subtitle':
       'Add your favorite books to your basket, pick return dates that fit your pace, and receive gentle reminders.',
-  'onboarding_slide_3_tag': 'Libraries & Payment',
-  'onboarding_slide_3_title': 'Nearby Bookshops, Flexible Payment',
+  'onboarding_slide_3_tag': 'Library & Payment',
+  'onboarding_slide_3_title': 'Library Location & Flexible Payment',
   'onboarding_slide_3_subtitle':
-      'See each library’s real location on the map and pay either on delivery or electronically via Sham Cash.',
+      'View the library address and pay effortlessly on delivery or from your digital wallet.',
+
+  // Forgot Password & OTP Verification
+  'auth_forgot_password_cta': 'Forgot password?',
+  'auth_forgot_title': 'Recover Your Password',
+  'auth_forgot_subtitle':
+      'Enter your registered mobile number and we will send a 6-digit OTP verification code.',
+  'auth_forgot_send_otp_btn': 'Send Verification Code',
+  'auth_otp_title': 'Enter OTP Verification Code',
+  'auth_otp_subtitle': 'We sent a 6-digit verification code to {phone}',
+  'auth_otp_verify_btn': 'Verify Code',
+  'auth_otp_resend_btn': 'Resend Code',
+  'auth_otp_resend_wait': 'Resend code in {seconds}s',
+  'auth_otp_change_phone': 'Change phone number',
+  'auth_otp_sent_toast': 'Verification code sent successfully.',
+  'auth_reset_title': 'Set a New Password',
+  'auth_reset_subtitle': 'Choose a strong new password for your Kitabi account.',
+  'auth_reset_new_password_label': 'New Password',
+  'auth_reset_new_password_hint': 'New Password',
+  'auth_reset_confirm_password_label': 'Confirm New Password',
+  'auth_reset_confirm_password_hint': 'Confirm New Password',
+  'auth_reset_submit_btn': 'Save New Password',
+  'auth_reset_success_toast':
+      'Password updated successfully. You can sign in now.',
+  'auth_forgot_step_phone': 'Phone',
+  'auth_forgot_step_otp': 'OTP Code',
+  'auth_forgot_step_reset': 'Password',
+  'auth_error_phone_not_found': 'No account is registered with this mobile number.',
+  'auth_error_otp_required': 'Please enter the 6-digit verification code.',
+  'auth_error_otp_invalid': 'The verification code is invalid or expired.',
+
+  // Registration OTP Verification & Success Animation
+  'auth_register_step_details': 'Account',
+  'auth_register_step_otp': 'Verify OTP',
+  'auth_register_otp_title': 'Verify Your Mobile',
+  'auth_register_otp_subtitle':
+      'Enter the 6-digit OTP verification code sent to {phone} to finish creating your account.',
+  'auth_register_otp_verify_btn': 'Verify & Create Account',
+  'auth_register_edit_details': 'Edit details',
+  'auth_register_otp_success_login':
+      'Account created and verified successfully! You can sign in now.',
+  'auth_otp_verified_title': 'Verified Successfully!',
+  'auth_otp_verified_register_subtitle':
+      'Welcome to Kitabi — taking you to the sign-in screen...',
+  'auth_otp_verified_reset_subtitle':
+      'Code confirmed — you can now set a new password for your account.',
+
+  // Borrower Order Cancel & Return Countdown
+  'orders_cancel_btn': 'Cancel Order',
+  'orders_cancel_confirm_title': 'Cancel Borrow Order?',
+  'orders_cancel_confirm_body':
+      'Are you sure you want to cancel order {orderNumber}? You can only cancel before the library owner approves it.',
+  'orders_cancel_confirm_action': 'Yes, Cancel Order',
+  'orders_cancel_success_toast': 'Borrowing order cancelled successfully.',
+  'orders_cancel_not_allowed':
+      'Cannot cancel an order after the library owner has approved it.',
+  'orders_cancel_pending_hint':
+      'You can cancel this order before the library owner approves it.',
+  'orders_return_countdown_title': 'Time Left to Return Book',
+  'orders_return_countdown_compact_title': 'Return countdown',
+  'orders_return_countdown_days': 'Days',
+  'orders_return_countdown_hours': 'Hrs',
+  'orders_return_countdown_minutes': 'Min',
+  'orders_return_countdown_overdue_title': 'Book return is overdue',
+  'orders_return_countdown_completed': 'Book returned & order completed',
+  'orders_return_starts_on_receive': 'Countdown starts once received',
+
+  // Wallet & Top-Up Requests
+  'payment_method_wallet_title': 'Pay with Wallet',
+  'payment_method_wallet_subtitle':
+      'Instant deduction from your Kitabi wallet balance',
+  'payment_method_wallet_balance_badge': 'Balance: {balance}',
+  'payment_method_wallet_insufficient':
+      'Your wallet balance is insufficient for this order. Please top up first.',
+  'payment_method_wallet_topup_link': 'Top Up Wallet',
+  'wallet_title': 'My Wallet',
+  'wallet_subtitle': 'Top up your balance and track requests & transactions',
+  'wallet_balance_label': 'Available Balance',
+  'wallet_topup_btn': 'Top Up Wallet',
+  'wallet_tab_requests': 'Top-Up Requests',
+  'wallet_tab_transactions': 'Transactions',
+  'wallet_topup_sheet_title': 'Wallet Top-Up Request',
+  'wallet_topup_sheet_subtitle':
+      'Transfer the amount to the library owner, then enter the amount and transfer reference for verification.',
+  'wallet_owner_account_title': 'Library Owner Transfer Account',
+  'wallet_owner_phone_label': 'Library Phone',
+  'wallet_amount_label': 'Top-Up Amount (SYP)',
+  'wallet_amount_hint': 'Top-Up Amount (SYP)',
+  'wallet_amount_invalid': 'Please enter a valid amount greater than zero.',
+  'wallet_transfer_ref_label': 'Transfer Reference Number',
+  'wallet_transfer_ref_hint': 'Transfer Reference Number',
+  'wallet_transfer_ref_required': 'Please enter the transfer reference number.',
+  'wallet_notes_label': 'Notes (Optional)',
+  'wallet_notes_hint': 'Notes',
+  'wallet_submit_topup_btn': 'Submit Top-Up Request',
+  'wallet_topup_submitted_toast':
+      'Top-up request submitted and awaiting library owner verification.',
+  'wallet_status_pending': 'Pending Review',
+  'wallet_status_approved': 'Approved',
+  'wallet_status_rejected': 'Rejected',
+  'wallet_rejection_reason_label': 'Rejection Reason',
+  'wallet_empty_requests_title': 'No Top-Up Requests Yet',
+  'wallet_empty_requests_subtitle':
+      'Tap Top Up Wallet to transfer funds and send your reference to the library owner.',
+  'wallet_empty_tx_title': 'No Wallet Transactions Yet',
+  'wallet_empty_tx_subtitle':
+      'All wallet top-ups, order payments, and refunds will appear here.',
+  'wallet_balance_after_label': 'Balance after: {balance}',
+  'wallet_profile_card_title': 'My Digital Wallet',
+  'wallet_profile_card_subtitle': 'Available: {balance} • Tap to top up & track',
+  'wallet_transfer_ref_copied': 'Transfer reference copied.',
+
+  // Owner Wallet Top-Up Review
+  'owner_wallet_title': 'Wallet Top-Up Requests',
+  'owner_wallet_subtitle':
+      'Verify transfer reference numbers to approve or reject top-ups',
+  'owner_wallet_profile_card_title': 'Customer Wallet Top-Ups',
+  'owner_wallet_profile_card_subtitle':
+      'Verify transfer references and approve or reject top-ups',
+  'owner_wallet_pending_badge': '{count} pending',
+  'owner_wallet_filter_pending': 'Pending',
+  'owner_wallet_filter_all': 'All',
+  'owner_wallet_filter_approved': 'Approved',
+  'owner_wallet_filter_rejected': 'Rejected',
+  'owner_wallet_approve_btn': 'Approve',
+  'owner_wallet_reject_btn': 'Reject',
+  'owner_wallet_approve_confirm_title': 'Confirm Top-Up Approval',
+  'owner_wallet_approve_confirm_body':
+      'Have you verified transfer #{reference} for {amount}? This will immediately credit {customer}\'s wallet.',
+  'owner_wallet_reject_dialog_title': 'Reject Top-Up Request',
+  'owner_wallet_reject_dialog_body':
+      'You may provide an optional reason visible to the customer.',
+  'owner_wallet_reject_reason_label': 'Rejection Reason (Optional)',
+  'owner_wallet_reject_reason_hint': 'Rejection Reason',
+  'owner_wallet_reject_confirm_btn': 'Confirm Rejection',
+  'owner_wallet_approved_toast': 'Top-up approved and wallet credited.',
+  'owner_wallet_rejected_toast': 'Top-up request rejected.',
+  'owner_wallet_empty_title': 'No Top-Up Requests Here',
+  'owner_wallet_empty_subtitle':
+      'Customer wallet top-up requests will appear here once submitted.',
+  'notifications_badge_wallet': 'Wallet',
+
+  // Order Rejection (Owner & Borrower)
+  'order_status_rejected': 'Rejected',
+  'owner_order_reject_btn': 'Reject Order',
+  'owner_order_reject_dialog_title': 'Reject Borrow Order',
+  'owner_order_reject_dialog_body':
+      'You may provide an optional reason visible to the customer.',
+  'owner_order_reject_reason_label': 'Rejection Reason (Optional)',
+  'owner_order_reject_reason_hint': 'Rejection Reason',
+  'owner_order_reject_confirm_btn': 'Confirm Rejection',
+  'owner_order_rejected_toast': 'Borrowing order rejected.',
+  'order_rejected_banner_title': 'This order was rejected by the library',
+  'order_rejection_reason_label': 'Rejection Reason',
+
+  // Relative Elapsed Time (Owner Orders)
+  'time_just_now': 'Just now',
+  'time_minutes_ago': '{count}m ago',
+  'time_minutes_ago_plural': '{count}m ago',
+  'time_two_minutes_ago': '2m ago',
+  'time_hours_ago': '{count}h ago',
+  'time_hours_ago_plural': '{count}h ago',
+  'time_two_hours_ago': '2h ago',
+  'time_days_ago': '{count}d ago',
+  'time_days_ago_plural': '{count}d ago',
+  'time_two_days_ago': '2d ago',
+
+  // PDF Report Export & Share
+  'reports_export_pdf_btn': 'Export & Share PDF',
+  'reports_export_pdf_generating': 'Generating PDF...',
+  'reports_export_pdf_error': 'Could not generate or share the PDF report.',
+  'reports_pdf_generated_on': 'Generated on',
+  'reports_pdf_period_label': 'Reporting Period',
+  'reports_pdf_summary_section': 'Key Performance Summary',
+  'reports_pdf_status_section': 'Order Status Breakdown',
+  'reports_pdf_activity_section': 'Borrowing Activity Log',
+  'reports_pdf_categories_section': 'Top Borrowed Categories',
+  'reports_pdf_col_period': 'Period',
+  'reports_pdf_col_category': 'Category',
+  'reports_pdf_col_status': 'Status',
+  'reports_pdf_col_count': 'Count',
+  'reports_pdf_col_share': 'Share',
 };

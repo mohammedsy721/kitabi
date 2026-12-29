@@ -106,4 +106,23 @@ class RemoteOrdersRepository implements OrdersRepository {
       extractData(response.data, fallbackKey: 'order'),
     );
   }
+
+  @override
+  Future<void> cancelOrder(int orderId) async {
+    await _dioClient.post<dynamic>(ApiEndpoints.cancelOrder(orderId));
+  }
+
+  @override
+  Future<OrderModel> rejectOrder(int orderId, {String? reason}) async {
+    final trimmed = reason?.trim();
+    final response = await _dioClient.post<dynamic>(
+      ApiEndpoints.ownerRejectOrder(orderId),
+      data: <String, dynamic>{
+        if (trimmed != null && trimmed.isNotEmpty) 'reason': trimmed,
+      },
+    );
+    return OrderModel.fromJson(
+      extractData(response.data, fallbackKey: 'order'),
+    );
+  }
 }

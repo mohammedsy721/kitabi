@@ -11,22 +11,18 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:kitabi/core/localization/ar_strings.dart';
 import 'package:kitabi/core/localization/en_strings.dart';
 import 'package:kitabi/core/localization/locale_cubit.dart';
-import 'package:kitabi/core/mock/mock_database.dart';
 import 'package:kitabi/core/network/api_endpoints.dart';
 import 'package:kitabi/core/network/api_exception.dart';
 import 'package:kitabi/core/network/dio_client.dart';
 import 'package:kitabi/core/routing/app_router.dart';
-import 'package:kitabi/features/auth/data/repositories/mock_auth_repository.dart';
+import 'package:kitabi/core/widgets/kitabi_widgets.dart';
 import 'package:kitabi/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:kitabi/features/books/data/models/book_model.dart';
-import 'package:kitabi/features/books/data/repositories/mock_books_repository.dart';
 import 'package:kitabi/features/books/presentation/cubit/books_cubit.dart';
-import 'package:kitabi/features/favorites/data/repositories/favorites_repository.dart';
 import 'package:kitabi/features/favorites/presentation/cubit/favorites_cubit.dart';
 import 'package:kitabi/features/orders/data/models/order_enums.dart';
 import 'package:kitabi/features/orders/data/models/order_item_model.dart';
 import 'package:kitabi/features/orders/data/models/order_model.dart';
-import 'package:kitabi/features/orders/data/repositories/mock_orders_repository.dart';
 import 'package:kitabi/features/orders/data/repositories/remote_orders_repository.dart';
 import 'package:kitabi/features/orders/presentation/cubit/borrow_cart_cubit.dart';
 import 'package:kitabi/features/orders/presentation/cubit/borrower_orders_cubit.dart';
@@ -34,8 +30,11 @@ import 'package:kitabi/features/orders/presentation/cubit/borrower_orders_state.
 import 'package:kitabi/features/orders/presentation/screens/borrower_orders_screen.dart';
 import 'package:kitabi/features/orders/presentation/screens/order_details_screen.dart';
 import 'package:kitabi/features/orders/presentation/widgets/order_status_stepper.dart';
+import 'package:kitabi/features/orders/presentation/widgets/return_countdown_widget.dart';
 import 'package:kitabi/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/test_doubles.dart';
 
 class _FakeSecureStorage extends FlutterSecureStorage {
   final Map<String, String> _store = <String, String>{};
@@ -235,6 +234,18 @@ Future<_TestAppHarness> _mountKitabiApp(
       favoritesRepository: favoritesRepo,
       favoritesCubit: favoritesCubit,
       ordersRepository: ordersRepo,
+      notificationsRepository: MockNotificationsRepository(
+        localeProvider: () => localeCubit.state.languageCode,
+        simulatedDelay: Duration.zero,
+      ),
+      reportsRepository: MockReportsRepository(
+        localeProvider: () => localeCubit.state.languageCode,
+        simulatedDelay: Duration.zero,
+      ),
+      walletRepository: MockWalletRepository(
+        localeProvider: () => localeCubit.state.languageCode,
+        simulatedDelay: Duration.zero,
+      ),
       borrowCartCubit: borrowCartCubit,
       borrowerOrdersCubit: borrowerOrdersCubit,
       router: router,
@@ -248,10 +259,16 @@ Future<void> _signInBorrower(
   WidgetTester tester, {
   Map<String, String> strings = enStrings,
 }) async {
-  final quickFill = find.text(strings['auth_fill_borrower']!);
-  await tester.ensureVisible(quickFill);
-  await tester.pump();
-  await tester.tap(quickFill);
+  final phoneField = find
+      .widgetWithText(KitabiTextField, strings['auth_phone_label']!)
+      .first;
+  await tester.ensureVisible(phoneField);
+  await tester.enterText(phoneField, '0911111111');
+  final passField = find
+      .widgetWithText(KitabiTextField, strings['auth_password_label']!)
+      .first;
+  await tester.ensureVisible(passField);
+  await tester.enterText(passField, 'password123');
   await tester.pump();
 
   final signInBtn = find.text(strings['auth_sign_in']!);
@@ -781,6 +798,15 @@ void main() {
             .returnDate;
         expect(updatedItemDate, isNot(equals(currentItemDate)));
 
+        // Customer enters delivery address directly inside the borrowing order
+        final cartLocationField = find.byKey(
+          const ValueKey('cart-location-field'),
+        );
+        await tester.ensureVisible(cartLocationField);
+        await tester.pump();
+        await tester.enterText(cartLocationField, 'Damascus - Mazzeh');
+        await tester.pump();
+
         // Submit multi-book borrowing order
         await tester.tap(find.byKey(const ValueKey('cart-confirm-order-btn')));
         await tester.pump(const Duration(milliseconds: 150));
@@ -797,67 +823,85 @@ void main() {
         expect(find.byType(BorrowerOrdersScreen), findsOneWidget);
         expect(find.text('KTB-1009'), findsOneWidget);
 
-        // Test Archive & Active segmented filters
+        // Test Archive & Active segmented filters — ReturnCountdownWidget
+        // appears ONLY on orders marked as Received (`KTB-1003`)!
         await tester.tap(find.byKey(const ValueKey('orders-filter-archive')));
         await tester.pump(const Duration(milliseconds: 350));
         expect(find.text('KTB-1003'), findsOneWidget);
         expect(find.text('KTB-1009'), findsNothing);
+        expect(find.byType(ReturnCountdownWidget), findsWidgets);
 
         await tester.tap(find.byKey(const ValueKey('orders-filter-all')));
         await tester.pump(const Duration(milliseconds: 350));
         expect(find.text('KTB-1009'), findsOneWidget);
 
-        // Open KTB-1009 Order Details Screen
+        // Verify BorrowerOrdersScreen hides Update Status & stock-deducted badge,
+        // and shows Cancel Order ONLY on pending ('preparing') orders.
+        expect(find.text(enStrings['orders_update_status_btn']!), findsNothing);
+        expect(
+          find.text(enStrings['order_details_stock_deducted_badge']!),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey('order-cancel-btn-9')),
+          findsOneWidget,
+        );
+        // Order #2 is already 'sent' (owner approved) -> no Cancel button
+        expect(find.byKey(const ValueKey('order-cancel-btn-2')), findsNothing);
+
+        // Open KTB-1009 (status: preparing) Order Details Screen as Borrower
         await tester.tap(find.text('KTB-1009'));
         await tester.pump(const Duration(milliseconds: 450));
         await tester.pump(const Duration(milliseconds: 450));
         expect(find.byType(OrderDetailsScreen), findsOneWidget);
         expect(find.byType(OrderStatusStepper), findsOneWidget);
 
-        // Before marking Sent, catalog stock is unchanged
-        expect(harness.booksCubit.findCachedBookById(1)!.availableQuantity, equals(initialQty1));
+        // Countdown is NOT shown yet while preparing (only after Owner marks Received).
+        // Also verify NO Status Switcher, NO Delivery & Payment section, NO Stock Deducted badge.
+        expect(
+          find.byKey(const ValueKey('order-details-return-countdown')),
+          findsNothing,
+        );
+        expect(
+          find.text(enStrings['order_details_stock_deducted_badge']!),
+          findsNothing,
+        );
+        expect(find.byKey(const ValueKey('order-status-sent')), findsNothing);
+        expect(
+          find.text(enStrings['order_details_status_switcher_heading']!),
+          findsNothing,
+        );
+        expect(
+          find.text(enStrings['order_details_summary_heading']!),
+          findsNothing,
+        );
 
-        // Scroll to Sent action chip -> tap -> confirm dialog
-        final sentChip = find.byKey(const ValueKey('order-status-sent'));
-        await tester.ensureVisible(sentChip);
-        await tester.pump();
-        await tester.tap(sentChip);
-        await tester.pump(const Duration(milliseconds: 250));
-
-        await tester.tap(find.byKey(const ValueKey('order-status-confirm-btn')));
-        await tester.pump(const Duration(milliseconds: 250));
-        await tester.pump(const Duration(milliseconds: 350));
-
-        // Verify live stock deduction in BooksCubit! (Book #1 qty=2 ordered)
+        // Catalog stock remains unchanged before Owner approves
         expect(
           harness.booksCubit.findCachedBookById(1)!.availableQuantity,
-          equals(initialQty1 - 2),
+          equals(initialQty1),
         );
-        expect(find.text(enStrings['order_details_stock_deducted_badge']!), findsOneWidget);
-        await _drainTimers(tester);
 
-        // Verify toggling back to Preparing and again to Sent NEVER double-deducts
-        final prepChip = find.byKey(const ValueKey('order-status-preparing'));
-        await tester.ensureVisible(prepChip);
+        // Borrower cancels pending KTB-1009 before Owner approves it
+        final cancelBtn = find.byKey(const ValueKey('order-details-cancel-btn'));
+        await tester.ensureVisible(cancelBtn);
         await tester.pump();
-        await tester.tap(prepChip);
+        await tester.tap(cancelBtn);
         await tester.pump(const Duration(milliseconds: 250));
-        await tester.tap(find.byKey(const ValueKey('order-status-confirm-btn')));
-        await tester.pump(const Duration(milliseconds: 350));
-        await _drainTimers(tester);
 
-        await tester.ensureVisible(sentChip);
-        await tester.pump();
-        await tester.tap(sentChip);
+        await tester.tap(find.byKey(const ValueKey('order-cancel-confirm-btn')));
         await tester.pump(const Duration(milliseconds: 250));
-        await tester.tap(find.byKey(const ValueKey('order-status-confirm-btn')));
-        await tester.pump(const Duration(milliseconds: 350));
-        await _drainTimers(tester);
+        await tester.pump(const Duration(milliseconds: 450));
+        await tester.pump(const Duration(milliseconds: 450));
 
+        // Returned to BorrowerOrdersScreen and KTB-1009 is removed
+        expect(find.byType(BorrowerOrdersScreen), findsOneWidget);
+        expect(find.text('KTB-1009'), findsNothing);
         expect(
-          harness.booksCubit.findCachedBookById(1)!.availableQuantity,
-          equals(initialQty1 - 2),
+          find.text(enStrings['orders_cancel_success_toast']!),
+          findsWidgets,
         );
+        await _drainTimers(tester);
         expect(tester.takeException(), isNull);
       },
     );
@@ -917,25 +961,10 @@ void main() {
     );
 
     testWidgets(
-      'Customer selects Electronic Payment (Sham Cash) on Book & Cart, views Owner Sham Cash account image, and sends required transaction reference number',
+      'Electronic Sham Cash is removed from Book & Cart checkout; Customer picks COD or Wallet and enters delivery details inside the order',
       (tester) async {
         final harness = await _mountKitabiApp(tester, initialLocale: 'ar');
-
-        // Simulate Library Owner (id=2) having uploaded their Sham Cash account image
-        final updatedUsers = MockDatabase.instance.users.value.map((u) {
-          if (u['id'] != 2) return u;
-          return <String, dynamic>{
-            ...u,
-            'sham_cash_image_url': '/storage/emulated/0/Pictures/owner_shamcash.png',
-          };
-        }).toList();
-        MockDatabase.instance.users.value = updatedUsers;
-
         await _signInBorrower(tester, strings: arStrings);
-
-        // Verify catalog books hydrated the owner's Sham Cash image
-        final hydratedBook1 = harness.booksCubit.findCachedBookById(1)!;
-        expect(hydratedBook1.hasLibraryShamCashImage, isTrue);
 
         // 1. Open Book Details -> scroll to Preferred Payment Method
         await tester.tap(find.text('قواعد العشق الأربعون'));
@@ -948,45 +977,43 @@ void main() {
               matching: find.byType(Scrollable),
             )
             .first;
-        final bookShamCashOption = find.byKey(
-          const ValueKey('book-payment-shamcash'),
+        final bookWalletOption = find.byKey(
+          const ValueKey('book-payment-wallet'),
         );
         await tester.scrollUntilVisible(
-          bookShamCashOption,
+          bookWalletOption,
           160,
           scrollable: detailsScrollable,
         );
         await tester.pump();
 
-        // Both options are shown: Cash on Delivery & Electronic Payment (Sham Cash)
+        // Only Cash on Delivery & Wallet exist — Electronic Sham Cash is removed!
         expect(
           find.byKey(const ValueKey('book-payment-cod')),
           findsOneWidget,
         );
-        expect(bookShamCashOption, findsOneWidget);
-
-        // Select Electronic Payment (Sham Cash) -> Owner's Sham Cash image appears
-        await tester.tap(bookShamCashOption);
-        await tester.pump(const Duration(milliseconds: 300));
+        expect(bookWalletOption, findsOneWidget);
         expect(
-          find.byKey(const ValueKey('book-shamcash-image')),
+          find.byKey(const ValueKey('book-payment-shamcash')),
+          findsNothing,
+        );
+
+        // Selecting Wallet with 0 balance displays insufficient notice + top-up shortcut
+        await tester.tap(bookWalletOption);
+        await tester.pump(const Duration(milliseconds: 250));
+        expect(
+          find.text(arStrings['payment_method_wallet_insufficient']!),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('book-wallet-topup-link')),
           findsOneWidget,
         );
 
-        // Enter operation reference number on BookDetails
-        final bookRefField = find.byKey(
-          const ValueKey('book-shamcash-ref-field'),
-        );
-        await tester.scrollUntilVisible(
-          bookRefField,
-          140,
-          scrollable: detailsScrollable,
-        );
-        await tester.pump();
-        await tester.enterText(bookRefField, 'SC-994422');
-        await tester.pump();
+        // Switch back to Cash on Delivery and borrow book -> open Cart
+        await tester.tap(find.byKey(const ValueKey('book-payment-cod')));
+        await tester.pump(const Duration(milliseconds: 200));
 
-        // 2. Borrow book -> open Cart -> verify Sham Cash choice, image & ref synced!
         await tester.tap(find.byKey(const ValueKey('book-details-borrow-cta')));
         await tester.pump(const Duration(milliseconds: 150));
         await _drainTimers(tester);
@@ -995,28 +1022,32 @@ void main() {
         await tester.pump(const Duration(milliseconds: 450));
         await tester.pump(const Duration(milliseconds: 450));
 
-        final cartRefField = find.byKey(
-          const ValueKey('cart-shamcash-ref-field'),
-        );
-        await tester.ensureVisible(cartRefField);
-        await tester.pump();
+        // Cart does NOT show Sham Cash option and starts delivery address empty
         expect(
-          find.byKey(const ValueKey('cart-shamcash-image')),
+          find.byKey(const ValueKey('cart-payment-shamcash')),
+          findsNothing,
+        );
+        expect(find.byKey(const ValueKey('cart-payment-cod')), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('cart-payment-wallet')),
           findsOneWidget,
         );
 
-        // Clearing operation reference blocks confirmation with clear validation message
-        await tester.enterText(cartRefField, '');
-        await tester.pump();
+        // Submitting without delivery address triggers validation inside the order
         await tester.tap(find.byKey(const ValueKey('cart-confirm-order-btn')));
-        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pump(const Duration(milliseconds: 250));
         expect(
-          find.text(arStrings['shamcash_ref_required']!),
+          find.text(arStrings['auth_error_location_required']!),
           findsOneWidget,
         );
 
-        // Re-enter operation reference number and confirm borrowing order
-        await tester.enterText(cartRefField, 'SC-994422');
+        // Enter delivery address inside order and confirm
+        final cartLocationField = find.byKey(
+          const ValueKey('cart-location-field'),
+        );
+        await tester.ensureVisible(cartLocationField);
+        await tester.pump();
+        await tester.enterText(cartLocationField, 'دمشق - أبو رمانة');
         await tester.pump();
         await tester.tap(find.byKey(const ValueKey('cart-confirm-order-btn')));
         await tester.pump(const Duration(milliseconds: 200));
@@ -1024,7 +1055,15 @@ void main() {
 
         expect(find.text(arStrings['cart_success_title']!), findsOneWidget);
 
-        // Go to orders -> open newly created order -> verify sent reference number
+        final createdOrder = harness.borrowerOrdersCubit.state.allOrders
+            .firstWhere((o) => o.orderNumber == 'KTB-1009');
+        expect(
+          createdOrder.paymentMethod,
+          equals(OrderPaymentMethod.cashOnDelivery),
+        );
+        expect(createdOrder.location, equals('دمشق - أبو رمانة'));
+
+        // Go to orders -> open newly created preparing order -> verify cancel btn & no countdown yet
         await tester.tap(find.byKey(const ValueKey('cart-success-go-orders')));
         await tester.pump(const Duration(milliseconds: 450));
         await tester.pump(const Duration(milliseconds: 450));
@@ -1033,13 +1072,22 @@ void main() {
         await tester.pump(const Duration(milliseconds: 450));
         await tester.pump(const Duration(milliseconds: 450));
 
-        final refBanner = find.byKey(
-          const ValueKey('order-details-transaction-ref'),
+        expect(
+          find.byKey(const ValueKey('order-details-return-countdown')),
+          findsNothing,
         );
-        await tester.ensureVisible(refBanner);
-        await tester.pump();
-        expect(refBanner, findsOneWidget);
-        expect(find.text('SC-994422'), findsWidgets);
+        expect(
+          find.byKey(const ValueKey('order-details-cancel-btn')),
+          findsOneWidget,
+        );
+        expect(
+          find.text(arStrings['order_details_summary_heading']!),
+          findsNothing,
+        );
+        expect(
+          find.text(arStrings['order_details_stock_deducted_badge']!),
+          findsNothing,
+        );
         expect(tester.takeException(), isNull);
       },
     );

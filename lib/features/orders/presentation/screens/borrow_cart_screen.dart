@@ -13,6 +13,9 @@ import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../books/data/models/book_model.dart';
 import '../../../books/presentation/cubit/books_cubit.dart';
 import '../../../books/presentation/widgets/book_card.dart';
+import '../../../wallet/presentation/cubit/wallet_cubit.dart';
+import '../../../wallet/presentation/cubit/wallet_state.dart';
+import '../../data/models/order_enums.dart';
 import '../../data/models/order_item_model.dart';
 import '../../data/models/order_model.dart';
 import '../cubit/borrow_cart_cubit.dart';
@@ -32,58 +35,18 @@ class BorrowCartScreen extends StatefulWidget {
 class _BorrowCartScreenState extends State<BorrowCartScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   late final TextEditingController _locationController;
-  late final TextEditingController _transactionRefController;
-  bool _prefilledFromUser = false;
 
   @override
   void initState() {
     super.initState();
-    final user = context.read<AuthCubit>().currentUser;
-    final cartState = context.read<BorrowCartCubit>().state;
-    _locationController = TextEditingController(text: user?.location ?? '');
-    _transactionRefController = TextEditingController(
-      text: cartState.transactionReference,
-    );
-    _prefilledFromUser = user?.location?.isNotEmpty == true;
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!_prefilledFromUser) {
-      final user = context.read<AuthCubit>().currentUser;
-      if (user != null) {
-        if (_locationController.text.isEmpty &&
-            user.location != null &&
-            user.location!.isNotEmpty) {
-          _locationController.text = user.location!;
-        }
-        _prefilledFromUser = true;
-      }
-    }
+    // Customer enters delivery address directly inside the borrowing order.
+    _locationController = TextEditingController();
   }
 
   @override
   void dispose() {
     _locationController.dispose();
-    _transactionRefController.dispose();
     super.dispose();
-  }
-
-  BookModel? _resolvePrimaryBook(
-    BooksCubit booksCubit,
-    List<OrderItemModel> items,
-  ) {
-    BookModel? firstBook;
-    for (final item in items) {
-      final cached = booksCubit.findCachedBookById(item.bookId);
-      if (cached == null) continue;
-      firstBook ??= cached;
-      if (cached.hasLibraryShamCashImage) {
-        return cached;
-      }
-    }
-    return firstBook;
   }
 
   Future<void> _submitOrder() async {
@@ -91,21 +54,41 @@ class _BorrowCartScreenState extends State<BorrowCartScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     final l10n = context.l10n;
+    final palette = context.kitabiColors;
     final cartCubit = context.read<BorrowCartCubit>();
     final ordersCubit = context.read<BorrowerOrdersCubit>();
     final user = context.read<AuthCubit>().currentUser;
-    final method = cartCubit.state.selectedPaymentMethod;
-    final trimmedRef = _transactionRefController.text.trim();
+    final method = cartCubit.state.selectedPaymentMethod.isWallet
+        ? OrderPaymentMethod.wallet
+        : OrderPaymentMethod.cashOnDelivery;
 
-    final resolvedPaymentInfo = method.isElectronic
-        ? '${l10n.paymentMethodShamCashTitle} • ${l10n.shamCashRefSummaryLabel}: $trimmedRef'
+    if (method.isWallet) {
+      double currentBalance = user?.walletBalance ?? 0;
+      try {
+        final wState = context.read<WalletCubit>().state;
+        if (wState is WalletLoaded) {
+          currentBalance = wState.balance;
+        }
+      } catch (_) {}
+      if (currentBalance + 0.0001 < cartCubit.state.totalPrice) {
+        _showSnackBar(
+          context,
+          message: l10n.paymentMethodWalletInsufficient,
+          icon: PhosphorIconsRegular.warningCircle,
+          backgroundColor: palette.error,
+        );
+        return;
+      }
+    }
+
+    final resolvedPaymentInfo = method.isWallet
+        ? l10n.paymentMethodWalletTitle
         : l10n.paymentMethodCodTitle;
 
     final created = await cartCubit.submitOrder(
       location: _locationController.text.trim(),
       paymentInfo: resolvedPaymentInfo,
       paymentMethod: method,
-      transactionReference: method.isElectronic ? trimmedRef : null,
       borrowerId: user?.id,
       borrowerName: user?.name,
       borrowerPhone: user?.phone,
@@ -113,7 +96,6 @@ class _BorrowCartScreenState extends State<BorrowCartScreen> {
 
     if (!mounted || created == null) return;
 
-    _transactionRefController.clear();
     ordersCubit.prependOrder(created);
     await _showOrderSuccessDialog(created);
   }
@@ -444,27 +426,31 @@ class _BorrowCartScreenState extends State<BorrowCartScreen> {
                                 const SizedBox(height: 16),
                                 Builder(
                                   builder: (context) {
-                                    final primaryBook = _resolvePrimaryBook(
-                                      booksCubit,
-                                      cartState.items,
-                                    );
+                                    double walletBalance =
+                                        context
+                                            .watch<AuthCubit>()
+                                            .currentUser
+                                            ?.walletBalance ??
+                                        0.0;
+                                    try {
+                                      final walletState = context
+                                          .watch<WalletCubit>()
+                                          .state;
+                                      if (walletState is WalletLoaded) {
+                                        walletBalance = walletState.balance;
+                                      }
+                                    } catch (_) {}
                                     return PaymentMethodSelectorSection(
                                       selectedMethod:
                                           cartState.selectedPaymentMethod,
                                       onMethodChanged: (method) =>
                                           cartCubit.setPaymentMethod(method),
-                                      ownerShamCashImageUrl: primaryBook
-                                          ?.resolvedLibraryShamCashImageUrl,
-                                      libraryName: primaryBook?.libraryName,
-                                      transactionRefController:
-                                          _transactionRefController,
-                                      onTransactionRefChanged: (value) =>
-                                          cartCubit.setTransactionReference(
-                                            value,
-                                          ),
-                                      requireTransactionRef: true,
                                       enabled: !cartState.isSubmitting,
                                       keyPrefix: 'cart',
+                                      walletBalance: walletBalance,
+                                      requiredOrderTotal: cartState.totalPrice,
+                                      onTopupWalletTap: () =>
+                                          context.push(AppRoutes.wallet),
                                     );
                                   },
                                 ),

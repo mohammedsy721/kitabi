@@ -174,11 +174,84 @@ class OwnerOrdersCubit extends Cubit<OwnerOrdersState> {
           lang,
           'order_status_received',
         ),
+        OrderStatus.rejected => AppLocalizations.translateForLocale(
+          lang,
+          'order_status_rejected',
+        ),
       };
       final successMsg = AppLocalizations.translateForLocale(
         lang,
         'order_details_status_updated',
       ).replaceAll('{status}', statusLabel);
+
+      emit(
+        OwnerOrdersLoaded(
+          orders: List<OrderModel>.unmodifiable(nextOrders),
+          statusFilter: _statusFilter,
+          paymentFilter: _paymentFilter,
+          actionSuccess: successMsg,
+        ),
+      );
+      return true;
+    } on ApiException catch (error) {
+      if (isClosed || epoch != _sessionEpoch) return false;
+      emit(
+        OwnerOrdersLoaded(
+          orders: List<OrderModel>.unmodifiable(previousOrders),
+          statusFilter: _statusFilter,
+          paymentFilter: _paymentFilter,
+          actionError: error.message,
+        ),
+      );
+      return false;
+    } catch (_) {
+      if (isClosed || epoch != _sessionEpoch) return false;
+      emit(
+        OwnerOrdersLoaded(
+          orders: List<OrderModel>.unmodifiable(previousOrders),
+          statusFilter: _statusFilter,
+          paymentFilter: _paymentFilter,
+          actionError: AppLocalizations.translateForLocale(
+            _localeProvider(),
+            'error_unknown',
+          ),
+        ),
+      );
+      return false;
+    }
+  }
+
+  /// Rejects [orderId] as the Library Owner with an optional [reason] shown
+  /// to the customer. Also triggers catalog stock refresh if stock was restored.
+  Future<bool> rejectOrder(int orderId, {String? reason}) async {
+    final epoch = _sessionEpoch;
+    final previousOrders = state.orders;
+
+    if (state is OwnerOrdersLoaded) {
+      emit(
+        (state as OwnerOrdersLoaded).copyWith(
+          updatingOrderId: orderId,
+          clearActionError: true,
+          clearActionSuccess: true,
+        ),
+      );
+    }
+
+    try {
+      final updated = await _ordersRepository.rejectOrder(
+        orderId,
+        reason: reason,
+      );
+      if (isClosed || epoch != _sessionEpoch) return false;
+
+      await _onStockChanged?.call();
+      if (isClosed || epoch != _sessionEpoch) return true;
+
+      final nextOrders = _mergeAndFilter(previousOrders, updated);
+      final successMsg = AppLocalizations.translateForLocale(
+        _localeProvider(),
+        'owner_order_rejected_toast',
+      );
 
       emit(
         OwnerOrdersLoaded(

@@ -1,31 +1,19 @@
-/// Application-wide static configuration and environment switches for Kitabi.
-///
-/// Toggle [useMockData] to `false` once the Laravel Sanctum REST API is live
-/// and supply `--dart-define=KITABI_API_URL=https://your-domain.com/api`
-/// for production builds.
+/// Application-wide static configuration and Laravel API endpoints for Kitabi.
 abstract final class AppConfig {
-  /// When `true`, repositories read/write against [MockDatabase] in memory.
-  static const bool useMockData = true;
+  /// عنوان IP الشبكة المحلية لسيرفر Laravel (عدّله هنا فقط إذا تغيّر IP الـ Wi-Fi)
+  static const String serverIp = '10.71.226.207';
+
+  /// منفذ سيرفر Laravel (`php artisan serve --host=0.0.0.0 --port=8000`)
+  static const int serverPort = 8000;
 
   /// Base URL for the Laravel Sanctum REST API (`/api`).
-  /// Defaults to Android emulator localhost (`10.0.2.2:8000/api`) when not overridden.
   static const String baseUrl = String.fromEnvironment(
     'KITABI_API_URL',
-    defaultValue: 'http://10.0.2.2:8000/api',
+    defaultValue: 'http://$serverIp:$serverPort/api',
   );
 
-  /// Common server preset URLs surfaced in the Developer / Demo Server Sheet.
-  static const String androidEmulatorBaseUrl = 'http://10.0.2.2:8000/api';
-  static const String localhostBaseUrl = 'http://127.0.0.1:8000/api';
-  static const String sampleLanBaseUrl = 'http://192.168.1.100:8000/api';
-
-  /// Runtime active switches synchronized by `RepositoryRegistry`.
-  static bool activeUseMockData = useMockData;
+  /// Active API base URL synchronized by `RepositoryRegistry`.
   static String activeBaseUrl = baseUrl;
-
-  /// SharedPreferences persistence keys for runtime server/demo switching.
-  static const String serverUseMockStorageKey = 'kitabi_server_use_mock_v1';
-  static const String serverBaseUrlStorageKey = 'kitabi_server_base_url_v1';
 
   /// SharedPreferences flag tracking whether the user has completed onboarding.
   static const String onboardingCompletedStorageKey =
@@ -51,6 +39,13 @@ abstract final class AppConfig {
       normalized = normalized.substring(0, normalized.length - 1);
     }
     return normalized;
+  }
+
+  /// Returns `true` when [path] points to a bundled Flutter asset.
+  static bool isAssetPath(String? path) {
+    final trimmed = path?.trim();
+    if (trimmed == null || trimmed.isEmpty) return false;
+    return trimmed.startsWith('assets/');
   }
 
   /// Returns `true` when [path] points to a local device file (e.g. a cover
@@ -116,6 +111,7 @@ abstract final class AppConfig {
     final lower = trimmed.toLowerCase();
     if (lower.startsWith('http://') ||
         lower.startsWith('https://') ||
+        isAssetPath(trimmed) ||
         isLocalFilePath(trimmed)) {
       return trimmed;
     }
@@ -142,11 +138,13 @@ abstract final class AppConfig {
   /// Secure storage key for Laravel Sanctum Bearer tokens.
   static const String secureTokenKey = 'kitabi_sanctum_token';
 
-  /// SharedPreferences key for persisted mock-registered accounts.
-  static const String mockUsersStorageKey = 'kitabi_mock_users_v1';
-
   /// Optional custom splash background asset path.
   static const String splashBackgroundAsset = 'assets/images/splash_bg.jpg';
+
+  /// Fixed bundled asset path for the single Library Owner's Sham Cash QR/account
+  /// image shown to customers when topping up their digital wallet.
+  static const String ownerShamCashAssetPath =
+      'assets/images/owner_sham_cash.jpg';
 
   /// Brand & release metadata.
   static const String appNameEn = 'Kitabi';

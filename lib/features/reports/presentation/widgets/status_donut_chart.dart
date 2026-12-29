@@ -37,6 +37,7 @@ class _StatusDonutChartState extends State<StatusDonutChart> {
       (OrderStatus.preparing, breakdown.preparing),
       (OrderStatus.sent, breakdown.sent),
       (OrderStatus.received, breakdown.received),
+      if (breakdown.rejected > 0) (OrderStatus.rejected, breakdown.rejected),
     ];
 
     final sections = total == 0

@@ -658,6 +658,259 @@ class AppLocalizations {
   String get onboardingSlide3Title => translate('onboarding_slide_3_title');
   String get onboardingSlide3Subtitle =>
       translate('onboarding_slide_3_subtitle');
+
+  // Forgot Password & OTP Verification
+  String get authForgotPasswordCta => translate('auth_forgot_password_cta');
+  String get authForgotTitle => translate('auth_forgot_title');
+  String get authForgotSubtitle => translate('auth_forgot_subtitle');
+  String get authForgotSendOtpBtn => translate('auth_forgot_send_otp_btn');
+  String get authOtpTitle => translate('auth_otp_title');
+  String authOtpSubtitle(String phone) =>
+      translate('auth_otp_subtitle', {'phone': phone});
+  String get authOtpVerifyBtn => translate('auth_otp_verify_btn');
+  String get authOtpResendBtn => translate('auth_otp_resend_btn');
+  String authOtpResendWait(int seconds) =>
+      translate('auth_otp_resend_wait', {'seconds': '$seconds'});
+  String get authOtpChangePhone => translate('auth_otp_change_phone');
+  String get authOtpSentToast => translate('auth_otp_sent_toast');
+  String get authResetTitle => translate('auth_reset_title');
+  String get authResetSubtitle => translate('auth_reset_subtitle');
+  String get authResetNewPasswordLabel =>
+      translate('auth_reset_new_password_label');
+  String get authResetNewPasswordHint =>
+      translate('auth_reset_new_password_hint');
+  String get authResetConfirmPasswordLabel =>
+      translate('auth_reset_confirm_password_label');
+  String get authResetConfirmPasswordHint =>
+      translate('auth_reset_confirm_password_hint');
+  String get authResetSubmitBtn => translate('auth_reset_submit_btn');
+  String get authResetSuccessToast => translate('auth_reset_success_toast');
+  String get authForgotStepPhone => translate('auth_forgot_step_phone');
+  String get authForgotStepOtp => translate('auth_forgot_step_otp');
+  String get authForgotStepReset => translate('auth_forgot_step_reset');
+  String get authErrorPhoneNotFound => translate('auth_error_phone_not_found');
+  String get authErrorOtpRequired => translate('auth_error_otp_required');
+  String get authErrorOtpInvalid => translate('auth_error_otp_invalid');
+
+  // Registration OTP Verification & Success Animation
+  String get authRegisterStepDetails => translate('auth_register_step_details');
+  String get authRegisterStepOtp => translate('auth_register_step_otp');
+  String get authRegisterOtpTitle => translate('auth_register_otp_title');
+  String authRegisterOtpSubtitle(String phone) =>
+      translate('auth_register_otp_subtitle', {'phone': phone});
+  String get authRegisterOtpVerifyBtn =>
+      translate('auth_register_otp_verify_btn');
+  String get authRegisterEditDetails => translate('auth_register_edit_details');
+  String get authRegisterOtpSuccessLogin =>
+      translate('auth_register_otp_success_login');
+  String get authOtpVerifiedTitle => translate('auth_otp_verified_title');
+  String get authOtpVerifiedRegisterSubtitle =>
+      translate('auth_otp_verified_register_subtitle');
+  String get authOtpVerifiedResetSubtitle =>
+      translate('auth_otp_verified_reset_subtitle');
+
+  // Borrower Order Cancel & Return Countdown
+  String get ordersCancelBtn => translate('orders_cancel_btn');
+  String get ordersCancelConfirmTitle =>
+      translate('orders_cancel_confirm_title');
+  String ordersCancelConfirmBody(String orderNumber) =>
+      translate('orders_cancel_confirm_body', {'orderNumber': orderNumber});
+  String get ordersCancelConfirmAction =>
+      translate('orders_cancel_confirm_action');
+  String get ordersCancelSuccessToast =>
+      translate('orders_cancel_success_toast');
+  String get ordersCancelNotAllowed => translate('orders_cancel_not_allowed');
+  String get ordersCancelPendingHint => translate('orders_cancel_pending_hint');
+  String get ordersReturnCountdownTitle =>
+      translate('orders_return_countdown_title');
+  String get ordersReturnCountdownCompactTitle =>
+      translate('orders_return_countdown_compact_title');
+  String get ordersReturnCountdownDays =>
+      translate('orders_return_countdown_days');
+  String get ordersReturnCountdownHours =>
+      translate('orders_return_countdown_hours');
+  String get ordersReturnCountdownMinutes =>
+      translate('orders_return_countdown_minutes');
+  String get ordersReturnCountdownOverdueTitle =>
+      translate('orders_return_countdown_overdue_title');
+  String get ordersReturnCountdownCompleted =>
+      translate('orders_return_countdown_completed');
+  String get ordersReturnStartsOnReceive =>
+      translate('orders_return_starts_on_receive');
+
+  // Wallet & Top-Up Requests
+  String get paymentMethodWalletTitle =>
+      translate('payment_method_wallet_title');
+  String get paymentMethodWalletSubtitle =>
+      translate('payment_method_wallet_subtitle');
+  String paymentMethodWalletBalanceBadge(String balance) =>
+      translate('payment_method_wallet_balance_badge', {'balance': balance});
+  String get paymentMethodWalletInsufficient =>
+      translate('payment_method_wallet_insufficient');
+  String get paymentMethodWalletTopupLink =>
+      translate('payment_method_wallet_topup_link');
+  String get walletTitle => translate('wallet_title');
+  String get walletSubtitle => translate('wallet_subtitle');
+  String get walletBalanceLabel => translate('wallet_balance_label');
+  String get walletTopupBtn => translate('wallet_topup_btn');
+  String get walletTabRequests => translate('wallet_tab_requests');
+  String get walletTabTransactions => translate('wallet_tab_transactions');
+  String get walletTopupSheetTitle => translate('wallet_topup_sheet_title');
+  String get walletTopupSheetSubtitle =>
+      translate('wallet_topup_sheet_subtitle');
+  String get walletOwnerAccountTitle => translate('wallet_owner_account_title');
+  String get walletOwnerPhoneLabel => translate('wallet_owner_phone_label');
+  String get walletAmountLabel => translate('wallet_amount_label');
+  String get walletAmountHint => translate('wallet_amount_hint');
+  String get walletAmountInvalid => translate('wallet_amount_invalid');
+  String get walletTransferRefLabel => translate('wallet_transfer_ref_label');
+  String get walletTransferRefHint => translate('wallet_transfer_ref_hint');
+  String get walletTransferRefRequired =>
+      translate('wallet_transfer_ref_required');
+  String get walletNotesLabel => translate('wallet_notes_label');
+  String get walletNotesHint => translate('wallet_notes_hint');
+  String get walletSubmitTopupBtn => translate('wallet_submit_topup_btn');
+  String get walletTopupSubmittedToast =>
+      translate('wallet_topup_submitted_toast');
+  String get walletStatusPending => translate('wallet_status_pending');
+  String get walletStatusApproved => translate('wallet_status_approved');
+  String get walletStatusRejected => translate('wallet_status_rejected');
+  String get walletRejectionReasonLabel =>
+      translate('wallet_rejection_reason_label');
+  String get walletEmptyRequestsTitle =>
+      translate('wallet_empty_requests_title');
+  String get walletEmptyRequestsSubtitle =>
+      translate('wallet_empty_requests_subtitle');
+  String get walletEmptyTxTitle => translate('wallet_empty_tx_title');
+  String get walletEmptyTxSubtitle => translate('wallet_empty_tx_subtitle');
+  String walletBalanceAfterLabel(String balance) =>
+      translate('wallet_balance_after_label', {'balance': balance});
+  String get walletProfileCardTitle => translate('wallet_profile_card_title');
+  String walletProfileCardSubtitle(String balance) =>
+      translate('wallet_profile_card_subtitle', {'balance': balance});
+  String get walletTransferRefCopied => translate('wallet_transfer_ref_copied');
+
+  // Owner Wallet Top-Up Review
+  String get ownerWalletTitle => translate('owner_wallet_title');
+  String get ownerWalletSubtitle => translate('owner_wallet_subtitle');
+  String get ownerWalletProfileCardTitle =>
+      translate('owner_wallet_profile_card_title');
+  String get ownerWalletProfileCardSubtitle =>
+      translate('owner_wallet_profile_card_subtitle');
+  String ownerWalletPendingBadge(int count) =>
+      translate('owner_wallet_pending_badge', {'count': '$count'});
+  String get ownerWalletFilterPending =>
+      translate('owner_wallet_filter_pending');
+  String get ownerWalletFilterAll => translate('owner_wallet_filter_all');
+  String get ownerWalletFilterApproved =>
+      translate('owner_wallet_filter_approved');
+  String get ownerWalletFilterRejected =>
+      translate('owner_wallet_filter_rejected');
+  String get ownerWalletApproveBtn => translate('owner_wallet_approve_btn');
+  String get ownerWalletRejectBtn => translate('owner_wallet_reject_btn');
+  String get ownerWalletApproveConfirmTitle =>
+      translate('owner_wallet_approve_confirm_title');
+  String ownerWalletApproveConfirmBody({
+    required String reference,
+    required String amount,
+    required String customer,
+  }) => translate('owner_wallet_approve_confirm_body', {
+    'reference': reference,
+    'amount': amount,
+    'customer': customer,
+  });
+  String get ownerWalletRejectDialogTitle =>
+      translate('owner_wallet_reject_dialog_title');
+  String get ownerWalletRejectDialogBody =>
+      translate('owner_wallet_reject_dialog_body');
+  String get ownerWalletRejectReasonLabel =>
+      translate('owner_wallet_reject_reason_label');
+  String get ownerWalletRejectReasonHint =>
+      translate('owner_wallet_reject_reason_hint');
+  String get ownerWalletRejectConfirmBtn =>
+      translate('owner_wallet_reject_confirm_btn');
+  String get ownerWalletApprovedToast =>
+      translate('owner_wallet_approved_toast');
+  String get ownerWalletRejectedToast =>
+      translate('owner_wallet_rejected_toast');
+  String get ownerWalletEmptyTitle => translate('owner_wallet_empty_title');
+  String get ownerWalletEmptySubtitle =>
+      translate('owner_wallet_empty_subtitle');
+  String get notificationsBadgeWallet => translate('notifications_badge_wallet');
+
+  // Order Rejection
+  String get orderStatusRejected => translate('order_status_rejected');
+  String get ownerOrderRejectBtn => translate('owner_order_reject_btn');
+  String get ownerOrderRejectDialogTitle =>
+      translate('owner_order_reject_dialog_title');
+  String get ownerOrderRejectDialogBody =>
+      translate('owner_order_reject_dialog_body');
+  String get ownerOrderRejectReasonLabel =>
+      translate('owner_order_reject_reason_label');
+  String get ownerOrderRejectReasonHint =>
+      translate('owner_order_reject_reason_hint');
+  String get ownerOrderRejectConfirmBtn =>
+      translate('owner_order_reject_confirm_btn');
+  String get ownerOrderRejectedToast => translate('owner_order_rejected_toast');
+  String get orderRejectedBannerTitle =>
+      translate('order_rejected_banner_title');
+  String get orderRejectionReasonLabel =>
+      translate('order_rejection_reason_label');
+
+  // Relative Elapsed Time (Owner Orders)
+  String get timeJustNow => translate('time_just_now');
+
+  /// Formats how long ago [createdAt] occurred in natural localized Arabic or
+  /// English (e.g. `الآن` / `منذ 5 دقائق` / `منذ 1 ساعة` / `منذ يومين`).
+  String formatRelativeTime(DateTime createdAt, {DateTime? now}) {
+    final reference = now ?? DateTime.now();
+    final diff = reference.difference(createdAt);
+    if (diff.isNegative || diff.inMinutes < 1) {
+      return timeJustNow;
+    }
+    if (diff.inHours < 1) {
+      final mins = diff.inMinutes;
+      if (mins == 2) return translate('time_two_minutes_ago');
+      if (mins >= 3 && mins <= 10) {
+        return translate('time_minutes_ago_plural', {'count': '$mins'});
+      }
+      return translate('time_minutes_ago', {'count': '$mins'});
+    }
+    if (diff.inDays < 1) {
+      final hours = diff.inHours;
+      if (hours == 2) return translate('time_two_hours_ago');
+      if (hours >= 3 && hours <= 10) {
+        return translate('time_hours_ago_plural', {'count': '$hours'});
+      }
+      return translate('time_hours_ago', {'count': '$hours'});
+    }
+    final days = diff.inDays;
+    if (days == 2) return translate('time_two_days_ago');
+    if (days >= 3 && days <= 10) {
+      return translate('time_days_ago_plural', {'count': '$days'});
+    }
+    return translate('time_days_ago', {'count': '$days'});
+  }
+
+  // PDF Report Export & Share
+  String get reportsExportPdfBtn => translate('reports_export_pdf_btn');
+  String get reportsExportPdfGenerating =>
+      translate('reports_export_pdf_generating');
+  String get reportsExportPdfError => translate('reports_export_pdf_error');
+  String get reportsPdfGeneratedOn => translate('reports_pdf_generated_on');
+  String get reportsPdfPeriodLabel => translate('reports_pdf_period_label');
+  String get reportsPdfSummarySection =>
+      translate('reports_pdf_summary_section');
+  String get reportsPdfStatusSection => translate('reports_pdf_status_section');
+  String get reportsPdfActivitySection =>
+      translate('reports_pdf_activity_section');
+  String get reportsPdfCategoriesSection =>
+      translate('reports_pdf_categories_section');
+  String get reportsPdfColPeriod => translate('reports_pdf_col_period');
+  String get reportsPdfColCategory => translate('reports_pdf_col_category');
+  String get reportsPdfColStatus => translate('reports_pdf_col_status');
+  String get reportsPdfColCount => translate('reports_pdf_col_count');
+  String get reportsPdfColShare => translate('reports_pdf_col_share');
 }
 
 class _AppLocalizationsDelegate

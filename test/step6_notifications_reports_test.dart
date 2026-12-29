@@ -12,39 +12,35 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:kitabi/core/localization/ar_strings.dart';
 import 'package:kitabi/core/localization/en_strings.dart';
 import 'package:kitabi/core/localization/locale_cubit.dart';
-import 'package:kitabi/core/mock/mock_database.dart';
 import 'package:kitabi/core/network/api_endpoints.dart';
 import 'package:kitabi/core/network/dio_client.dart';
 import 'package:kitabi/core/routing/app_router.dart';
+import 'package:kitabi/core/widgets/kitabi_widgets.dart';
 import 'package:kitabi/features/auth/data/models/user_model.dart';
-import 'package:kitabi/features/auth/data/repositories/mock_auth_repository.dart';
 import 'package:kitabi/features/auth/presentation/cubit/auth_cubit.dart';
-import 'package:kitabi/features/books/data/repositories/mock_books_repository.dart';
 import 'package:kitabi/features/books/presentation/cubit/books_cubit.dart';
 import 'package:kitabi/features/books/presentation/screens/book_details_screen.dart';
-import 'package:kitabi/features/favorites/data/repositories/favorites_repository.dart';
 import 'package:kitabi/features/favorites/presentation/cubit/favorites_cubit.dart';
 import 'package:kitabi/features/notifications/data/models/notification_model.dart';
-import 'package:kitabi/features/notifications/data/repositories/mock_notifications_repository.dart';
 import 'package:kitabi/features/notifications/data/repositories/remote_notifications_repository.dart';
 import 'package:kitabi/features/notifications/presentation/cubit/notifications_cubit.dart';
 import 'package:kitabi/features/notifications/presentation/cubit/notifications_state.dart';
 import 'package:kitabi/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:kitabi/features/orders/data/models/order_item_model.dart';
-import 'package:kitabi/features/orders/data/repositories/mock_orders_repository.dart';
 import 'package:kitabi/features/orders/presentation/cubit/borrow_cart_cubit.dart';
 import 'package:kitabi/features/orders/presentation/cubit/borrower_orders_cubit.dart';
 import 'package:kitabi/features/orders/presentation/cubit/owner_orders_cubit.dart';
 import 'package:kitabi/features/orders/presentation/screens/borrow_cart_screen.dart';
 import 'package:kitabi/features/orders/presentation/screens/order_details_screen.dart';
 import 'package:kitabi/features/reports/data/models/report_models.dart';
-import 'package:kitabi/features/reports/data/repositories/mock_reports_repository.dart';
 import 'package:kitabi/features/reports/data/repositories/remote_reports_repository.dart';
 import 'package:kitabi/features/reports/presentation/cubit/reports_cubit.dart';
 import 'package:kitabi/features/reports/presentation/cubit/reports_state.dart';
 import 'package:kitabi/features/reports/presentation/screens/reports_screen.dart';
 import 'package:kitabi/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/test_doubles.dart';
 
 class _FakeSecureStorage extends FlutterSecureStorage {
   final Map<String, String> _store = <String, String>{};
@@ -286,6 +282,10 @@ Future<_TestAppHarness> _mountKitabiApp(
       notificationsCubit: notificationsCubit,
       reportsRepository: reportsRepo,
       reportsCubit: reportsCubit,
+      walletRepository: MockWalletRepository(
+        localeProvider: () => localeCubit.state.languageCode,
+        simulatedDelay: Duration.zero,
+      ),
       router: router,
     ),
   );
@@ -297,10 +297,16 @@ Future<void> _signInBorrower(
   WidgetTester tester, {
   Map<String, String> strings = enStrings,
 }) async {
-  final quickFill = find.text(strings['auth_fill_borrower']!);
-  await tester.ensureVisible(quickFill);
-  await tester.pump();
-  await tester.tap(quickFill);
+  final phoneField = find
+      .widgetWithText(KitabiTextField, strings['auth_phone_label']!)
+      .first;
+  await tester.ensureVisible(phoneField);
+  await tester.enterText(phoneField, '0911111111');
+  final passField = find
+      .widgetWithText(KitabiTextField, strings['auth_password_label']!)
+      .first;
+  await tester.ensureVisible(passField);
+  await tester.enterText(passField, 'password123');
   await tester.pump();
 
   final signInBtn = find.text(strings['auth_sign_in']!);
@@ -316,10 +322,16 @@ Future<void> _signInOwner(
   WidgetTester tester, {
   Map<String, String> strings = enStrings,
 }) async {
-  final quickFill = find.text(strings['auth_fill_owner']!);
-  await tester.ensureVisible(quickFill);
-  await tester.pump();
-  await tester.tap(quickFill);
+  final phoneField = find
+      .widgetWithText(KitabiTextField, strings['auth_phone_label']!)
+      .first;
+  await tester.ensureVisible(phoneField);
+  await tester.enterText(phoneField, '0922222222');
+  final passField = find
+      .widgetWithText(KitabiTextField, strings['auth_password_label']!)
+      .first;
+  await tester.ensureVisible(passField);
+  await tester.enterText(passField, 'password123');
   await tester.pump();
 
   final signInBtn = find.text(strings['auth_sign_in']!);
@@ -368,7 +380,12 @@ void main() {
         };
 
         final note = NotificationModel.fromJson(raw);
-        expect(note.id, equals(42));
+        expect(note.id, equals('42'));
+        final uuidNote = NotificationModel.fromJson(<String, dynamic>{
+          ...raw,
+          'id': '9d3c1a2e-7b4f-4a61-8f2c-123456789abc',
+        });
+        expect(uuidNote.id, equals('9d3c1a2e-7b4f-4a61-8f2c-123456789abc'));
         expect(note.targetRole, equals(UserRole.borrower));
         expect(note.type, equals(NotificationType.returnReminder));
         expect(note.isUrgent, isTrue);
@@ -504,7 +521,7 @@ void main() {
         final remoteRepo = RemoteNotificationsRepository(dioClient: dioClient);
         final notes = await remoteRepo.getNotifications(role: UserRole.owner);
         expect(notes, hasLength(1));
-        final marked = await remoteRepo.markAsRead(99);
+        final marked = await remoteRepo.markAsRead('99');
         expect(marked.isRead, isTrue);
         await remoteRepo.markAllAsRead(role: UserRole.owner);
 
@@ -718,6 +735,14 @@ void main() {
         await tester.pump(const Duration(milliseconds: 450));
         await tester.pump(const Duration(milliseconds: 450));
         expect(find.byType(BorrowCartScreen), findsOneWidget);
+
+        final cartLocationField = find.byKey(
+          const ValueKey('cart-location-field'),
+        );
+        await tester.ensureVisible(cartLocationField);
+        await tester.pump();
+        await tester.enterText(cartLocationField, 'Damascus - Mazzeh');
+        await tester.pump();
 
         final submitOrderBtn = find.byKey(
           const ValueKey('cart-confirm-order-btn'),

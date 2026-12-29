@@ -165,7 +165,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
   }
 
   /// Marks a single notification [id] as read.
-  Future<void> markAsRead(int id) async {
+  Future<void> markAsRead(String id) async {
     final epoch = _sessionEpoch;
     final currentList = state.notifications;
     final index = currentList.indexWhere((n) => n.id == id);

@@ -456,17 +456,14 @@ class _DesignSystemPreviewPageState extends State<DesignSystemPreviewPage> {
                   _MetadataRow(
                     icon: PhosphorIconsRegular.database,
                     label: l10n.previewNetworkModeLabel,
-                    value: AppConfig.useMockData
-                        ? l10n.commonMockMode
-                        : l10n.commonLiveApi,
-                    valueColor:
-                        AppConfig.useMockData ? palette.info : palette.success,
+                    value: l10n.commonLiveApi,
+                    valueColor: palette.success,
                   ),
                   const Divider(height: 20),
                   _MetadataRow(
                     icon: PhosphorIconsRegular.cloudCheck,
                     label: l10n.previewNetworkUrlLabel,
-                    value: AppConfig.baseUrl,
+                    value: AppConfig.activeBaseUrl,
                   ),
                   const Divider(height: 20),
                   _MetadataRow(

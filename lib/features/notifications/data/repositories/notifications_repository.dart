@@ -9,7 +9,7 @@ abstract interface class NotificationsRepository {
     int? userId,
   });
 
-  Future<NotificationModel> markAsRead(int id);
+  Future<NotificationModel> markAsRead(String id);
 
   Future<void> markAllAsRead({required UserRole role});
 

@@ -14,7 +14,6 @@ import 'package:kitabi/core/localization/app_localizations.dart';
 import 'package:kitabi/core/localization/ar_strings.dart';
 import 'package:kitabi/core/localization/en_strings.dart';
 import 'package:kitabi/core/localization/locale_cubit.dart';
-import 'package:kitabi/core/mock/mock_database.dart';
 import 'package:kitabi/core/network/api_endpoints.dart';
 import 'package:kitabi/core/network/api_exception.dart';
 import 'package:kitabi/core/network/api_response.dart';
@@ -35,6 +34,8 @@ import 'package:kitabi/features/orders/data/models/order_model.dart';
 import 'package:kitabi/features/reports/data/models/report_models.dart';
 import 'package:kitabi/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/test_doubles.dart';
 
 class _FakeSecureStorage extends FlutterSecureStorage {
   final Map<String, String> _store = <String, String>{};
@@ -127,7 +128,6 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     MockDatabase.instance.reset();
-    AppConfig.activeUseMockData = AppConfig.useMockData;
     AppConfig.activeBaseUrl = AppConfig.baseUrl;
   });
 
@@ -388,8 +388,8 @@ void main() {
     });
   });
 
-  group('RepositoryRegistry, Runtime ServerConfigSheet & Unified State Views', () {
-    test('RepositoryRegistry persists Demo <-> Live mode and baseUrl to SharedPreferences', () async {
+  group('RepositoryRegistry, Direct Network IP Config & Unified State Views', () {
+    test('RepositoryRegistry binds directly to AppConfig.baseUrl without runtime server settings', () {
       final dioClient = DioClient(
         localeProvider: () => 'en',
         secureStorage: _FakeSecureStorage(),
@@ -401,37 +401,15 @@ void main() {
       addTearDown(registry.dispose);
       addTearDown(dioClient.dispose);
 
-      expect(registry.useMockData, isTrue);
-      expect(registry.baseUrl, equals(AppConfig.androidEmulatorBaseUrl));
-
-      final changed = await registry.updateServerConfig(
-        useMockData: false,
-        baseUrl: 'http://127.0.0.1:8000/api/',
+      expect(
+        registry.baseUrl,
+        equals('http://${AppConfig.serverIp}:${AppConfig.serverPort}/api'),
       );
-      expect(changed, isTrue);
-      expect(registry.useMockData, isFalse);
-      expect(registry.baseUrl, equals('http://127.0.0.1:8000/api'));
-      expect(dioClient.baseUrl, equals('http://127.0.0.1:8000/api'));
-
-      // Fresh instance hydrates persisted server settings
-      final dioClient2 = DioClient(
-        localeProvider: () => 'en',
-        secureStorage: _FakeSecureStorage(),
-      );
-      final hydrated = RepositoryRegistry(
-        dioClient: dioClient2,
-        localeProvider: () => 'en',
-      );
-      addTearDown(hydrated.dispose);
-      addTearDown(dioClient2.dispose);
-      await hydrated.loadFromPreferences();
-
-      expect(hydrated.useMockData, isFalse);
-      expect(hydrated.baseUrl, equals('http://127.0.0.1:8000/api'));
+      expect(dioClient.baseUrl, equals(AppConfig.baseUrl));
     });
 
     testWidgets(
-      'ServerConfigSheet switches Demo -> Live Laravel, tests connection latency, redirects 401 expiry cleanly, and renders Error/Empty views at 360x690 (EN & AR)',
+      'LoginScreen hides all server settings & demo UI and redirects 401 session expiry cleanly at 360x690',
       (tester) async {
         await tester.binding.setSurfaceSize(const Size(360, 690));
         addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -442,27 +420,10 @@ void main() {
           localeProvider: () => localeCubit.state.languageCode,
           secureStorage: storage,
         );
-        final registry = RepositoryRegistry(
+        final registry = buildTestRepositoryRegistry(
           dioClient: dioClient,
           localeProvider: () => localeCubit.state.languageCode,
-          customHealthProbe: (url) async {
-            if (url.contains('127.0.0.1')) {
-              return ServerHealthResult(
-                isConnected: true,
-                testedUrl: url,
-                endpoint: ApiEndpoints.health,
-                latencyMs: 18,
-                statusCode: 200,
-              );
-            }
-            return ServerHealthResult(
-              isConnected: false,
-              testedUrl: url,
-              endpoint: ApiEndpoints.health,
-              latencyMs: 320,
-              errorMessage: 'connectionTimeout',
-            );
-          },
+          secureStorage: storage,
         );
         final authCubit = AuthCubit(
           authRepository: registry.authRepository,
@@ -497,82 +458,28 @@ void main() {
         );
         await tester.pump(const Duration(milliseconds: 500));
 
-        // 1. LoginScreen shows Demo Quick Fill initially + Server Settings button
+        // 1. LoginScreen has NO Server Settings button and NO Demo Quick Fill pills
         expect(find.byType(LoginScreen), findsOneWidget);
-        expect(find.text(enStrings['auth_fill_borrower']!), findsOneWidget);
+        expect(find.text(enStrings['auth_fill_borrower']!), findsNothing);
+        expect(find.text(enStrings['auth_fill_owner']!), findsNothing);
         expect(
           find.byKey(const ValueKey('login-server-settings-btn')),
-          findsOneWidget,
+          findsNothing,
         );
 
-        // 2. Open ServerConfigSheet -> test unreachable preset -> test Localhost connected -> Save & Apply
-        await tester.tap(find.byKey(const ValueKey('login-server-settings-btn')));
-        await tester.pump(const Duration(milliseconds: 450));
-        await tester.pump(const Duration(milliseconds: 250));
-        expect(find.text(enStrings['server_config_title']!), findsOneWidget);
-
-        final lanPreset = find.byKey(const ValueKey('server-preset-lan'));
-        await tester.ensureVisible(lanPreset);
-        await tester.pump();
-        await tester.tap(lanPreset);
-        await tester.pump();
-
-        final testConnBtn = find.byKey(
-          const ValueKey('server-test-connection-btn'),
-        );
-        await tester.ensureVisible(testConnBtn);
-        await tester.pump();
-        await tester.tap(testConnBtn);
-        await tester.pump(const Duration(milliseconds: 300));
-        final healthBanner = find.byKey(const ValueKey('server-health-status'));
-        await tester.ensureVisible(healthBanner);
-        await tester.pump();
-        expect(
-          find.text(enStrings['server_unreachable_label']!),
-          findsOneWidget,
-        );
-
-        final localhostPreset = find.byKey(
-          const ValueKey('server-preset-localhost'),
-        );
-        await tester.ensureVisible(localhostPreset);
-        await tester.pump();
-        await tester.tap(localhostPreset);
+        // 2. Sign in via real phone/password fields -> simulate 401 Session Expiry redirect
+        final phoneField = find
+            .widgetWithText(KitabiTextField, enStrings['auth_phone_label']!)
+            .first;
+        await tester.ensureVisible(phoneField);
+        await tester.enterText(phoneField, '0911111111');
+        final passField = find
+            .widgetWithText(KitabiTextField, enStrings['auth_password_label']!)
+            .first;
+        await tester.ensureVisible(passField);
+        await tester.enterText(passField, 'password123');
         await tester.pump();
 
-        await tester.ensureVisible(testConnBtn);
-        await tester.pump();
-        await tester.tap(testConnBtn);
-        await tester.pump(const Duration(milliseconds: 300));
-        await tester.ensureVisible(healthBanner);
-        await tester.pump();
-        expect(find.textContaining('18 ms'), findsOneWidget);
-
-        final saveBtn = find.byKey(const ValueKey('server-save-apply-btn'));
-        await tester.ensureVisible(saveBtn);
-        await tester.pump();
-        await tester.tap(saveBtn);
-        await tester.pump(const Duration(milliseconds: 450));
-        await tester.pump(const Duration(milliseconds: 450));
-
-        // Live API mode hides Demo Quick Fill card dynamically
-        expect(registry.useMockData, isFalse);
-        expect(find.text(enStrings['auth_fill_borrower']!), findsNothing);
-
-        // 3. Switch back to Demo Mode -> sign in -> simulate 401 Session Expiry redirect!
-        await registry.updateServerConfig(
-          useMockData: true,
-          baseUrl: AppConfig.androidEmulatorBaseUrl,
-        );
-        await tester.pump(const Duration(milliseconds: 200));
-        expect(find.text(enStrings['auth_fill_borrower']!), findsOneWidget);
-
-        await tester.ensureVisible(
-          find.text(enStrings['auth_fill_borrower']!),
-        );
-        await tester.pump();
-        await tester.tap(find.text(enStrings['auth_fill_borrower']!));
-        await tester.pump();
         await tester.ensureVisible(find.text(enStrings['auth_sign_in']!));
         await tester.pump();
         await tester.tap(find.text(enStrings['auth_sign_in']!));

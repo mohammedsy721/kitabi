@@ -206,6 +206,7 @@ class _KitabiTextFieldState extends State<KitabiTextField>
           decoration: InputDecoration(
             labelText: widget.labelText,
             hintText: widget.hintText,
+            hintTextDirection: Directionality.of(context),
             errorText: widget.errorText,
             errorMaxLines: 2,
             floatingLabelBehavior: FloatingLabelBehavior.auto,

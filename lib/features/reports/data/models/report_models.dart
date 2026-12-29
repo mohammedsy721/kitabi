@@ -98,19 +98,22 @@ class StatusBreakdown extends Equatable {
     this.preparing = 0,
     this.sent = 0,
     this.received = 0,
+    this.rejected = 0,
   });
 
   final int preparing;
   final int sent;
   final int received;
+  final int rejected;
 
-  int get total => preparing + sent + received;
+  int get total => preparing + sent + received + rejected;
 
   factory StatusBreakdown.fromJson(Map<String, dynamic> json) {
     return StatusBreakdown(
       preparing: _parseInt(json['preparing']),
       sent: _parseInt(json['sent']),
       received: _parseInt(json['received']),
+      rejected: _parseInt(json['rejected']),
     );
   }
 
@@ -118,10 +121,11 @@ class StatusBreakdown extends Equatable {
     'preparing': preparing,
     'sent': sent,
     'received': received,
+    'rejected': rejected,
   };
 
   @override
-  List<Object?> get props => [preparing, sent, received];
+  List<Object?> get props => [preparing, sent, received, rejected];
 }
 
 /// Borrowed volume statistics for a single book category.

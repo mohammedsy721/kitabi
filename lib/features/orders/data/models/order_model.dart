@@ -17,6 +17,7 @@ class OrderModel extends Equatable {
     this.paymentMethod = OrderPaymentMethod.cashOnDelivery,
     this.transactionReference,
     required this.status,
+    this.rejectionReason,
     required this.paymentStatus,
     this.stockDeducted = false,
     required this.items,
@@ -34,11 +35,16 @@ class OrderModel extends Equatable {
   final OrderPaymentMethod paymentMethod;
   final String? transactionReference;
   final OrderStatus status;
+  final String? rejectionReason;
   final PaymentStatus paymentStatus;
 
   /// Whether the customer attached a Sham Cash transfer operation reference.
   bool get hasTransactionReference =>
       transactionReference != null && transactionReference!.trim().isNotEmpty;
+
+  bool get isRejected => status == OrderStatus.rejected;
+  bool get hasRejectionReason =>
+      rejectionReason != null && rejectionReason!.trim().isNotEmpty;
 
   /// Safeguard flag ensuring stock is deducted at most once when an order
   /// transitions to [OrderStatus.sent].
@@ -52,8 +58,10 @@ class OrderModel extends Equatable {
   int get totalBooksCount =>
       items.fold<int>(0, (sum, item) => sum + item.quantity);
 
-  bool get isArchived => status == OrderStatus.received;
-  bool get isActive => status != OrderStatus.received;
+  bool get isArchived =>
+      status == OrderStatus.received || status == OrderStatus.rejected;
+  bool get isActive =>
+      status == OrderStatus.preparing || status == OrderStatus.sent;
 
   /// Nearest upcoming (or earliest) return date across all order items.
   DateTime? get nearestReturnDate {
@@ -140,6 +148,13 @@ class OrderModel extends Equatable {
               ? null
               : rawTransactionRef,
       status: OrderStatus.fromValue(json['status']),
+      rejectionReason: () {
+        final raw =
+            (json['rejection_reason'] ?? json['rejectionReason'])
+                ?.toString()
+                .trim();
+        return (raw == null || raw.isEmpty) ? null : raw;
+      }(),
       paymentStatus: PaymentStatus.fromValue(
         json['payment_status'] ?? json['paymentStatus'],
       ),
@@ -166,6 +181,7 @@ class OrderModel extends Equatable {
       'payment_method': paymentMethod.apiValue,
       'transaction_reference': ?transactionReference,
       'status': status.apiValue,
+      'rejection_reason': ?rejectionReason,
       'payment_status': paymentStatus.apiValue,
       'stock_deducted': stockDeducted,
       'items': items.map((item) => item.toJson()).toList(),
@@ -185,6 +201,8 @@ class OrderModel extends Equatable {
     OrderPaymentMethod? paymentMethod,
     String? transactionReference,
     OrderStatus? status,
+    String? rejectionReason,
+    bool clearRejectionReason = false,
     PaymentStatus? paymentStatus,
     bool? stockDeducted,
     List<OrderItemModel>? items,
@@ -202,6 +220,9 @@ class OrderModel extends Equatable {
       paymentMethod: paymentMethod ?? this.paymentMethod,
       transactionReference: transactionReference ?? this.transactionReference,
       status: status ?? this.status,
+      rejectionReason: clearRejectionReason
+          ? null
+          : (rejectionReason ?? this.rejectionReason),
       paymentStatus: paymentStatus ?? this.paymentStatus,
       stockDeducted: stockDeducted ?? this.stockDeducted,
       items: items ?? this.items,
@@ -222,6 +243,7 @@ class OrderModel extends Equatable {
     paymentMethod,
     transactionReference,
     status,
+    rejectionReason,
     paymentStatus,
     stockDeducted,
     items,

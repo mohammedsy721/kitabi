@@ -21,6 +21,8 @@ import '../cubit/owner_orders_cubit.dart';
 import '../cubit/owner_orders_state.dart';
 import '../widgets/order_status_stepper.dart';
 import '../widgets/payment_status_toggle.dart';
+import '../widgets/reject_order_dialog.dart';
+import '../widgets/return_countdown_widget.dart';
 
 /// Role-aware detailed view of a borrowing order showing status timeline,
 /// interactive status controls (`Preparing` -> `Sent` -> `Received`),
@@ -106,7 +108,6 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     final palette = context.kitabiColors;
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final borrowerCubit = context.read<BorrowerOrdersCubit>();
     final ownerCubit = context.read<OwnerOrdersCubit>();
 
     final confirmed = await showDialog<bool>(
@@ -173,11 +174,99 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       },
     );
 
+    if (confirmed == true && isOwner) {
+      await ownerCubit.changeOrderStatus(order.id, targetStatus);
+    }
+  }
+
+  Future<void> _confirmAndRejectOrder(
+    BuildContext context, {
+    required OrderModel order,
+  }) async {
+    final ownerCubit = context.read<OwnerOrdersCubit>();
+    final reason = await showRejectOrderDialog(context, order: order);
+    if (reason != null) {
+      await ownerCubit.rejectOrder(
+        order.id,
+        reason: reason.isEmpty ? null : reason,
+      );
+    }
+  }
+
+  Future<void> _confirmAndCancelOrder(
+    BuildContext context, {
+    required OrderModel order,
+  }) async {
+    final palette = context.kitabiColors;
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final borrowerCubit = context.read<BorrowerOrdersCubit>();
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: palette.warmIvory,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: palette.parchmentBorder),
+          ),
+          title: Row(
+            children: [
+              Icon(
+                PhosphorIconsRegular.xCircle,
+                size: 22,
+                color: palette.error,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  l10n.ordersCancelConfirmTitle,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: palette.deepInk,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          content: Text(
+            l10n.ordersCancelConfirmBody(order.orderNumber),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: palette.mutedSepia,
+              height: 1.45,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(
+                l10n.commonCancel,
+                style: TextStyle(color: palette.mutedSepia),
+              ),
+            ),
+            FilledButton(
+              key: const ValueKey('order-cancel-confirm-btn'),
+              style: FilledButton.styleFrom(
+                backgroundColor: palette.error,
+                foregroundColor: palette.warmIvory,
+              ),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.ordersCancelConfirmAction),
+            ),
+          ],
+        );
+      },
+    );
+
     if (confirmed == true) {
-      if (isOwner) {
-        await ownerCubit.changeOrderStatus(order.id, targetStatus);
-      } else {
-        await borrowerCubit.changeOrderStatus(order.id, targetStatus);
+      final cancelled = await borrowerCubit.cancelOrder(order.id);
+      if (cancelled && context.mounted) {
+        if (context.canPop()) {
+          context.pop();
+        } else {
+          context.go('${AppRoutes.home}?tab=1');
+        }
       }
     }
   }
@@ -371,11 +460,13 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                       ),
                                       const SizedBox(height: 3),
                                       Text(
-                                        l10n.orderDetailsPlacedOn(
-                                          DateFormat.yMMMd(
-                                            locale.languageCode,
-                                          ).format(order.createdAt),
-                                        ),
+                                        isOwner
+                                            ? '${l10n.orderDetailsPlacedOn(DateFormat.yMMMd(locale.languageCode).format(order.createdAt))} • ${l10n.formatRelativeTime(order.createdAt)}'
+                                            : l10n.orderDetailsPlacedOn(
+                                                DateFormat.yMMMd(
+                                                  locale.languageCode,
+                                                ).format(order.createdAt),
+                                              ),
                                         style: theme.textTheme.bodySmall
                                             ?.copyWith(
                                           color: palette.mutedSepia,
@@ -394,31 +485,26 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 12),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 6,
-                              children: [
-                                _StatusPillBadge(
-                                  icon: PhosphorIconsRegular.creditCard,
-                                  label: order.paymentStatus.localizedLabel(
-                                    l10n,
-                                  ),
-                                  color: order.paymentStatus.statusColor(
-                                    palette,
-                                  ),
-                                  backgroundColor: order.paymentStatus
-                                      .statusSoftColor(palette),
-                                ),
-                                if (order.stockDeducted)
+                            if (isOwner) ...[
+                              const SizedBox(height: 12),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 6,
+                                children: [
                                   _StatusPillBadge(
-                                    icon: PhosphorIconsRegular.package,
-                                    label: l10n.orderDetailsStockDeductedBadge,
-                                    color: palette.success,
-                                    backgroundColor: palette.successSoft,
+                                    icon: PhosphorIconsRegular.creditCard,
+                                    label: order.paymentStatus.localizedLabel(
+                                      l10n,
+                                    ),
+                                    color: order.paymentStatus.statusColor(
+                                      palette,
+                                    ),
+                                    backgroundColor: order.paymentStatus
+                                        .statusSoftColor(palette),
                                   ),
-                              ],
-                            ),
+                                ],
+                              ),
+                            ],
                             const SizedBox(height: 18),
                             Text(
                               l10n.orderDetailsTimelineHeading,
@@ -429,6 +515,50 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                             ),
                             const SizedBox(height: 12),
                             OrderStatusStepper(currentStatus: order.status),
+                            if (order.isRejected &&
+                                order.hasRejectionReason) ...[
+                              const SizedBox(height: 12),
+                              Container(
+                                key: const ValueKey(
+                                  'order-details-rejection-reason',
+                                ),
+                                width: double.infinity,
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: palette.errorSoft.withValues(
+                                    alpha: 0.72,
+                                  ),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: palette.error.withValues(
+                                      alpha: 0.28,
+                                    ),
+                                  ),
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Icon(
+                                      PhosphorIconsRegular.info,
+                                      size: 16,
+                                      color: palette.error,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        '${l10n.orderRejectionReasonLabel}: ${order.rejectionReason!}',
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(
+                                          color: palette.deepInk,
+                                          fontWeight: FontWeight.w600,
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),
@@ -547,107 +677,202 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                         ),
                       ],
 
-                      const SizedBox(height: 14),
+                      // Borrower-only Live Book Return Countdown Card —
+                      // appears strictly after the Library Owner marks the
+                      // order as Received (`OrderStatus.received`).
+                      if (!isOwner &&
+                          order.status == OrderStatus.received &&
+                          order.nearestReturnDate != null) ...[
+                        const SizedBox(height: 14),
+                        ReturnCountdownWidget(
+                          key: const ValueKey('order-details-return-countdown'),
+                          returnDate: order.nearestReturnDate!,
+                          isArchived: false,
+                          compact: false,
+                        ),
+                      ],
 
-                      // 2. Interactive Order Status Switcher Card
-                      KitabiCard(
-                        entranceDelay: const Duration(milliseconds: 50),
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Icon(
-                                  PhosphorIconsRegular.arrowsClockwise,
-                                  size: 18,
-                                  color: palette.espressoBrown,
+                      // Borrower-only Cancel Order Card (strictly before Owner approves)
+                      if (!isOwner && order.status == OrderStatus.preparing) ...[
+                        const SizedBox(height: 14),
+                        KitabiCard(
+                          entranceDelay: const Duration(milliseconds: 45),
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                l10n.ordersCancelPendingHint,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: palette.mutedSepia,
+                                  height: 1.4,
                                 ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    l10n.orderDetailsStatusSwitcherHeading,
-                                    style: theme.textTheme.titleMedium
-                                        ?.copyWith(
-                                      color: palette.deepInk,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                              ),
+                              const SizedBox(height: 12),
+                              OutlinedButton.icon(
+                                key: const ValueKey('order-details-cancel-btn'),
+                                onPressed: isUpdatingStatus
+                                    ? null
+                                    : () => _confirmAndCancelOrder(
+                                          context,
+                                          order: order!,
+                                        ),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: palette.error,
+                                  side: BorderSide(
+                                    color: palette.error.withValues(alpha: 0.45),
+                                  ),
+                                  backgroundColor: palette.errorSoft.withValues(
+                                    alpha: 0.45,
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 12,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
                                   ),
                                 ),
-                              ],
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              l10n.orderDetailsStatusSwitcherHint,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: palette.mutedSepia,
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-                            Row(
-                              children: [
-                                for (var i = 0;
-                                    i < OrderStatus.values.length;
-                                    i++) ...[
-                                  if (i > 0) const SizedBox(width: 8),
-                                  Expanded(
-                                    child: _StatusActionChip(
-                                      key: ValueKey(
-                                        'order-status-${OrderStatus.values[i].apiValue}',
+                                icon: isUpdatingStatus
+                                    ? SizedBox(
+                                        width: 16,
+                                        height: 16,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: palette.error,
+                                        ),
+                                      )
+                                    : const Icon(
+                                        PhosphorIconsRegular.xCircle,
+                                        size: 18,
                                       ),
-                                      status: OrderStatus.values[i],
-                                      selected: order.status ==
-                                          OrderStatus.values[i],
-                                      isLoading: isUpdatingStatus,
-                                      onTap: isUpdatingStatus
-                                          ? null
-                                          : () => _confirmAndUpdateStatus(
-                                                context,
-                                                order: order!,
-                                                targetStatus:
-                                                    OrderStatus.values[i],
-                                                isOwner: isOwner,
-                                              ),
-                                    ),
+                                label: Text(
+                                  l10n.ordersCancelBtn,
+                                  style: theme.textTheme.labelLarge?.copyWith(
+                                    color: palette.error,
+                                    fontWeight: FontWeight.w700,
                                   ),
-                                ],
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: palette.infoSoft,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: palette.info.withValues(alpha: 0.3),
                                 ),
                               ),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                            ],
+                          ),
+                        ),
+                      ],
+
+                      if (isOwner && !order.isRejected) ...[
+                        const SizedBox(height: 14),
+                        // Owner-only Interactive Order Status Switcher Card
+                        KitabiCard(
+                          entranceDelay: const Duration(milliseconds: 50),
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
                                 children: [
                                   Icon(
-                                    PhosphorIconsRegular.info,
-                                    size: 16,
-                                    color: palette.info,
+                                    PhosphorIconsRegular.arrowsClockwise,
+                                    size: 18,
+                                    color: palette.espressoBrown,
                                   ),
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
-                                      l10n.orderDetailsSentStockNotice,
-                                      style: theme.textTheme.bodySmall
+                                      l10n.orderDetailsStatusSwitcherHeading,
+                                      style: theme.textTheme.titleMedium
                                           ?.copyWith(
                                         color: palette.deepInk,
-                                        height: 1.35,
+                                        fontWeight: FontWeight.w700,
                                       ),
                                     ),
                                   ),
                                 ],
                               ),
-                            ),
-                          ],
+                              const SizedBox(height: 4),
+                              Text(
+                                l10n.orderDetailsStatusSwitcherHint,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: palette.mutedSepia,
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              Row(
+                                children: [
+                                  for (var i = 0;
+                                      i < OrderStatus.progressionSteps.length;
+                                      i++) ...[
+                                    if (i > 0) const SizedBox(width: 8),
+                                    Expanded(
+                                      child: _StatusActionChip(
+                                        key: ValueKey(
+                                          'order-status-${OrderStatus.progressionSteps[i].apiValue}',
+                                        ),
+                                        status: OrderStatus.progressionSteps[i],
+                                        selected: order.status ==
+                                            OrderStatus.progressionSteps[i],
+                                        isLoading: isUpdatingStatus,
+                                        onTap: isUpdatingStatus
+                                            ? null
+                                            : () => _confirmAndUpdateStatus(
+                                                  context,
+                                                  order: order!,
+                                                  targetStatus: OrderStatus
+                                                      .progressionSteps[i],
+                                                  isOwner: isOwner,
+                                                ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                              if (order.status != OrderStatus.received) ...[
+                                const SizedBox(height: 12),
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: OutlinedButton.icon(
+                                    key: const ValueKey(
+                                      'order-details-reject-btn',
+                                    ),
+                                    onPressed: isUpdatingStatus
+                                        ? null
+                                        : () => _confirmAndRejectOrder(
+                                              context,
+                                              order: order!,
+                                            ),
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: palette.error,
+                                      side: BorderSide(
+                                        color: palette.error.withValues(
+                                          alpha: 0.45,
+                                        ),
+                                      ),
+                                      backgroundColor: palette.errorSoft
+                                          .withValues(alpha: 0.45),
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 11,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(14),
+                                      ),
+                                    ),
+                                    icon: const Icon(
+                                      PhosphorIconsRegular.xCircle,
+                                      size: 18,
+                                    ),
+                                    label: Text(
+                                      l10n.ownerOrderRejectBtn,
+                                      style: theme.textTheme.labelLarge
+                                          ?.copyWith(
+                                        color: palette.error,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
                         ),
-                      ),
+                      ],
 
                       const SizedBox(height: 16),
                       Text(
@@ -662,92 +887,122 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                       for (var i = 0; i < order.items.length; i++) ...[
                         _OrderDetailBookCard(
                           item: order.items[i],
-                          isArchived: order.isArchived,
+                          showCountdown: order.status == OrderStatus.received,
                           index: i,
                         ),
                         const SizedBox(height: 10),
                       ],
 
                       const SizedBox(height: 6),
-                      KitabiCard(
-                        entranceDelay: const Duration(milliseconds: 140),
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.orderDetailsSummaryHeading,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                color: palette.deepInk,
-                                fontWeight: FontWeight.w700,
+                      if (isOwner)
+                        KitabiCard(
+                          entranceDelay: const Duration(milliseconds: 140),
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.orderDetailsSummaryHeading,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  color: palette.deepInk,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 12),
-                            _SummaryInfoRow(
-                              icon: PhosphorIconsRegular.mapPin,
-                              label: l10n.authLocationLabel,
-                              value: order.location,
-                            ),
-                            const SizedBox(height: 10),
-                            _SummaryInfoRow(
-                              icon: order.paymentMethod.icon,
-                              label: l10n.authPaymentLabel,
-                              value: order.hasTransactionReference
-                                  ? order.paymentMethod.localizedLabel(l10n)
-                                  : (order.paymentInfo.isNotEmpty
-                                        ? order.paymentInfo
-                                        : order.paymentMethod.localizedLabel(
-                                            l10n,
-                                          )),
-                            ),
-                            if (order.hasTransactionReference) ...[
+                              const SizedBox(height: 12),
+                              _SummaryInfoRow(
+                                icon: PhosphorIconsRegular.mapPin,
+                                label: l10n.authLocationLabel,
+                                value: order.location,
+                              ),
                               const SizedBox(height: 10),
-                              _TransactionReferenceBanner(
-                                key: const ValueKey(
-                                  'order-details-transaction-ref',
-                                ),
-                                reference: order.transactionReference!,
-                                onCopy: () {
-                                  Clipboard.setData(
-                                    ClipboardData(
-                                      text: order!.transactionReference!,
-                                    ),
-                                  );
-                                  _showSnackBar(
-                                    context,
-                                    message: l10n.shamCashRefCopiedToast,
-                                    icon: PhosphorIconsRegular.copy,
-                                    backgroundColor: palette.espressoBrown,
-                                  );
-                                },
+                              _SummaryInfoRow(
+                                icon: order.paymentMethod.icon,
+                                label: l10n.authPaymentLabel,
+                                value: order.hasTransactionReference
+                                    ? order.paymentMethod.localizedLabel(l10n)
+                                    : (order.paymentInfo.isNotEmpty
+                                          ? order.paymentInfo
+                                          : order.paymentMethod.localizedLabel(
+                                              l10n,
+                                            )),
                               ),
-                            ],
-                            const SizedBox(height: 12),
-                            Divider(color: palette.parchmentBorder),
-                            const SizedBox(height: 12),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    '${l10n.cartTotalBooksLabel}: ${order.totalBooksCount}',
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      color: palette.mutedSepia,
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                              if (order.hasTransactionReference) ...[
+                                const SizedBox(height: 10),
+                                _TransactionReferenceBanner(
+                                  key: const ValueKey(
+                                    'order-details-transaction-ref',
                                   ),
-                                ),
-                                Text(
-                                  l10n.formatPrice(order.totalPrice),
-                                  style: theme.textTheme.titleLarge?.copyWith(
-                                    color: palette.espressoBrown,
-                                    fontWeight: FontWeight.w800,
-                                  ),
+                                  reference: order.transactionReference!,
+                                  onCopy: () {
+                                    Clipboard.setData(
+                                      ClipboardData(
+                                        text: order!.transactionReference!,
+                                      ),
+                                    );
+                                    _showSnackBar(
+                                      context,
+                                      message: l10n.shamCashRefCopiedToast,
+                                      icon: PhosphorIconsRegular.copy,
+                                      backgroundColor: palette.espressoBrown,
+                                    );
+                                  },
                                 ),
                               ],
-                            ),
-                          ],
+                              const SizedBox(height: 12),
+                              Divider(color: palette.parchmentBorder),
+                              const SizedBox(height: 12),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      '${l10n.cartTotalBooksLabel}: ${order.totalBooksCount}',
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(
+                                        color: palette.mutedSepia,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    l10n.formatPrice(order.totalPrice),
+                                    style: theme.textTheme.titleLarge?.copyWith(
+                                      color: palette.espressoBrown,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        )
+                      else
+                        KitabiCard(
+                          entranceDelay: const Duration(milliseconds: 140),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  '${l10n.cartTotalBooksLabel}: ${order.totalBooksCount}',
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: palette.mutedSepia,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                l10n.formatPrice(order.totalPrice),
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  color: palette.espressoBrown,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ),
@@ -928,12 +1183,12 @@ class _StatusActionChip extends StatelessWidget {
 class _OrderDetailBookCard extends StatelessWidget {
   const _OrderDetailBookCard({
     required this.item,
-    required this.isArchived,
+    required this.showCountdown,
     required this.index,
   });
 
   final OrderItemModel item;
-  final bool isArchived;
+  final bool showCountdown;
   final int index;
 
   @override
@@ -947,14 +1202,8 @@ class _OrderDetailBookCard extends StatelessWidget {
       locale.languageCode,
     ).format(item.returnDate);
 
-    final (String countdownLabel, Color badgeColor, Color badgeBg) =
-        isArchived
-            ? (
-                l10n.orderDetailsReturnedLabel,
-                palette.success,
-                palette.successSoft,
-              )
-            : _resolveCountdown(item.daysFrom(), l10n, palette);
+    final (String countdownLabel, Color badgeColor, Color badgeBg)? countdown =
+        showCountdown ? _resolveCountdown(item.daysFrom(), l10n, palette) : null;
 
     return StaggeredListItem(
       index: index,
@@ -1063,24 +1312,25 @@ class _OrderDetailBookCard extends StatelessWidget {
                           ),
                         ],
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: badgeBg,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          countdownLabel,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: badgeColor,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 10.5,
+                      if (countdown != null)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: countdown.$3,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            countdown.$1,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: countdown.$2,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 10.5,
+                            ),
                           ),
                         ),
-                      ),
                     ],
                   ),
                 ],

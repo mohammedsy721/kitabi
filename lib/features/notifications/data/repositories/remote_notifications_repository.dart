@@ -23,9 +23,9 @@ class RemoteNotificationsRepository implements NotificationsRepository {
   }
 
   @override
-  Future<NotificationModel> markAsRead(int id) async {
+  Future<NotificationModel> markAsRead(String id) async {
     final response = await _dioClient.patch<dynamic>(
-      ApiEndpoints.markNotificationRead('$id'),
+      ApiEndpoints.markNotificationRead(id),
     );
     return NotificationModel.fromJson(
       extractData(response.data, fallbackKey: 'notification'),
@@ -42,7 +42,10 @@ class RemoteNotificationsRepository implements NotificationsRepository {
     required UserRole role,
     int? userId,
   }) async {
-    final list = await getNotifications(role: role, userId: userId);
-    return list.where((n) => !n.isRead).toList();
+    final response = await _dioClient.post<dynamic>(
+      ApiEndpoints.checkNotificationDeadlines,
+    );
+    final rawList = extractList(response.data, fallbackKey: 'notifications');
+    return rawList.map(NotificationModel.fromJson).toList();
   }
 }

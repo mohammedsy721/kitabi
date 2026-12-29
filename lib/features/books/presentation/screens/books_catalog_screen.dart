@@ -14,6 +14,8 @@ import '../../../favorites/presentation/cubit/favorites_cubit.dart';
 import '../../../favorites/presentation/cubit/favorites_state.dart';
 import '../../../notifications/presentation/widgets/notification_bell_button.dart';
 import '../../../orders/presentation/cubit/borrow_cart_cubit.dart';
+import '../../../wallet/presentation/widgets/customer_wallet_button.dart';
+import '../../../wallet/presentation/widgets/owner_wallet_button.dart';
 import '../../data/models/book_model.dart';
 import '../../data/models/category_model.dart';
 import '../cubit/books_cubit.dart';
@@ -175,11 +177,22 @@ class _BooksCatalogScreenState extends State<BooksCatalogScreen> {
                           ? l10n.catalogOwnerSubtitle
                           : l10n.catalogBorrowerSubtitle,
                       extraAction: isOwner
-                          ? null
-                          : _BasketBadgeButton(
-                              count: cartCount,
-                              tooltip: l10n.cartBasketTooltip,
-                              onTap: () => context.push(AppRoutes.cart),
+                          ? const OwnerWalletRequestsButton(
+                              key: ValueKey('owner-catalog-wallet-btn'),
+                            )
+                          : Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const CustomerWalletButton(
+                                  key: ValueKey('catalog-wallet-btn'),
+                                ),
+                                const SizedBox(width: 8),
+                                _BasketBadgeButton(
+                                  count: cartCount,
+                                  tooltip: l10n.cartBasketTooltip,
+                                  onTap: () => context.push(AppRoutes.cart),
+                                ),
+                              ],
                             ),
                     ),
                   ),

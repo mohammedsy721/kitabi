@@ -25,7 +25,7 @@ class InAppNotificationBanner extends StatefulWidget {
 
 class _InAppNotificationBannerState extends State<InAppNotificationBanner> {
   Timer? _autoDismissTimer;
-  int? _lastBannerId;
+  String? _lastBannerId;
 
   @override
   void dispose() {
@@ -33,7 +33,7 @@ class _InAppNotificationBannerState extends State<InAppNotificationBanner> {
     super.dispose();
   }
 
-  void _scheduleDismiss(NotificationsCubit cubit, int notificationId) {
+  void _scheduleDismiss(NotificationsCubit cubit, String notificationId) {
     if (_lastBannerId == notificationId) return;
     _lastBannerId = notificationId;
     _autoDismissTimer?.cancel();
@@ -69,9 +69,11 @@ class _InAppNotificationBannerState extends State<InAppNotificationBanner> {
         final accent = banner.isOverdue
             ? palette.error
             : (isUrgent ? palette.warning : palette.espressoBrown);
-        final icon = banner.type == NotificationType.newOrder
-            ? PhosphorIconsRegular.receipt
-            : PhosphorIconsRegular.clockCountdown;
+        final icon = banner.isWalletNotification
+            ? PhosphorIconsRegular.wallet
+            : (banner.type == NotificationType.newOrder
+                  ? PhosphorIconsRegular.receipt
+                  : PhosphorIconsRegular.clockCountdown);
 
         return SafeArea(
           bottom: false,
@@ -88,7 +90,13 @@ class _InAppNotificationBannerState extends State<InAppNotificationBanner> {
                   _autoDismissTimer?.cancel();
                   cubit.markAsRead(banner.id);
                   cubit.dismissBanner();
-                  if (banner.relatedOrderId != null) {
+                  if (banner.type == NotificationType.walletTopupRequest) {
+                    context.push(AppRoutes.ownerWalletRequests);
+                  } else if (banner.type ==
+                          NotificationType.walletTopupApproved ||
+                      banner.type == NotificationType.walletTopupRejected) {
+                    context.push(AppRoutes.wallet);
+                  } else if (banner.relatedOrderId != null) {
                     context.push(
                       AppRoutes.orderDetailPath(banner.relatedOrderId!),
                     );
