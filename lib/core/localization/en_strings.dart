@@ -335,7 +335,8 @@ const Map<String, String> enStrings = {
   'book_form_err_author_required': 'Please enter the author name.',
   'book_form_err_category_required': 'Please enter a category name.',
   'book_form_err_quantity_invalid': 'Enter a valid quantity (0 or more).',
-  'book_form_err_price_invalid': 'Enter a valid borrowing price (0 or more).',
+  'book_form_err_price_invalid':
+      'Please enter a borrowing price greater than 0.',
   'book_form_err_description_required': 'Please provide a short synopsis.',
   'book_form_err_cover_url_invalid':
       'Enter a valid http/https image URL or leave blank.',

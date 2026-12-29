@@ -1021,8 +1021,21 @@ void main() {
         await tester.tap(hourglassIconTile);
         await tester.pump();
 
-        // Update price in Syrian Pounds (ل.س)
+        // Default borrowing price starts at 0 (never 5000) and blocks submit until > 0
         final priceField = find.byKey(const ValueKey('book-form-price-field'));
+        final initialPriceWidget = tester.widget<KitabiTextField>(priceField);
+        expect(initialPriceWidget.controller?.text, equals('0'));
+
+        await tester.tap(find.byKey(const ValueKey('book-form-submit-btn')));
+        await tester.pump(const Duration(milliseconds: 250));
+        expect(poppedBook, isNull);
+        expect(find.text(arStrings['book_form_err_price_invalid']!), findsWidgets);
+        ScaffoldMessenger.of(
+          tester.element(find.byType(Scaffold).first),
+        ).clearSnackBars();
+        await tester.pump();
+
+        // Update price in Syrian Pounds (ل.س)
         await tester.ensureVisible(priceField);
         await tester.enterText(priceField, '7500');
         await tester.pump();

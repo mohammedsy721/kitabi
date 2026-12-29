@@ -331,7 +331,8 @@ const Map<String, String> arStrings = {
   'book_form_err_author_required': 'يرجى إدخال اسم المؤلف.',
   'book_form_err_category_required': 'يرجى كتابة اسم التصنيف.',
   'book_form_err_quantity_invalid': 'أدخل كمية صالحة (0 أو أكثر).',
-  'book_form_err_price_invalid': 'أدخل سعر استعارة صالحًا (0 أو أكثر).',
+  'book_form_err_price_invalid':
+      'يرجى إدخال سعر الاستعارة (يجب أن يكون أكبر من 0).',
   'book_form_err_description_required': 'يرجى كتابة نبذة مختصرة عن الكتاب.',
   'book_form_err_cover_url_invalid':
       'أدخل رابط صورة صحيحًا (http/https) أو اتركه فارغًا.',

@@ -76,7 +76,7 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
     _priceController = TextEditingController(
       text: _resolvedBook != null
           ? _formatEditablePrice(_resolvedBook!.price)
-          : '5000',
+          : '0',
     );
     _descriptionController = TextEditingController(
       text: _resolvedBook?.description ?? '',
@@ -318,6 +318,37 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
 
     final isValid = _formKey.currentState?.validate() ?? false;
     if (!isValid) {
+      final priceVal = double.tryParse(_normalizeDigits(_priceController.text));
+      if (priceVal == null || priceVal <= 0) {
+        final palette = formContext.kitabiColors;
+        ScaffoldMessenger.of(formContext)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              behavior: SnackBarBehavior.floating,
+              backgroundColor: palette.error,
+              content: Row(
+                children: [
+                  Icon(
+                    PhosphorIconsRegular.warningCircle,
+                    size: 18,
+                    color: palette.warmIvory,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.bookFormErrPriceInvalid,
+                      style: TextStyle(
+                        color: palette.warmIvory,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+      }
       return;
     }
 
@@ -753,7 +784,7 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
                                       final parsed = double.tryParse(
                                         _normalizeDigits(value ?? ''),
                                       );
-                                      if (parsed == null || parsed < 0) {
+                                      if (parsed == null || parsed <= 0) {
                                         return l10n.bookFormErrPriceInvalid;
                                       }
                                       return null;
