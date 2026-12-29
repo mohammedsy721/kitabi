@@ -14,7 +14,7 @@ import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/routing/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/kitabi_widgets.dart';
-import '../../../../core/widgets/library_map_widgets.dart';
+import '../../../../core/widgets/library_location_card.dart';
 import '../../../../core/widgets/sham_cash_widgets.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../favorites/presentation/cubit/favorites_cubit.dart';

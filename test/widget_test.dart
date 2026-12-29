@@ -16,7 +16,6 @@ import 'package:kitabi/core/network/dio_client.dart';
 import 'package:kitabi/core/routing/app_router.dart';
 import 'package:kitabi/core/theme/app_theme.dart';
 import 'package:kitabi/core/widgets/kitabi_widgets.dart';
-import 'package:kitabi/core/widgets/library_map_widgets.dart';
 import 'package:kitabi/features/auth/data/models/user_model.dart';
 import 'package:kitabi/features/auth/data/repositories/remote_auth_repository.dart';
 import 'package:kitabi/features/auth/presentation/cubit/auth_cubit.dart';
@@ -942,7 +941,6 @@ void main() {
         findsNothing,
       );
       expect(find.byKey(const ValueKey('register-pick-map-btn')), findsNothing);
-      expect(find.byType(LibraryMapPreviewCard), findsNothing);
 
       // Single Library Owner signs in and sees Wallet Requests icon beside Notifications.
       authCubit.login(phone: '0922222222', password: 'password123');
@@ -974,7 +972,6 @@ void main() {
         findsNothing,
       );
       expect(find.byKey(const ValueKey('profile-pick-map-btn')), findsNothing);
-      expect(find.byType(LibraryMapPreviewCard), findsNothing);
       expect(
         find.byKey(const ValueKey('profile-pick-shamcash-btn')),
         findsNothing,
@@ -992,7 +989,6 @@ void main() {
         find.byKey(const ValueKey('edit-profile-pick-shamcash-btn')),
         findsNothing,
       );
-      expect(find.byType(LibraryMapPreviewCard), findsNothing);
 
       final locationField = find.byKey(
         const ValueKey('edit-profile-location-field'),

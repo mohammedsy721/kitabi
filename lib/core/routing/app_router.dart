@@ -18,7 +18,6 @@ import '../../features/notifications/presentation/screens/notifications_screen.d
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../features/reports/presentation/screens/reports_screen.dart';
 import '../../features/shell/presentation/screens/main_shell_screen.dart';
-import '../../features/splash/presentation/pages/design_system_preview_page.dart';
 import '../../features/wallet/presentation/screens/owner_wallet_requests_screen.dart';
 import '../../features/wallet/presentation/screens/wallet_screen.dart';
 import 'page_transitions.dart';
@@ -31,7 +30,6 @@ abstract final class AppRoutes {
   static const String register = '/register';
   static const String forgotPassword = '/forgot-password';
   static const String home = '/home';
-  static const String designPreview = '/design-preview';
 
   // Book catalog, detail & owner book management routes
   static const String bookDetail = '/books/:id';
@@ -86,8 +84,7 @@ abstract final class AppRouter {
 
         // Allow Onboarding (and legacy /splash) to check session & present slides.
         if (location == AppRoutes.onboarding ||
-            location == AppRoutes.splash ||
-            location == AppRoutes.designPreview) {
+            location == AppRoutes.splash) {
           return null;
         }
 
@@ -278,15 +275,6 @@ abstract final class AppRouter {
             key: state.pageKey,
             name: state.name,
             child: const OwnerWalletRequestsScreen(),
-          ),
-        ),
-        GoRoute(
-          path: AppRoutes.designPreview,
-          name: 'designPreview',
-          pageBuilder: (context, state) => KitabiPageTransition<void>(
-            key: state.pageKey,
-            name: state.name,
-            child: const DesignSystemPreviewPage(),
           ),
         ),
       ],

@@ -31,7 +31,6 @@ import 'package:kitabi/features/books/presentation/cubit/books_cubit.dart';
 import 'package:kitabi/features/books/presentation/cubit/books_state.dart';
 import 'package:kitabi/features/books/presentation/screens/add_edit_book_screen.dart';
 import 'package:kitabi/features/books/presentation/screens/book_details_screen.dart';
-import 'package:kitabi/features/books/presentation/widgets/live_book_preview_card.dart';
 import 'package:kitabi/features/favorites/presentation/cubit/favorites_cubit.dart';
 import 'package:kitabi/features/orders/data/models/order_enums.dart';
 import 'package:kitabi/features/orders/data/repositories/remote_orders_repository.dart';
@@ -679,7 +678,6 @@ void main() {
         await tester.pump(const Duration(milliseconds: 450));
 
         expect(find.byType(AddEditBookScreen), findsOneWidget);
-        expect(find.byType(LiveBookPreviewCard), findsNothing);
 
         await tester.enterText(
           find.byKey(const ValueKey('book-form-title-field')),
@@ -865,7 +863,6 @@ void main() {
         await tester.pump(const Duration(milliseconds: 450));
         await tester.pump(const Duration(milliseconds: 450));
         expect(find.text(arStrings['book_form_add_title']!), findsOneWidget);
-        expect(find.byType(LiveBookPreviewCard), findsNothing);
         expect(
           find.text(arStrings['book_form_details_heading']!),
           findsOneWidget,
@@ -969,8 +966,7 @@ void main() {
 
         expect(find.byType(AddEditBookScreen), findsOneWidget);
 
-        // Live preview and cover URL field are both removed
-        expect(find.byType(LiveBookPreviewCard), findsNothing);
+        // Cover URL field is removed (image picker upload is used instead)
         expect(
           find.byKey(const ValueKey('book-form-cover-field')),
           findsNothing,
