@@ -1,3 +1,5 @@
+// عنصر اختيار تاريخ إرجاع الكتاب
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -6,8 +8,6 @@ import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 
-/// Tactile warm-paper selector tile for picking an individual book's return
-/// date (tomorrow up to 60 days ahead) inside the borrowing basket.
 class ReturnDatePickerTile extends StatelessWidget {
   const ReturnDatePickerTile({
     super.key,
@@ -101,9 +101,9 @@ class ReturnDatePickerTile extends StatelessWidget {
     final locale = Localizations.localeOf(context);
 
     final base = referenceDate ?? DateTime.now();
-    final formattedDate = DateFormat.yMMMd(locale.languageCode).format(
-      DateTime(returnDate.year, returnDate.month, returnDate.day),
-    );
+    final formattedDate = DateFormat.yMMMd(
+      locale.languageCode,
+    ).format(DateTime(returnDate.year, returnDate.month, returnDate.day));
     final durationDays = _daysUntilReturn(base);
 
     return Material(

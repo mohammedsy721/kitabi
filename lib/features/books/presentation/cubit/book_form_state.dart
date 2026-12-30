@@ -1,16 +1,11 @@
+// حالات نموذج الكتاب
+
 import 'package:equatable/equatable.dart';
 
 import '../../data/models/book_model.dart';
 
-/// Submission lifecycle states for adding, editing, or restocking a book.
-enum BookFormStatus {
-  initial,
-  submitting,
-  success,
-  error,
-}
+enum BookFormStatus { initial, submitting, success, error }
 
-/// Immutable state emitted by [BookFormCubit].
 class BookFormState extends Equatable {
   const BookFormState({
     this.status = BookFormStatus.initial,

@@ -1,14 +1,11 @@
+// حالات الإشعارات
+
 import 'package:equatable/equatable.dart';
 
 import '../../data/models/notification_model.dart';
 
-/// Filter segments for the Notifications screen.
-enum NotificationsFilter {
-  all,
-  unread,
-}
+enum NotificationsFilter { all, unread }
 
-/// States emitted by [NotificationsCubit].
 sealed class NotificationsState extends Equatable {
   const NotificationsState();
 

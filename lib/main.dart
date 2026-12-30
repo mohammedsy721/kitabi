@@ -1,3 +1,5 @@
+// نقطة الدخول الرئيسية وتهيئة التطبيق وإدارة الحالة
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -139,9 +141,7 @@ Future<void> main() async {
     localeProvider: () => localeCubit.state.languageCode,
   );
 
-  // Resolve initial route before runApp so:
-  // 1) First-time / unseen onboarding ALWAYS stays on OnboardingPage without jumping away.
-  // 2) Returning users who already completed onboarding go straight to Home or Login with zero flash.
+  // تحديد شاشة البداية حسب إكمال الترحيب وحالة الجلسة
   final prefs = await SharedPreferences.getInstance();
   final onboardingCompleted =
       prefs.getBool(AppConfig.onboardingCompletedStorageKey) ?? false;
@@ -182,9 +182,6 @@ Future<void> main() async {
   );
 }
 
-/// Root widget for **Kitabi (كتابي)** configuring bilingual localization,
-/// RTL/LTR layout directionality, Warm Paper theming, centralized repository
-/// switching, global `401` expiry handling, and GoRouter.
 class KitabiApp extends StatefulWidget {
   const KitabiApp({
     super.key,
@@ -501,16 +498,14 @@ class _KitabiAppState extends State<KitabiApp> {
     return false;
   }
 
+  // مزامنة بيانات جميع الحالات عند تسجيل الدخول أو الخروج
   void _syncSessionState(AuthState authState) {
     switch (authState) {
       case Authenticated(:final user):
         if (_booksCubit.state is BooksInitial) {
           _booksCubit.loadCatalog();
         }
-        _notificationsCubit.loadNotifications(
-          role: user.role,
-          userId: user.id,
-        );
+        _notificationsCubit.loadNotifications(role: user.role, userId: user.id);
         _reportsCubit.loadReport(role: user.role, userId: user.id);
         if (user.isBorrower) {
           _favoritesCubit.loadFavorites();
@@ -567,9 +562,7 @@ class _KitabiAppState extends State<KitabiApp> {
           BlocProvider<BooksCubit>.value(value: _booksCubit),
           BlocProvider<FavoritesCubit>.value(value: _favoritesCubit),
           BlocProvider<BorrowCartCubit>.value(value: _borrowCartCubit),
-          BlocProvider<BorrowerOrdersCubit>.value(
-            value: _borrowerOrdersCubit,
-          ),
+          BlocProvider<BorrowerOrdersCubit>.value(value: _borrowerOrdersCubit),
           BlocProvider<OwnerOrdersCubit>.value(value: _ownerOrdersCubit),
           BlocProvider<NotificationsCubit>.value(value: _notificationsCubit),
           BlocProvider<ReportsCubit>.value(value: _reportsCubit),

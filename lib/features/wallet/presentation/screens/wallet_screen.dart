@@ -1,3 +1,5 @@
+// شاشة المحفظة الإلكترونية للزبون
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -16,9 +18,6 @@ import '../../data/models/wallet_models.dart';
 import '../cubit/wallet_cubit.dart';
 import '../cubit/wallet_state.dart';
 
-/// Customer digital wallet screen featuring an espresso-leather balance card,
-/// transfer-based top-up submission sheet, top-up request status tracking (with
-/// rejection reasons), and financial transaction history.
 class WalletScreen extends StatefulWidget {
   const WalletScreen({super.key});
 
@@ -27,7 +26,7 @@ class WalletScreen extends StatefulWidget {
 }
 
 class _WalletScreenState extends State<WalletScreen> {
-  int _selectedTab = 0; // 0 = Top-up requests, 1 = Transactions
+  int _selectedTab = 0;
 
   @override
   void initState() {
@@ -145,7 +144,8 @@ class _WalletScreenState extends State<WalletScreen> {
               color: palette.espressoBrown,
               backgroundColor: palette.warmIvory,
               onRefresh: () => cubit.refreshWallet(),
-              child: (state is WalletInitial || state is WalletLoading) &&
+              child:
+                  (state is WalletInitial || state is WalletLoading) &&
                       summary == null
                   ? ListView(
                       padding: const EdgeInsets.all(16),
@@ -589,9 +589,9 @@ class _CustomerTopupRequestCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        DateFormat.yMMMd(locale.languageCode)
-                            .add_Hm()
-                            .format(request.createdAt),
+                        DateFormat.yMMMd(
+                          locale.languageCode,
+                        ).add_Hm().format(request.createdAt),
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: palette.mutedSepia,
                         ),
@@ -789,9 +789,9 @@ class _WalletTransactionCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    DateFormat.yMMMd(locale.languageCode)
-                        .add_Hm()
-                        .format(transaction.createdAt),
+                    DateFormat.yMMMd(
+                      locale.languageCode,
+                    ).add_Hm().format(transaction.createdAt),
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: palette.mutedSepia,
                       fontSize: 10.5,
@@ -868,7 +868,8 @@ class _WalletTopupBottomSheetState extends State<_WalletTopupBottomSheet> {
     final l10n = context.l10n;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final isSubmitting = context.select<WalletCubit, bool>(
-      (cubit) => cubit.state is WalletLoaded &&
+      (cubit) =>
+          cubit.state is WalletLoaded &&
           (cubit.state as WalletLoaded).isSubmitting,
     );
 
@@ -886,257 +887,256 @@ class _WalletTopupBottomSheetState extends State<_WalletTopupBottomSheet> {
           top: false,
           child: SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(20, 12, 20, 20 + bottomInset),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Center(
-                  child: Container(
-                    width: 42,
-                    height: 4.5,
-                    decoration: BoxDecoration(
-                      color: palette.parchmentBorder,
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Container(
-                      width: 38,
-                      height: 38,
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 42,
+                      height: 4.5,
                       decoration: BoxDecoration(
-                        color: palette.honeyGoldSoft,
-                        borderRadius: BorderRadius.circular(11),
+                        color: palette.parchmentBorder,
+                        borderRadius: BorderRadius.circular(99),
                       ),
-                      alignment: Alignment.center,
-                      child: Icon(
-                        PhosphorIconsRegular.wallet,
-                        size: 20,
-                        color: palette.espressoBrown,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        l10n.walletTopupSheetTitle,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: palette.deepInk,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: Icon(
-                        PhosphorIconsRegular.x,
-                        size: 18,
-                        color: palette.mutedSepia,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  l10n.walletTopupSheetSubtitle,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: palette.mutedSepia,
-                    height: 1.45,
-                  ),
-                ),
-                const SizedBox(height: 14),
-
-                // Owner transfer account details + Sham Cash QR
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: palette.softBeige.withValues(alpha: 0.6),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: palette.honeyGold.withValues(alpha: 0.5),
                     ),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                  const SizedBox(height: 14),
+                  Row(
                     children: [
-                      Text(
-                        l10n.walletOwnerAccountTitle,
-                        style: theme.textTheme.titleSmall?.copyWith(
+                      Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: palette.honeyGoldSoft,
+                          borderRadius: BorderRadius.circular(11),
+                        ),
+                        alignment: Alignment.center,
+                        child: Icon(
+                          PhosphorIconsRegular.wallet,
+                          size: 20,
                           color: palette.espressoBrown,
-                          fontWeight: FontWeight.w800,
                         ),
                       ),
-                      if (widget.summary.ownerName != null) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          widget.summary.ownerName!,
-                          style: theme.textTheme.bodyMedium?.copyWith(
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          l10n.walletTopupSheetTitle,
+                          style: theme.textTheme.titleLarge?.copyWith(
                             color: palette.deepInk,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
-                      ],
-                      if (widget.summary.ownerPhone != null) ...[
-                        const SizedBox(height: 4),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 2,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Icon(
-                              PhosphorIconsRegular.phone,
-                              size: 14,
-                              color: palette.mutedSepia,
-                            ),
-                            Text(
-                              '${l10n.walletOwnerPhoneLabel}:',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: palette.mutedSepia,
-                              ),
-                            ),
-                            Directionality(
-                              textDirection: TextDirection.ltr,
-                              child: Text(
-                                widget.summary.ownerPhone!,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: palette.espressoDark,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                      if (widget.summary.ownerPaymentInfo != null) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          widget.summary.ownerPaymentInfo!,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: palette.deepInk,
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 12),
-                      Text(
-                        l10n.shamCashCustomerCardTitle,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: palette.espressoBrown,
-                          fontWeight: FontWeight.w700,
-                        ),
                       ),
-                      const SizedBox(height: 8),
-                      ShamCashImageView(
-                        key: const ValueKey('wallet-owner-shamcash-image'),
-                        imagePath: AppConfig.ownerShamCashAssetPath,
-                        height: 230,
-                        viewerTitle: l10n.shamCashCustomerCardTitle,
-                      ),
-                      const SizedBox(height: 5),
-                      Text(
-                        l10n.shamCashCustomerTapZoom,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.labelSmall?.copyWith(
+                      IconButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: Icon(
+                          PhosphorIconsRegular.x,
+                          size: 18,
                           color: palette.mutedSepia,
                         ),
                       ),
                     ],
                   ),
-                ),
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.walletTopupSheetSubtitle,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: palette.mutedSepia,
+                      height: 1.45,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
 
-                const SizedBox(height: 14),
-                // Quick amount chips
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final preset in _quickAmounts)
-                      ActionChip(
-                        backgroundColor: palette.softBeige,
-                        side: BorderSide(color: palette.parchmentBorder),
-                        label: Text(
-                          l10n.formatPrice(preset.toDouble()),
-                          style: theme.textTheme.labelSmall?.copyWith(
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: palette.softBeige.withValues(alpha: 0.6),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: palette.honeyGold.withValues(alpha: 0.5),
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          l10n.walletOwnerAccountTitle,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: palette.espressoBrown,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        if (widget.summary.ownerName != null) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            widget.summary.ownerName!,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: palette.deepInk,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                        if (widget.summary.ownerPhone != null) ...[
+                          const SizedBox(height: 4),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 2,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Icon(
+                                PhosphorIconsRegular.phone,
+                                size: 14,
+                                color: palette.mutedSepia,
+                              ),
+                              Text(
+                                '${l10n.walletOwnerPhoneLabel}:',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: palette.mutedSepia,
+                                ),
+                              ),
+                              Directionality(
+                                textDirection: TextDirection.ltr,
+                                child: Text(
+                                  widget.summary.ownerPhone!,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: palette.espressoDark,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                        if (widget.summary.ownerPaymentInfo != null) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            widget.summary.ownerPaymentInfo!,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: palette.deepInk,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 12),
+                        Text(
+                          l10n.shamCashCustomerCardTitle,
+                          style: theme.textTheme.labelMedium?.copyWith(
                             color: palette.espressoBrown,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        onPressed: isSubmitting
-                            ? null
-                            : () => _amountController.text = '$preset',
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-
-                KitabiTextField(
-                  key: const ValueKey('wallet-amount-field'),
-                  controller: _amountController,
-                  labelText: l10n.walletAmountLabel,
-                  hintText: l10n.walletAmountHint,
-                  prefixIcon: PhosphorIconsRegular.currencyCircleDollar,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: false,
+                        const SizedBox(height: 8),
+                        ShamCashImageView(
+                          key: const ValueKey('wallet-owner-shamcash-image'),
+                          imagePath: AppConfig.ownerShamCashAssetPath,
+                          height: 230,
+                          viewerTitle: l10n.shamCashCustomerCardTitle,
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          l10n.shamCashCustomerTapZoom,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: palette.mutedSepia,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  textInputAction: TextInputAction.next,
-                  enabled: !isSubmitting,
-                  validator: (value) {
-                    final parsed = double.tryParse(
-                      (value ?? '').trim().replaceAll(',', ''),
-                    );
-                    if (parsed == null || parsed <= 0) {
-                      return l10n.walletAmountInvalid;
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 12),
 
-                KitabiTextField(
-                  key: const ValueKey('wallet-ref-field'),
-                  controller: _refController,
-                  labelText: l10n.walletTransferRefLabel,
-                  hintText: l10n.walletTransferRefHint,
-                  prefixIcon: PhosphorIconsRegular.hash,
-                  textInputAction: TextInputAction.next,
-                  enabled: !isSubmitting,
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return l10n.walletTransferRefRequired;
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 12),
+                  const SizedBox(height: 14),
 
-                KitabiTextField(
-                  key: const ValueKey('wallet-notes-field'),
-                  controller: _notesController,
-                  labelText: l10n.walletNotesLabel,
-                  hintText: l10n.walletNotesHint,
-                  prefixIcon: PhosphorIconsRegular.notePencil,
-                  textInputAction: TextInputAction.done,
-                  enabled: !isSubmitting,
-                  maxLines: 2,
-                ),
-                const SizedBox(height: 18),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final preset in _quickAmounts)
+                        ActionChip(
+                          backgroundColor: palette.softBeige,
+                          side: BorderSide(color: palette.parchmentBorder),
+                          label: Text(
+                            l10n.formatPrice(preset.toDouble()),
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: palette.espressoBrown,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          onPressed: isSubmitting
+                              ? null
+                              : () => _amountController.text = '$preset',
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
 
-                KitabiAnimatedButton(
-                  key: const ValueKey('wallet-submit-topup-btn'),
-                  label: l10n.walletSubmitTopupBtn,
-                  leadingIcon: PhosphorIconsRegular.paperPlaneTilt,
-                  expanded: true,
-                  isLoading: isSubmitting,
-                  onPressed: isSubmitting ? null : _submit,
-                ),
-              ],
+                  KitabiTextField(
+                    key: const ValueKey('wallet-amount-field'),
+                    controller: _amountController,
+                    labelText: l10n.walletAmountLabel,
+                    hintText: l10n.walletAmountHint,
+                    prefixIcon: PhosphorIconsRegular.currencyCircleDollar,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: false,
+                    ),
+                    textInputAction: TextInputAction.next,
+                    enabled: !isSubmitting,
+                    validator: (value) {
+                      final parsed = double.tryParse(
+                        (value ?? '').trim().replaceAll(',', ''),
+                      );
+                      if (parsed == null || parsed <= 0) {
+                        return l10n.walletAmountInvalid;
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 12),
+
+                  KitabiTextField(
+                    key: const ValueKey('wallet-ref-field'),
+                    controller: _refController,
+                    labelText: l10n.walletTransferRefLabel,
+                    hintText: l10n.walletTransferRefHint,
+                    prefixIcon: PhosphorIconsRegular.hash,
+                    textInputAction: TextInputAction.next,
+                    enabled: !isSubmitting,
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return l10n.walletTransferRefRequired;
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 12),
+
+                  KitabiTextField(
+                    key: const ValueKey('wallet-notes-field'),
+                    controller: _notesController,
+                    labelText: l10n.walletNotesLabel,
+                    hintText: l10n.walletNotesHint,
+                    prefixIcon: PhosphorIconsRegular.notePencil,
+                    textInputAction: TextInputAction.done,
+                    enabled: !isSubmitting,
+                    maxLines: 2,
+                  ),
+                  const SizedBox(height: 18),
+
+                  KitabiAnimatedButton(
+                    key: const ValueKey('wallet-submit-topup-btn'),
+                    label: l10n.walletSubmitTopupBtn,
+                    leadingIcon: PhosphorIconsRegular.paperPlaneTilt,
+                    expanded: true,
+                    isLoading: isSubmitting,
+                    onPressed: isSubmitting ? null : _submit,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       ),
-    ),
     );
   }
 }

@@ -1,3 +1,5 @@
+// شاشة تفاصيل الطلب للزبون والمالك
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -24,15 +26,8 @@ import '../widgets/payment_status_toggle.dart';
 import '../widgets/reject_order_dialog.dart';
 import '../widgets/return_countdown_widget.dart';
 
-/// Role-aware detailed view of a borrowing order showing status timeline,
-/// interactive status controls (`Preparing` -> `Sent` -> `Received`),
-/// individual book return dates, and (for Library Owners) Borrower info plus
-/// `unpaid`/`paid` payment settlement toggle.
 class OrderDetailsScreen extends StatefulWidget {
-  const OrderDetailsScreen({
-    super.key,
-    required this.orderId,
-  });
+  const OrderDetailsScreen({super.key, required this.orderId});
 
   final int orderId;
 
@@ -332,7 +327,8 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
               order != null &&
               borrowerState.updatingOrderId == order.id);
 
-    final isUpdatingPayment = isOwner &&
+    final isUpdatingPayment =
+        isOwner &&
         ownerState is OwnerOrdersLoaded &&
         order != null &&
         ownerState.updatingPaymentOrderId == order.id;
@@ -436,7 +432,6 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // 1. Timeline Header Card
                       KitabiCard(
                         padding: const EdgeInsets.all(16),
                         child: Column(
@@ -454,9 +449,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                         order.orderNumber,
                                         style: theme.textTheme.headlineSmall
                                             ?.copyWith(
-                                          color: palette.deepInk,
-                                          fontWeight: FontWeight.w800,
-                                        ),
+                                              color: palette.deepInk,
+                                              fontWeight: FontWeight.w800,
+                                            ),
                                       ),
                                       const SizedBox(height: 3),
                                       Text(
@@ -469,8 +464,8 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                               ),
                                         style: theme.textTheme.bodySmall
                                             ?.copyWith(
-                                          color: palette.mutedSepia,
-                                        ),
+                                              color: palette.mutedSepia,
+                                            ),
                                       ),
                                     ],
                                   ),
@@ -549,10 +544,10 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                         '${l10n.orderRejectionReasonLabel}: ${order.rejectionReason!}',
                                         style: theme.textTheme.bodySmall
                                             ?.copyWith(
-                                          color: palette.deepInk,
-                                          fontWeight: FontWeight.w600,
-                                          height: 1.4,
-                                        ),
+                                              color: palette.deepInk,
+                                              fontWeight: FontWeight.w600,
+                                              height: 1.4,
+                                            ),
                                       ),
                                     ),
                                   ],
@@ -565,7 +560,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
 
                       if (isOwner) ...[
                         const SizedBox(height: 14),
-                        // Owner-only Borrower Info Card
+
                         KitabiCard(
                           entranceDelay: const Duration(milliseconds: 35),
                           padding: const EdgeInsets.all(16),
@@ -585,9 +580,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                       l10n.orderDetailsBorrowerHeading,
                                       style: theme.textTheme.titleMedium
                                           ?.copyWith(
-                                        color: palette.deepInk,
-                                        fontWeight: FontWeight.w700,
-                                      ),
+                                            color: palette.deepInk,
+                                            fontWeight: FontWeight.w700,
+                                          ),
                                     ),
                                   ),
                                 ],
@@ -608,7 +603,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                           ),
                         ),
                         const SizedBox(height: 14),
-                        // Owner-only Payment Status Settlement Card
+
                         KitabiCard(
                           entranceDelay: const Duration(milliseconds: 45),
                           padding: const EdgeInsets.all(16),
@@ -628,9 +623,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                       l10n.orderDetailsPaymentToggleHeading,
                                       style: theme.textTheme.titleMedium
                                           ?.copyWith(
-                                        color: palette.deepInk,
-                                        fontWeight: FontWeight.w700,
-                                      ),
+                                            color: palette.deepInk,
+                                            fontWeight: FontWeight.w700,
+                                          ),
                                     ),
                                   ),
                                 ],
@@ -677,9 +672,6 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                         ),
                       ],
 
-                      // Borrower-only Live Book Return Countdown Card —
-                      // appears strictly after the Library Owner marks the
-                      // order as Received (`OrderStatus.received`).
                       if (!isOwner &&
                           order.status == OrderStatus.received &&
                           order.nearestReturnDate != null) ...[
@@ -692,8 +684,8 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                         ),
                       ],
 
-                      // Borrower-only Cancel Order Card (strictly before Owner approves)
-                      if (!isOwner && order.status == OrderStatus.preparing) ...[
+                      if (!isOwner &&
+                          order.status == OrderStatus.preparing) ...[
                         const SizedBox(height: 14),
                         KitabiCard(
                           entranceDelay: const Duration(milliseconds: 45),
@@ -714,13 +706,15 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                 onPressed: isUpdatingStatus
                                     ? null
                                     : () => _confirmAndCancelOrder(
-                                          context,
-                                          order: order!,
-                                        ),
+                                        context,
+                                        order: order!,
+                                      ),
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: palette.error,
                                   side: BorderSide(
-                                    color: palette.error.withValues(alpha: 0.45),
+                                    color: palette.error.withValues(
+                                      alpha: 0.45,
+                                    ),
                                   ),
                                   backgroundColor: palette.errorSoft.withValues(
                                     alpha: 0.45,
@@ -760,7 +754,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
 
                       if (isOwner && !order.isRejected) ...[
                         const SizedBox(height: 14),
-                        // Owner-only Interactive Order Status Switcher Card
+
                         KitabiCard(
                           entranceDelay: const Duration(milliseconds: 50),
                           padding: const EdgeInsets.all(16),
@@ -780,9 +774,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                       l10n.orderDetailsStatusSwitcherHeading,
                                       style: theme.textTheme.titleMedium
                                           ?.copyWith(
-                                        color: palette.deepInk,
-                                        fontWeight: FontWeight.w700,
-                                      ),
+                                            color: palette.deepInk,
+                                            fontWeight: FontWeight.w700,
+                                          ),
                                     ),
                                   ),
                                 ],
@@ -797,9 +791,11 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                               const SizedBox(height: 14),
                               Row(
                                 children: [
-                                  for (var i = 0;
-                                      i < OrderStatus.progressionSteps.length;
-                                      i++) ...[
+                                  for (
+                                    var i = 0;
+                                    i < OrderStatus.progressionSteps.length;
+                                    i++
+                                  ) ...[
                                     if (i > 0) const SizedBox(width: 8),
                                     Expanded(
                                       child: _StatusActionChip(
@@ -807,18 +803,19 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                           'order-status-${OrderStatus.progressionSteps[i].apiValue}',
                                         ),
                                         status: OrderStatus.progressionSteps[i],
-                                        selected: order.status ==
+                                        selected:
+                                            order.status ==
                                             OrderStatus.progressionSteps[i],
                                         isLoading: isUpdatingStatus,
                                         onTap: isUpdatingStatus
                                             ? null
                                             : () => _confirmAndUpdateStatus(
-                                                  context,
-                                                  order: order!,
-                                                  targetStatus: OrderStatus
-                                                      .progressionSteps[i],
-                                                  isOwner: isOwner,
-                                                ),
+                                                context,
+                                                order: order!,
+                                                targetStatus: OrderStatus
+                                                    .progressionSteps[i],
+                                                isOwner: isOwner,
+                                              ),
                                       ),
                                     ),
                                   ],
@@ -835,9 +832,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                     onPressed: isUpdatingStatus
                                         ? null
                                         : () => _confirmAndRejectOrder(
-                                              context,
-                                              order: order!,
-                                            ),
+                                            context,
+                                            order: order!,
+                                          ),
                                     style: OutlinedButton.styleFrom(
                                       foregroundColor: palette.error,
                                       side: BorderSide(
@@ -862,9 +859,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                       l10n.ownerOrderRejectBtn,
                                       style: theme.textTheme.labelLarge
                                           ?.copyWith(
-                                        color: palette.error,
-                                        fontWeight: FontWeight.w700,
-                                      ),
+                                            color: palette.error,
+                                            fontWeight: FontWeight.w700,
+                                          ),
                                     ),
                                   ),
                                 ),
@@ -958,9 +955,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                       '${l10n.cartTotalBooksLabel}: ${order.totalBooksCount}',
                                       style: theme.textTheme.bodyMedium
                                           ?.copyWith(
-                                        color: palette.mutedSepia,
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                            color: palette.mutedSepia,
+                                            fontWeight: FontWeight.w600,
+                                          ),
                                     ),
                                   ),
                                   Text(
@@ -1011,10 +1008,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     );
   }
 
-  Widget _buildLoadingOrNotFound(
-    BuildContext context,
-    bool isLoadingList,
-  ) {
+  Widget _buildLoadingOrNotFound(BuildContext context, bool isLoadingList) {
     final palette = context.kitabiColors;
     final theme = Theme.of(context);
     final l10n = context.l10n;
@@ -1203,7 +1197,9 @@ class _OrderDetailBookCard extends StatelessWidget {
     ).format(item.returnDate);
 
     final (String countdownLabel, Color badgeColor, Color badgeBg)? countdown =
-        showCountdown ? _resolveCountdown(item.daysFrom(), l10n, palette) : null;
+        showCountdown
+        ? _resolveCountdown(item.daysFrom(), l10n, palette)
+        : null;
 
     return StaggeredListItem(
       index: index,
@@ -1355,11 +1351,7 @@ class _OrderDetailBookCard extends StatelessWidget {
       );
     }
     if (days == 0) {
-      return (
-        l10n.orderDetailsDueToday,
-        palette.warning,
-        palette.warningSoft,
-      );
+      return (l10n.orderDetailsDueToday, palette.warning, palette.warningSoft);
     }
     return (
       l10n.orderDetailsOverdueDays(-days),
@@ -1437,9 +1429,7 @@ class _TransactionReferenceBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: palette.honeyGoldSoft.withValues(alpha: 0.72),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: palette.honeyGold.withValues(alpha: 0.55),
-        ),
+        border: Border.all(color: palette.honeyGold.withValues(alpha: 0.55)),
       ),
       child: Row(
         children: [

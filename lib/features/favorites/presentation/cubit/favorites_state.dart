@@ -1,8 +1,9 @@
+// حالات المفضلة
+
 import 'package:equatable/equatable.dart';
 
 import '../../../books/data/models/book_model.dart';
 
-/// States emitted by [FavoritesCubit].
 sealed class FavoritesState extends Equatable {
   const FavoritesState();
 
@@ -13,7 +14,6 @@ sealed class FavoritesState extends Equatable {
   List<Object?> get props => [favoriteIds, books];
 }
 
-/// Initial state before favorites are loaded for the active session.
 final class FavoritesInitial extends FavoritesState {
   const FavoritesInitial();
 
@@ -21,8 +21,6 @@ final class FavoritesInitial extends FavoritesState {
   List<Object?> get props => const <Object?>[];
 }
 
-/// Asynchronous favorites fetch in flight while optionally retaining cached
-/// [favoriteIds] and [books].
 final class FavoritesLoading extends FavoritesState {
   const FavoritesLoading({
     this.favoriteIds = const <int>{},
@@ -36,8 +34,6 @@ final class FavoritesLoading extends FavoritesState {
   final List<BookModel> books;
 }
 
-/// Loaded favorites shelf containing [favoriteIds], [books], and an optional
-/// transient [actionError] from a rolled-back toggle mutation.
 final class FavoritesLoaded extends FavoritesState {
   const FavoritesLoaded({
     required this.favoriteIds,
@@ -70,8 +66,6 @@ final class FavoritesLoaded extends FavoritesState {
   List<Object?> get props => [favoriteIds, books, actionError];
 }
 
-/// Failure state retaining the last known [favoriteIds] and [books] alongside
-/// a localized error [message].
 final class FavoritesError extends FavoritesState {
   const FavoritesError(
     this.message, {

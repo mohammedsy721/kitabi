@@ -1,3 +1,5 @@
+// بطاقة الطلب في شاشة الزبون
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -13,12 +15,6 @@ import '../../data/models/order_model.dart';
 import 'order_status_stepper.dart';
 import 'return_countdown_widget.dart';
 
-/// Warm parchment summary card representing a borrowing order in the Borrower's
-/// active list or archive.
-///
-/// Displays live status progress, book thumbnails, a live return countdown
-/// timer, total price, and a Cancel Order button ONLY before the Library Owner
-/// approves/dispatches the order (`status == OrderStatus.preparing`).
 class OrderCard extends StatelessWidget {
   const OrderCard({
     super.key,
@@ -61,7 +57,6 @@ class OrderCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header: order number, placed date, and status badge
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -123,11 +118,7 @@ class OrderCard extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        order.status.icon,
-                        size: 14,
-                        color: statusColor,
-                      ),
+                      Icon(order.status.icon, size: 14, color: statusColor),
                       const SizedBox(width: 5),
                       Text(
                         order.status.localizedLabel(l10n),
@@ -143,13 +134,10 @@ class OrderCard extends StatelessWidget {
             ),
 
             const SizedBox(height: 14),
-            OrderStatusStepper(
-              currentStatus: order.status,
-              compact: true,
-            ),
+            OrderStatusStepper(currentStatus: order.status, compact: true),
 
             const SizedBox(height: 14),
-            // Mini cover previews + concise item titles
+
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(

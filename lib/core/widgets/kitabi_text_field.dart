@@ -1,3 +1,5 @@
+// حقل الإدخال الموحد مع هزة الخطأ
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -7,8 +9,6 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
-/// Warm paper-styled text input with animated focus border/glow, floating label,
-/// optional password visibility toggle, and horizontal error shake animation.
 class KitabiTextField extends StatefulWidget {
   const KitabiTextField({
     super.key,
@@ -85,7 +85,8 @@ class _KitabiTextFieldState extends State<KitabiTextField>
     final newHasError =
         widget.errorText != null && widget.errorText!.isNotEmpty;
 
-    if (newHasError && (!oldHasError || oldWidget.errorText != widget.errorText)) {
+    if (newHasError &&
+        (!oldHasError || oldWidget.errorText != widget.errorText)) {
       _triggerShake();
     }
     if (oldWidget.obscureText != widget.obscureText) {
@@ -162,10 +163,7 @@ class _KitabiTextFieldState extends State<KitabiTextField>
         final offsetX = progress == 0
             ? 0.0
             : math.sin(progress * math.pi * 6) * 7.0 * (1.0 - progress);
-        return Transform.translate(
-          offset: Offset(offsetX, 0),
-          child: child,
-        );
+        return Transform.translate(offset: Offset(offsetX, 0), child: child);
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 220),
@@ -213,11 +211,7 @@ class _KitabiTextFieldState extends State<KitabiTextField>
             prefixIcon: widget.prefixIcon != null
                 ? AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
-                    child: Icon(
-                      widget.prefixIcon,
-                      size: 20,
-                      color: iconColor,
-                    ),
+                    child: Icon(widget.prefixIcon, size: 20, color: iconColor),
                   )
                 : null,
             suffixIcon: resolvedSuffix,

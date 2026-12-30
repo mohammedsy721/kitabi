@@ -1,3 +1,5 @@
+// مؤشر مراحل حالة الطلب
+
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -5,8 +7,6 @@ import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/models/order_enums.dart';
 
-/// Animated 3-step progression timeline for a borrowing order:
-/// [OrderStatus.preparing] -> [OrderStatus.sent] -> [OrderStatus.received].
 class OrderStatusStepper extends StatelessWidget {
   const OrderStatusStepper({
     super.key,
@@ -34,9 +34,7 @@ class OrderStatusStepper extends StatelessWidget {
         decoration: BoxDecoration(
           color: palette.errorSoft,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: palette.error.withValues(alpha: 0.35),
-          ),
+          border: Border.all(color: palette.error.withValues(alpha: 0.35)),
         ),
         child: Row(
           children: [
@@ -49,13 +47,14 @@ class OrderStatusStepper extends StatelessWidget {
             Expanded(
               child: Text(
                 l10n.orderRejectedBannerTitle,
-                style: (compact
-                        ? theme.textTheme.labelMedium
-                        : theme.textTheme.titleSmall)
-                    ?.copyWith(
-                  color: palette.error,
-                  fontWeight: FontWeight.w700,
-                ),
+                style:
+                    (compact
+                            ? theme.textTheme.labelMedium
+                            : theme.textTheme.titleSmall)
+                        ?.copyWith(
+                          color: palette.error,
+                          fontWeight: FontWeight.w700,
+                        ),
               ),
             ),
           ],
@@ -77,7 +76,8 @@ class OrderStatusStepper extends StatelessWidget {
             for (var i = 0; i < steps.length; i++) ...[
               _StepNode(
                 status: steps[i],
-                isCompleted: i < activeIndex ||
+                isCompleted:
+                    i < activeIndex ||
                     (currentStatus == OrderStatus.received && i == activeIndex),
                 isCurrent: i == activeIndex,
                 nodeSize: nodeSize,
@@ -116,19 +116,20 @@ class OrderStatusStepper extends StatelessWidget {
                     textAlign: i == 0
                         ? TextAlign.start
                         : (i == steps.length - 1
-                            ? TextAlign.end
-                            : TextAlign.center),
-                    style: (compact
-                            ? theme.textTheme.labelSmall
-                            : theme.textTheme.labelMedium)
-                        ?.copyWith(
-                      color: i <= activeIndex
-                          ? palette.deepInk
-                          : palette.mutedSepia,
-                      fontWeight: i == activeIndex
-                          ? FontWeight.w700
-                          : FontWeight.w500,
-                    ),
+                              ? TextAlign.end
+                              : TextAlign.center),
+                    style:
+                        (compact
+                                ? theme.textTheme.labelSmall
+                                : theme.textTheme.labelMedium)
+                            ?.copyWith(
+                              color: i <= activeIndex
+                                  ? palette.deepInk
+                                  : palette.mutedSepia,
+                              fontWeight: i == activeIndex
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                            ),
                   ),
                 ),
               ),
@@ -171,9 +172,7 @@ class _StepNode extends StatelessWidget {
         height: nodeSize,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: isReached
-              ? activeColor
-              : palette.warmIvory,
+          color: isReached ? activeColor : palette.warmIvory,
           border: Border.all(
             color: isReached ? activeColor : palette.parchmentBorder,
             width: isCurrent ? 2.2 : 1.4,

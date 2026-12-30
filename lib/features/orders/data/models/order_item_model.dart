@@ -1,9 +1,10 @@
+// نموذج عنصر الكتاب داخل الطلب
+
 import 'package:equatable/equatable.dart';
 
 import '../../../../core/config/app_config.dart';
 import '../../../../core/utils/json_parsers.dart';
 
-/// Immutable line item belonging to a borrowing cart or submitted [OrderModel].
 class OrderItemModel extends Equatable {
   const OrderItemModel({
     this.id,
@@ -25,13 +26,10 @@ class OrderItemModel extends Equatable {
   final double unitPrice;
   final DateTime returnDate;
 
-  /// Total borrowing fee for this line item.
   double get lineTotal => unitPrice * quantity;
 
-  /// Normalized cover URL joined with [AppConfig.serverBaseOrigin] if relative.
   String? get resolvedCoverUrl => AppConfig.resolveMediaUrl(bookCoverUrl);
 
-  /// Whole calendar days between [referenceNow] (or today) and [returnDate].
   int daysFrom([DateTime? referenceNow]) {
     final now = referenceNow ?? DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -39,7 +37,6 @@ class OrderItemModel extends Equatable {
     return due.difference(today).inDays;
   }
 
-  /// Formats [returnDate] as `YYYY-MM-DD` for Laravel API payloads.
   String get formattedReturnDateApi =>
       '${returnDate.year.toString().padLeft(4, '0')}-'
       '${returnDate.month.toString().padLeft(2, '0')}-'
@@ -47,9 +44,7 @@ class OrderItemModel extends Equatable {
 
   factory OrderItemModel.fromJson(Map<String, dynamic> json) {
     final rawBook = json['book'];
-    final bookMap = rawBook is Map
-        ? Map<String, dynamic>.from(rawBook)
-        : null;
+    final bookMap = rawBook is Map ? Map<String, dynamic>.from(rawBook) : null;
 
     final rawCover =
         (json['book_cover_url'] ??
@@ -100,7 +95,6 @@ class OrderItemModel extends Equatable {
     };
   }
 
-  /// Compact payload expected by `POST /api/orders`.
   Map<String, dynamic> toCreatePayload() {
     return <String, dynamic>{
       'book_id': bookId,

@@ -1,3 +1,5 @@
+// إدارة مراجعة طلبات شحن محافظ الزبائن
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/config/app_config.dart';
@@ -8,8 +10,6 @@ import '../../data/models/wallet_models.dart';
 import '../../data/repositories/wallet_repository.dart';
 import 'owner_wallet_state.dart';
 
-/// Manages Library Owner review, verification, approval, and rejection (with
-/// optional reason) of customer wallet top-up requests.
 class OwnerWalletCubit extends Cubit<OwnerWalletState> {
   OwnerWalletCubit({
     required WalletRepository walletRepository,

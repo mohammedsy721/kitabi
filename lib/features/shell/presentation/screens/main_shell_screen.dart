@@ -1,3 +1,5 @@
+// الحاوية الرئيسية وشريط التنقل السفلي
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kitabi/features/books/presentation/screens/books_catalog_screen.dart';
@@ -46,13 +48,8 @@ class _ShellTabSpec {
   final Widget page;
 }
 
-/// Role-based navigation shell rendering 4 tailored tabs for Borrower vs.
-/// Library Owner with a custom floating parchment bottom navigation bar.
 class MainShellScreen extends StatefulWidget {
-  const MainShellScreen({
-    super.key,
-    this.initialTabIndex = 0,
-  });
+  const MainShellScreen({super.key, this.initialTabIndex = 0});
 
   final int initialTabIndex;
 
@@ -125,10 +122,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
     if (user != null) {
       final notificationsCubit = context.read<NotificationsCubit>();
       if (notificationsCubit.state is NotificationsInitial) {
-        notificationsCubit.loadNotifications(
-          role: user.role,
-          userId: user.id,
-        );
+        notificationsCubit.loadNotifications(role: user.role, userId: user.id);
       }
     }
   }
@@ -146,17 +140,13 @@ class _MainShellScreenState extends State<MainShellScreen> {
           label: l10n.navOrders,
           icon: PhosphorIconsRegular.clipboardText,
           activeIcon: PhosphorIconsFill.clipboardText,
-          page: const OwnerOrdersScreen(
-            key: ValueKey('owner_orders_screen'),
-          ),
+          page: const OwnerOrdersScreen(key: ValueKey('owner_orders_screen')),
         ),
         _ShellTabSpec(
           label: l10n.navReports,
           icon: PhosphorIconsRegular.chartBar,
           activeIcon: PhosphorIconsFill.chartBar,
-          page: const ReportsScreen(
-            key: ValueKey('owner_reports'),
-          ),
+          page: const ReportsScreen(key: ValueKey('owner_reports')),
         ),
         _ShellTabSpec(
           label: l10n.navProfile,
@@ -358,10 +348,7 @@ class _NavBarItem extends StatelessWidget {
                 ? LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [
-                      palette.espressoBrown,
-                      palette.espressoDark,
-                    ],
+                    colors: [palette.espressoBrown, palette.espressoDark],
                   )
                 : null,
             color: isSelected ? null : Colors.transparent,

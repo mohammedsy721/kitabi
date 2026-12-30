@@ -1,3 +1,5 @@
+// شاشة الملف الشخصي وإعدادات اللغة
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -19,9 +21,6 @@ import '../../../wallet/presentation/widgets/customer_wallet_button.dart';
 import '../../../wallet/presentation/widgets/owner_wallet_button.dart';
 import '../widgets/edit_profile_sheet.dart';
 
-/// User profile & preferences screen featuring animated monogram header,
-/// role badge, plain-text library address (Owner only), wallet access,
-/// live AR/EN language toggle, and logout flow.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -89,7 +88,6 @@ class ProfileScreen extends StatelessWidget {
                 ).animate().fadeIn(duration: const Duration(milliseconds: 300)),
                 const SizedBox(height: 16),
 
-                // Rich Warm Parchment Header Card
                 KitabiCard(
                   padding: const EdgeInsets.all(20),
                   backgroundColor: palette.warmIvory,
@@ -103,10 +101,7 @@ class ProfileScreen extends StatelessWidget {
                           gradient: LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
-                            colors: [
-                              palette.honeyGoldSoft,
-                              palette.softBeige,
-                            ],
+                            colors: [palette.honeyGoldSoft, palette.softBeige],
                           ),
                           border: Border.all(
                             color: palette.honeyGold,
@@ -114,8 +109,7 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color:
-                                  palette.honeyGold.withValues(alpha: 0.24),
+                              color: palette.honeyGold.withValues(alpha: 0.24),
                               blurRadius: 16,
                               offset: const Offset(0, 6),
                             ),
@@ -154,14 +148,12 @@ class ProfileScreen extends StatelessWidget {
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
-                      )
-                          .animate()
-                          .scale(
-                            begin: const Offset(0.84, 0.84),
-                            end: const Offset(1, 1),
-                            duration: const Duration(milliseconds: 420),
-                            curve: Curves.easeOutBack,
-                          ),
+                      ).animate().scale(
+                        begin: const Offset(0.84, 0.84),
+                        end: const Offset(1, 1),
+                        duration: const Duration(milliseconds: 420),
+                        curve: Curves.easeOutBack,
+                      ),
                       const SizedBox(height: 14),
                       Text(
                         user.name,
@@ -172,7 +164,6 @@ class ProfileScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
 
-                      // Animated Role Badge
                       AnimatedContainer(
                         duration: const Duration(milliseconds: 240),
                         padding: const EdgeInsets.symmetric(
@@ -215,9 +206,9 @@ class ProfileScreen extends StatelessWidget {
                           ],
                         ),
                       ).animate().fadeIn(
-                            delay: const Duration(milliseconds: 120),
-                            duration: const Duration(milliseconds: 350),
-                          ),
+                        delay: const Duration(milliseconds: 120),
+                        duration: const Duration(milliseconds: 350),
+                      ),
                       const SizedBox(height: 10),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -250,10 +241,8 @@ class ProfileScreen extends StatelessWidget {
                           isLoading: isUpdating,
                           onPressed: isUpdating
                               ? null
-                              : () => EditProfileSheet.show(
-                                    context,
-                                    user: user,
-                                  ),
+                              : () =>
+                                    EditProfileSheet.show(context, user: user),
                         ),
                       ],
                     ],
@@ -261,8 +250,6 @@ class ProfileScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 18),
 
-                // Owner-only Library Address Section (typed plain text only —
-                // no map picker and no Sham Cash image upload)
                 if (isOwner) ...[
                   _ProfileSectionLabel(title: l10n.profileSectionDetails),
                   const SizedBox(height: 10),
@@ -275,7 +262,8 @@ class ProfileScreen extends StatelessWidget {
                           _ProfileInfoTile(
                             icon: PhosphorIconsRegular.mapPin,
                             label: l10n.authLibraryAddressOptionalLabel,
-                            value: (user.location != null &&
+                            value:
+                                (user.location != null &&
                                     user.location!.trim().isNotEmpty)
                                 ? user.location!
                                 : l10n.commonNotProvided,
@@ -290,9 +278,9 @@ class ProfileScreen extends StatelessWidget {
                             onPressed: isUpdating
                                 ? null
                                 : () => EditProfileSheet.show(
-                                      context,
-                                      user: user,
-                                    ),
+                                    context,
+                                    user: user,
+                                  ),
                           ),
                         ],
                       ),
@@ -301,7 +289,6 @@ class ProfileScreen extends StatelessWidget {
                   const SizedBox(height: 18),
                 ],
 
-                // Preferences Section
                 _ProfileSectionLabel(title: l10n.profileSectionPreferences),
                 const SizedBox(height: 10),
                 StaggeredListItem(
@@ -435,23 +422,25 @@ class ProfileScreen extends StatelessWidget {
                   const SizedBox(height: 22),
                 ],
 
-                // Prominent Logout Button
                 StaggeredListItem(
                   index: isOwner ? 4 : 5,
                   child: Material(
                     color: palette.errorSoft,
-                    borderRadius:
-                        BorderRadius.circular(KitabiTheme.controlRadius),
+                    borderRadius: BorderRadius.circular(
+                      KitabiTheme.controlRadius,
+                    ),
                     child: InkWell(
                       onTap: isUpdating ? null : () => _confirmLogout(context),
-                      borderRadius:
-                          BorderRadius.circular(KitabiTheme.controlRadius),
+                      borderRadius: BorderRadius.circular(
+                        KitabiTheme.controlRadius,
+                      ),
                       child: Container(
                         height: 52,
                         padding: const EdgeInsets.symmetric(horizontal: 20),
                         decoration: BoxDecoration(
-                          borderRadius:
-                              BorderRadius.circular(KitabiTheme.controlRadius),
+                          borderRadius: BorderRadius.circular(
+                            KitabiTheme.controlRadius,
+                          ),
                           border: Border.all(
                             color: palette.error.withValues(alpha: 0.45),
                             width: 1.2,
@@ -563,83 +552,83 @@ class _LogoutConfirmationDialog extends StatelessWidget {
     final l10n = context.l10n;
 
     return Dialog(
-      backgroundColor: palette.warmIvory,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(KitabiTheme.cardRadius),
-        side: BorderSide(color: palette.parchmentBorder, width: 1.2),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(22),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: palette.errorSoft,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: palette.error.withValues(alpha: 0.35),
-                ),
-              ),
-              alignment: Alignment.center,
-              child: Icon(
-                PhosphorIconsRegular.signOut,
-                size: 26,
-                color: palette.error,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              l10n.profileLogoutConfirmTitle,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                color: palette.espressoBrown,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.profileLogoutConfirmBody,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: palette.mutedSepia,
-              ),
-            ),
-            const SizedBox(height: 22),
-            Row(
+          backgroundColor: palette.warmIvory,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(KitabiTheme.cardRadius),
+            side: BorderSide(color: palette.parchmentBorder, width: 1.2),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(22),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Expanded(
-                  child: KitabiAnimatedButton(
-                    label: l10n.commonCancel,
-                    variant: KitabiButtonVariant.secondary,
-                    enableShimmer: false,
-                    onPressed: () => Navigator.of(context).pop(false),
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: palette.errorSoft,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: palette.error.withValues(alpha: 0.35),
+                    ),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    PhosphorIconsRegular.signOut,
+                    size: 26,
+                    color: palette.error,
                   ),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: palette.error,
-                      foregroundColor: palette.warmIvory,
-                    ),
-                    onPressed: () => Navigator.of(context).pop(true),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        l10n.profileLogoutConfirmAction,
-                        maxLines: 1,
+                const SizedBox(height: 16),
+                Text(
+                  l10n.profileLogoutConfirmTitle,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: palette.espressoBrown,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.profileLogoutConfirmBody,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: palette.mutedSepia,
+                  ),
+                ),
+                const SizedBox(height: 22),
+                Row(
+                  children: [
+                    Expanded(
+                      child: KitabiAnimatedButton(
+                        label: l10n.commonCancel,
+                        variant: KitabiButtonVariant.secondary,
+                        enableShimmer: false,
+                        onPressed: () => Navigator.of(context).pop(false),
                       ),
                     ),
-                  ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: palette.error,
+                          foregroundColor: palette.warmIvory,
+                        ),
+                        onPressed: () => Navigator.of(context).pop(true),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            l10n.profileLogoutConfirmAction,
+                            maxLines: 1,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
-        ),
-      ),
-    )
+          ),
+        )
         .animate()
         .fadeIn(duration: const Duration(milliseconds: 200))
         .scale(

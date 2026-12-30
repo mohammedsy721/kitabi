@@ -1,3 +1,5 @@
+// شاشة إنشاء حساب زبون والتحقق من OTP
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -17,12 +19,6 @@ import '../widgets/otp_success_celebration.dart';
 import '../widgets/paper_page_otp_field.dart';
 import 'login_screen.dart';
 
-/// Calm, Laravel-ready 2-step registration screen exclusively for new
-/// **Customers (Borrowers)**:
-/// 1. Enter full name, mobile number, password, and confirmation (`POST /api/register/send-otp`)
-/// 2. Verify 6-digit OTP inside artisanal paper-page cells (`POST /api/register/verify-otp`),
-///    play the book-seal verification celebration, and navigate cleanly to
-///    [LoginScreen] with a confirmation banner and pre-filled mobile number.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -93,10 +89,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     final normalizedPhone = normalizeOtpDigits(_phoneController.text.trim());
     final sent = await blocContext.read<RegisterCubit>().sendRegistrationOtp(
-          name: _nameController.text.trim(),
-          phone: normalizedPhone,
-          password: _passwordController.text,
-        );
+      name: _nameController.text.trim(),
+      phone: normalizedPhone,
+      password: _passwordController.text,
+    );
     if (sent && mounted) {
       _otpController.clear();
       setState(() => _localOtpError = null);
@@ -222,7 +218,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            // Minimal top row: calm back button & centered crest.
                             Row(
                               children: [
                                 AuthCalmIconButton(
@@ -237,12 +232,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 const SizedBox(width: 40),
                               ],
                             ).animate().fadeIn(
-                                  duration: const Duration(milliseconds: 300),
-                                ),
+                              duration: const Duration(milliseconds: 300),
+                            ),
 
                             const SizedBox(height: 16),
 
-                            // 2-step editorial progress bar
                             _RegisterStepBar(
                               currentStep: state.step,
                               isCompleted: state.isOtpVerified,
@@ -250,7 +244,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                             const SizedBox(height: 18),
 
-                            // Serene centered title & subtitle.
                             AnimatedSwitcher(
                               duration: const Duration(milliseconds: 220),
                               child: Column(
@@ -261,9 +254,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     textAlign: TextAlign.center,
                                     style: theme.textTheme.headlineMedium
                                         ?.copyWith(
-                                      color: palette.espressoBrown,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                                          color: palette.espressoBrown,
+                                          fontWeight: FontWeight.w700,
+                                        ),
                                   ),
                                   const SizedBox(height: 6),
                                   Padding(
@@ -275,9 +268,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                       textAlign: TextAlign.center,
                                       style: theme.textTheme.bodyMedium
                                           ?.copyWith(
-                                        color: palette.mutedSepia,
-                                        height: 1.55,
-                                      ),
+                                            color: palette.mutedSepia,
+                                            height: 1.55,
+                                          ),
                                     ),
                                   ),
                                 ],
@@ -286,8 +279,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                             const SizedBox(height: 22),
 
-                            // Clean Cotton-Paper Sheet transitioning between Details,
-                            // Paper-Page OTP, and Book-Seal Celebration.
                             AuthCalmSheet(
                               child: AnimatedSwitcher(
                                 duration: const Duration(milliseconds: 260),
@@ -318,18 +309,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                             const SizedBox(height: 24),
 
-                            // Quiet Footer Switch to Login.
                             AuthCalmFooterPrompt(
-                              prompt: l10n.authHaveAccountPrompt,
-                              actionLabel: l10n.authLoginCta,
-                              onTap: () {
-                                if (blocContext.canPop()) {
-                                  blocContext.pop();
-                                } else {
-                                  blocContext.go(AppRoutes.login);
-                                }
-                              },
-                            )
+                                  prompt: l10n.authHaveAccountPrompt,
+                                  actionLabel: l10n.authLoginCta,
+                                  onTap: () {
+                                    if (blocContext.canPop()) {
+                                      blocContext.pop();
+                                    } else {
+                                      blocContext.go(AppRoutes.login);
+                                    }
+                                  },
+                                )
                                 .animate(
                                   delay: const Duration(milliseconds: 180),
                                 )
@@ -372,7 +362,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
             const SizedBox(height: 18),
           ],
 
-          // Full Name.
           KitabiTextField(
             key: const ValueKey('register-name-field'),
             controller: _nameController,
@@ -391,7 +380,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
           const SizedBox(height: 15),
 
-          // Mobile Number.
           KitabiTextField(
             key: const ValueKey('register-phone-field'),
             controller: _phoneController,
@@ -421,7 +409,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
           const SizedBox(height: 15),
 
-          // Password + Minimal Strength Hairline.
           KitabiTextField(
             key: const ValueKey('register-password-field'),
             controller: _passwordController,
@@ -445,7 +432,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
           AuthPasswordStrengthMeter(password: _passwordController.text),
           const SizedBox(height: 15),
 
-          // Confirm Password + Quiet Match Hint.
           KitabiTextField(
             key: const ValueKey('register-confirm-password-field'),
             controller: _confirmPasswordController,
@@ -519,7 +505,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
           const SizedBox(height: 14),
         ],
 
-        // 6 artisanal folded paper-page OTP cells (code is delivered strictly on backend)
         PaperPageOtpField(
           fieldKey: const ValueKey('register-otp-field'),
           controller: _otpController,
@@ -560,7 +545,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
         const SizedBox(height: 14),
 
-        // Resend countdown / action & Edit Details button
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,

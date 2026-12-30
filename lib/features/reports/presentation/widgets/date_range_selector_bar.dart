@@ -1,3 +1,5 @@
+// شريط اختيار الفترة الزمنية للتقارير
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -6,9 +8,6 @@ import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/models/report_models.dart';
 
-/// Horizontal date-preset selector (`7 Days`, `30 Days`, `3 Months`,
-/// `This Year`, `Custom`) with warm parchment `showDateRangePicker` dialog and
-/// active formatted date-window indicator.
 class DateRangeSelectorBar extends StatelessWidget {
   const DateRangeSelectorBar({
     super.key,
@@ -217,7 +216,9 @@ class _PresetPill extends StatelessWidget {
                 Icon(
                   icon,
                   size: 14,
-                  color: selected ? palette.honeyGoldLight : palette.espressoBrown,
+                  color: selected
+                      ? palette.honeyGoldLight
+                      : palette.espressoBrown,
                 ),
                 const SizedBox(width: 5),
               ],

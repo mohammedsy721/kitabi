@@ -1,3 +1,5 @@
+// شاشة التقارير والإحصاءات
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -20,8 +22,6 @@ import '../widgets/orders_books_bar_chart.dart';
 import '../widgets/status_donut_chart.dart';
 import '../widgets/top_borrowed_breakdown_card.dart';
 
-/// Interactive Analytics & Borrowing Reports screen supporting both Library
-/// Owner (`Tab #3` in shell) and Borrower (`/reports` personal stats).
 class ReportsScreen extends StatefulWidget {
   const ReportsScreen({
     super.key,
@@ -31,7 +31,6 @@ class ReportsScreen extends StatefulWidget {
 
   final bool showBackButton;
 
-  /// Optional test hook replacing native share sheet export.
   final Future<void> Function(LibraryReportSummary summary)?
   onExportPdfOverride;
 
@@ -98,6 +97,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       }
     }
   }
+
   @override
   void initState() {
     super.initState();
@@ -168,9 +168,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
                                             : l10n.reportsBorrowerTitle,
                                         style: theme.textTheme.headlineSmall
                                             ?.copyWith(
-                                          color: palette.deepInk,
-                                          fontWeight: FontWeight.w800,
-                                        ),
+                                              color: palette.deepInk,
+                                              fontWeight: FontWeight.w800,
+                                            ),
                                       ),
                                       const SizedBox(height: 3),
                                       Text(
@@ -179,8 +179,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
                                             : l10n.reportsBorrowerSubtitle,
                                         style: theme.textTheme.bodyMedium
                                             ?.copyWith(
-                                          color: palette.mutedSepia,
-                                        ),
+                                              color: palette.mutedSepia,
+                                            ),
                                       ),
                                     ],
                                   ),
@@ -235,10 +235,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
                               onPressed: _isExportingPdf
                                   ? null
                                   : () => _exportReportPdf(
-                                        summary,
-                                        libraryName:
-                                            user?.name ?? l10n.appNameDual,
-                                      ),
+                                      summary,
+                                      libraryName:
+                                          user?.name ?? l10n.appNameDual,
+                                    ),
                             ),
                           ],
                           const SizedBox(height: 16),
@@ -283,10 +283,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
                           padding: const EdgeInsets.fromLTRB(24, 8, 24, 110),
                           child: KitabiErrorView(
                             message: state.message,
-                            onRetry: () => cubit.loadReport(
-                              role: role,
-                              userId: user?.id,
-                            ),
+                            onRetry: () =>
+                                cubit.loadReport(role: role, userId: user?.id),
                           ),
                         ),
                       ),
@@ -301,7 +299,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       ),
                       sliver: SliverList.list(
                         children: [
-                          // 2x2 Animated KPI Grid
                           Row(
                             children: [
                               Expanded(

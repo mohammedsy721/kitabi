@@ -1,3 +1,5 @@
+// المخطط العمودي للطلبات والكتب
+
 import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
@@ -9,13 +11,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/kitabi_widgets.dart';
 import '../../data/models/report_models.dart';
 
-/// Interactive grouped [BarChart] comparing Orders Count (`Espresso`) vs.
-/// Borrowed Books Count (`Honey Gold`) across the active date range.
 class OrdersBooksBarChart extends StatelessWidget {
-  const OrdersBooksBarChart({
-    super.key,
-    required this.points,
-  });
+  const OrdersBooksBarChart({super.key, required this.points});
 
   final List<TimeSeriesPoint> points;
 
@@ -27,7 +24,10 @@ class OrdersBooksBarChart extends StatelessWidget {
 
     var maxCount = 0;
     for (final p in points) {
-      maxCount = math.max(maxCount, math.max(p.ordersCount, p.borrowedBooksCount));
+      maxCount = math.max(
+        maxCount,
+        math.max(p.ordersCount, p.borrowedBooksCount),
+      );
     }
     final maxY = math.max(4.0, (maxCount * 1.25).ceilToDouble());
     final interval = math.max(1.0, (maxY / 4).ceilToDouble());
@@ -228,10 +228,7 @@ class OrdersBooksBarChart extends StatelessWidget {
 }
 
 class _ChartLegendDot extends StatelessWidget {
-  const _ChartLegendDot({
-    required this.color,
-    required this.label,
-  });
+  const _ChartLegendDot({required this.color, required this.label});
 
   final Color color;
   final String label;

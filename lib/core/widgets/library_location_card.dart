@@ -1,10 +1,11 @@
+// بطاقة عرض اسم وعنوان المكتبة
+
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../localization/app_localizations.dart';
 import '../theme/app_colors.dart';
 
-/// Displays the library name and plain-text address fetched from the backend.
 class LibraryLocationCard extends StatelessWidget {
   const LibraryLocationCard({
     super.key,
@@ -26,8 +27,8 @@ class LibraryLocationCard extends StatelessWidget {
         : l10n.appName;
     final displayAddress =
         (libraryAddress != null && libraryAddress!.trim().isNotEmpty)
-            ? libraryAddress!.trim()
-            : null;
+        ? libraryAddress!.trim()
+        : null;
 
     return Container(
       padding: const EdgeInsets.all(16),

@@ -1,3 +1,5 @@
+// مستودع التقارير المرتبط بالباك اند
+
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_response.dart';
 import '../../../../core/network/dio_client.dart';
@@ -5,7 +7,6 @@ import '../../../auth/data/models/user_model.dart';
 import '../models/report_models.dart';
 import 'reports_repository.dart';
 
-/// Production Laravel Sanctum REST API implementation of [ReportsRepository].
 class RemoteReportsRepository implements ReportsRepository {
   RemoteReportsRepository({required DioClient dioClient})
     : _dioClient = dioClient;

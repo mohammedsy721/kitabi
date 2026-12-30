@@ -1,3 +1,5 @@
+// بطاقة عرض الإشعار الفردي
+
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -6,8 +8,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/kitabi_widgets.dart';
 import '../../data/models/notification_model.dart';
 
-/// Warm-paper notification tile supporting RTL/LTR unread accent borders,
-/// urgency coloring, relative timestamps, and swipe-to-mark-read.
 class NotificationTile extends StatelessWidget {
   const NotificationTile({
     super.key,
@@ -50,7 +50,6 @@ class NotificationTile extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // RTL/LTR-aware unread accent bar
               AnimatedContainer(
                 duration: const Duration(milliseconds: 220),
                 width: isUnread ? 4.5 : 0,
@@ -113,11 +112,12 @@ class NotificationTile extends StatelessWidget {
                                     ),
                                     child: Text(
                                       badgeText,
-                                      style: theme.textTheme.labelSmall?.copyWith(
-                                        color: accentColor,
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 10,
-                                      ),
+                                      style: theme.textTheme.labelSmall
+                                          ?.copyWith(
+                                            color: accentColor,
+                                            fontWeight: FontWeight.w800,
+                                            fontSize: 10,
+                                          ),
                                     ),
                                   ),
                                 ],
@@ -183,9 +183,7 @@ class NotificationTile extends StatelessWidget {
           decoration: BoxDecoration(
             color: palette.successSoft,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: palette.success.withValues(alpha: 0.4),
-            ),
+            border: Border.all(color: palette.success.withValues(alpha: 0.4)),
           ),
           alignment: AlignmentDirectional.centerEnd,
           padding: const EdgeInsetsDirectional.only(end: 20),

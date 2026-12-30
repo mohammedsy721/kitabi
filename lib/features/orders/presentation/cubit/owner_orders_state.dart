@@ -1,9 +1,10 @@
+// حالات طلبات صاحب المكتبة
+
 import 'package:equatable/equatable.dart';
 
 import '../../data/models/order_enums.dart';
 import '../../data/models/order_model.dart';
 
-/// States emitted by [OwnerOrdersCubit].
 sealed class OwnerOrdersState extends Equatable {
   const OwnerOrdersState();
 

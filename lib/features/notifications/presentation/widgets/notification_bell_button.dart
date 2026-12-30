@@ -1,3 +1,5 @@
+// زر جرس الإشعارات مع شارة العداد
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,14 +11,8 @@ import '../../../../core/routing/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../cubit/notifications_cubit.dart';
 
-/// Live notification bell button displaying an animated Crimson/Gold badge
-/// with [NotificationsCubit.unreadCount] and a gentle ring shake when unread
-/// notifications are present.
 class NotificationBellButton extends StatelessWidget {
-  const NotificationBellButton({
-    super.key,
-    this.onTap,
-  });
+  const NotificationBellButton({super.key, this.onTap});
 
   final VoidCallback? onTap;
 
@@ -73,11 +69,7 @@ class NotificationBellButton extends StatelessWidget {
               key: const ValueKey('notification-bell-btn'),
               onTap: onTap ?? () => context.push(AppRoutes.notifications),
               customBorder: const CircleBorder(),
-              child: SizedBox(
-                width: 40,
-                height: 40,
-                child: bellIcon,
-              ),
+              child: SizedBox(width: 40, height: 40, child: bellIcon),
             ),
           ),
           if (unreadCount > 0)
@@ -105,10 +97,7 @@ class NotificationBellButton extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: badgeColor,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: palette.warmIvory,
-                        width: 1.4,
-                      ),
+                      border: Border.all(color: palette.warmIvory, width: 1.4),
                     ),
                     alignment: Alignment.center,
                     child: Text(

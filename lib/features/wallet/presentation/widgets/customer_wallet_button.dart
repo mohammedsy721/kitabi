@@ -1,3 +1,5 @@
+// أيقونة المحفظة في الشريط العلوي للزبون
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -6,7 +8,6 @@ import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/routing/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 
-/// Top-bar shortcut icon button opening the Customer's digital wallet screen.
 class CustomerWalletButton extends StatelessWidget {
   const CustomerWalletButton({super.key});
 

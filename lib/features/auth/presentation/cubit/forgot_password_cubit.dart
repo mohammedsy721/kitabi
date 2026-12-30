@@ -1,3 +1,5 @@
+// إدارة خطوات استعادة كلمة المرور عبر OTP
+
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,25 +11,19 @@ import '../../../../core/network/dio_client.dart';
 import '../../data/repositories/auth_repository.dart';
 import 'forgot_password_state.dart';
 
-/// Coordinates the 3-step Forgot Password flow (`Phone` -> `6-Digit OTP` ->
-/// `Reset Password`) against the Laravel Sanctum REST API.
 class ForgotPasswordCubit extends Cubit<ForgotPasswordState> {
   ForgotPasswordCubit({
     required AuthRepository authRepository,
     LocaleCodeProvider? localeProvider,
     String? initialPhone,
-  })  : _authRepository = authRepository,
-        _localeProvider =
-            localeProvider ?? (() => AppConfig.defaultLocaleCode),
-        super(
-          ForgotPasswordState(phone: initialPhone?.trim() ?? ''),
-        );
+  }) : _authRepository = authRepository,
+       _localeProvider = localeProvider ?? (() => AppConfig.defaultLocaleCode),
+       super(ForgotPasswordState(phone: initialPhone?.trim() ?? ''));
 
   final AuthRepository _authRepository;
   final LocaleCodeProvider _localeProvider;
   Timer? _resendTimer;
 
-  /// Step 1: Requests an OTP code from `POST /api/forgot-password`.
   Future<bool> sendOtp(String phone) async {
     final trimmedPhone = phone.trim();
     emit(
@@ -83,7 +79,6 @@ class ForgotPasswordCubit extends Cubit<ForgotPasswordState> {
     }
   }
 
-  /// Resends a fresh OTP code once the cooldown timer reaches zero.
   Future<bool> resendOtp() async {
     if (!state.canResend || state.phone.isEmpty) return false;
 
@@ -141,7 +136,6 @@ class ForgotPasswordCubit extends Cubit<ForgotPasswordState> {
     }
   }
 
-  /// Step 2: Verifies the 6-digit OTP via `POST /api/verify-otp`.
   Future<bool> verifyOtp(String otp) async {
     final trimmedOtp = otp.trim();
     emit(
@@ -198,7 +192,6 @@ class ForgotPasswordCubit extends Cubit<ForgotPasswordState> {
     }
   }
 
-  /// Step 3: Persists the new password via `POST /api/reset-password`.
   Future<bool> submitNewPassword(String newPassword) async {
     emit(
       state.copyWith(
@@ -218,12 +211,7 @@ class ForgotPasswordCubit extends Cubit<ForgotPasswordState> {
       );
       if (isClosed) return false;
 
-      emit(
-        state.copyWith(
-          isLoading: false,
-          isCompleted: true,
-        ),
-      );
+      emit(state.copyWith(isLoading: false, isCompleted: true));
       return true;
     } on ApiException catch (error) {
       if (isClosed) return false;
@@ -250,7 +238,6 @@ class ForgotPasswordCubit extends Cubit<ForgotPasswordState> {
     }
   }
 
-  /// Advances from the OTP celebration view to Step 3 (Set New Password).
   void proceedToResetPassword() {
     if (state.step == ForgotPasswordStep.verifyOtp && state.isOtpVerified) {
       emit(
@@ -262,7 +249,6 @@ class ForgotPasswordCubit extends Cubit<ForgotPasswordState> {
     }
   }
 
-  /// Returns to Step 1 so the user can edit their phone number.
   void goBackToPhone() {
     _resendTimer?.cancel();
     emit(

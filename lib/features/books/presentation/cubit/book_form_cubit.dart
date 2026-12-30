@@ -1,3 +1,5 @@
+// إدارة نموذج إضافة وتعديل الكتاب
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/config/app_config.dart';
@@ -9,10 +11,8 @@ import '../../data/models/book_model.dart';
 import '../../data/repositories/books_repository.dart';
 import 'book_form_state.dart';
 
-/// Callback invoked after a book mutation succeeds so the catalog refreshes.
 typedef BooksCatalogChangedCallback = Future<void> Function();
 
-/// Coordinates Library Owner book creation, editing, and quick stock updates.
 class BookFormCubit extends Cubit<BookFormState> {
   BookFormCubit({
     required BooksRepository booksRepository,
@@ -36,16 +36,16 @@ class BookFormCubit extends Cubit<BookFormState> {
   }
 
   Future<BookModel?> adjustStock(int bookId, int newQuantity) async {
-    return _runMutation(() => _booksRepository.adjustStock(bookId, newQuantity));
+    return _runMutation(
+      () => _booksRepository.adjustStock(bookId, newQuantity),
+    );
   }
 
   void reset() {
     emit(const BookFormState());
   }
 
-  Future<BookModel?> _runMutation(
-    Future<BookModel> Function() action,
-  ) async {
+  Future<BookModel?> _runMutation(Future<BookModel> Function() action) async {
     if (state.isSubmitting) return null;
 
     emit(
@@ -61,12 +61,7 @@ class BookFormCubit extends Cubit<BookFormState> {
       final result = await action();
       await _onCatalogChanged?.call();
       if (isClosed) return result;
-      emit(
-        BookFormState(
-          status: BookFormStatus.success,
-          savedBook: result,
-        ),
-      );
+      emit(BookFormState(status: BookFormStatus.success, savedBook: result));
       return result;
     } on ApiException catch (error) {
       if (isClosed) return null;

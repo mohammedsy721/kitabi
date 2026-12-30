@@ -1,3 +1,5 @@
+// شاشة فهرس الكتب ومخزون المكتبة
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -24,9 +26,6 @@ import '../widgets/animated_search_bar.dart';
 import '../widgets/book_card.dart';
 import '../widgets/category_chip_bar.dart';
 
-/// Warm-paper catalog screen featuring role-aware header greeting, debounced
-/// real-time search, category chip filtering, pull-to-refresh 2-column book
-/// grid, shimmer skeletons, empty/error states, and owner Add Book action.
 class BooksCatalogScreen extends StatefulWidget {
   const BooksCatalogScreen({super.key});
 
@@ -438,9 +437,7 @@ class _BasketBadgeButton extends StatelessWidget {
             color: palette.warmIvory,
             shape: CircleBorder(
               side: BorderSide(
-                color: count > 0
-                    ? palette.honeyGold
-                    : palette.parchmentBorder,
+                color: count > 0 ? palette.honeyGold : palette.parchmentBorder,
                 width: 1.2,
               ),
             ),
@@ -485,10 +482,7 @@ class _BasketBadgeButton extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: palette.honeyGold,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: palette.warmIvory,
-                        width: 1.4,
-                      ),
+                      border: Border.all(color: palette.warmIvory, width: 1.4),
                     ),
                     alignment: Alignment.center,
                     child: Text(

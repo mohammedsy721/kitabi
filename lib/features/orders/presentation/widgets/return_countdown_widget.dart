@@ -1,3 +1,5 @@
+// عداد الوقت المتبقي لإرجاع الكتب
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -7,11 +9,6 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 
-/// Warm-paper live return countdown displaying the remaining **Days, Hours,
-/// and Minutes** until a borrowed book's due date (end of `returnDate`).
-///
-/// Supports a [compact] strip layout for [OrderCard] and an expanded hero card
-/// layout for [OrderDetailsScreen].
 class ReturnCountdownWidget extends StatefulWidget {
   const ReturnCountdownWidget({
     super.key,
@@ -281,7 +278,6 @@ class _ReturnCountdownWidgetState extends State<ReturnCountdownWidget> {
       );
     }
 
-    // Expanded warm-parchment countdown card for OrderDetailsScreen
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -407,9 +403,7 @@ class _CountdownUnitBox extends StatelessWidget {
       decoration: BoxDecoration(
         color: palette.warmIvory,
         borderRadius: BorderRadius.circular(compact ? 10 : 14),
-        border: Border.all(
-          color: palette.parchmentBorder,
-        ),
+        border: Border.all(color: palette.parchmentBorder),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

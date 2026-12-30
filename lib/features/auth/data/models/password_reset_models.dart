@@ -1,12 +1,9 @@
+// نماذج استعادة كلمة المرور ورمز التحقق OTP
+
 import 'package:equatable/equatable.dart';
 
 import '../../../../core/utils/json_parsers.dart';
 
-/// Response payload returned by `POST /api/register/send-otp` or
-/// `POST /api/forgot-password` when requesting a server-side 6-digit OTP code.
-///
-/// For security, OTP codes are delivered exclusively on the backend and are
-/// never parsed, stored, or surfaced in the Flutter client.
 class OtpRequestResult extends Equatable {
   const OtpRequestResult({
     required this.message,
@@ -43,25 +40,14 @@ class OtpRequestResult extends Equatable {
   }
 
   @override
-  List<Object?> get props => [
-        message,
-        expiresInSeconds,
-        resendAfterSeconds,
-      ];
+  List<Object?> get props => [message, expiresInSeconds, resendAfterSeconds];
 }
 
-/// Response payload returned by `POST /api/verify-otp` once Laravel validates
-/// the user's 6-digit OTP code.
 class OtpVerificationResult extends Equatable {
-  const OtpVerificationResult({
-    required this.message,
-    this.resetToken,
-  });
+  const OtpVerificationResult({required this.message, this.resetToken});
 
   final String message;
 
-  /// Short-lived single-use cryptographic reset token returned by Laravel to
-  /// authorize the subsequent `POST /api/reset-password` call.
   final String? resetToken;
 
   factory OtpVerificationResult.fromJson(

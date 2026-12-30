@@ -1,3 +1,5 @@
+// نماذج المحفظة وطلبات الشحن والحركات
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -7,7 +9,6 @@ import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/json_parsers.dart';
 
-/// Lifecycle states of a customer wallet top-up request.
 enum WalletTopupStatus {
   pending('pending'),
   approved('approved'),
@@ -55,7 +56,6 @@ enum WalletTopupStatus {
   };
 }
 
-/// Type of recorded wallet ledger movement.
 enum WalletTransactionType {
   topup('topup'),
   orderPayment('order_payment'),
@@ -83,7 +83,6 @@ enum WalletTransactionType {
   }
 }
 
-/// Customer top-up request submitted via transfer to the Library Owner.
 class WalletTopupRequestModel extends Equatable {
   const WalletTopupRequestModel({
     required this.id,
@@ -117,19 +116,20 @@ class WalletTopupRequestModel extends Equatable {
 
   factory WalletTopupRequestModel.fromJson(Map<String, dynamic> json) {
     final rawNotes = json['notes']?.toString().trim();
-    final rawReason =
-        (json['rejection_reason'] ?? json['rejectionReason'])?.toString().trim();
+    final rawReason = (json['rejection_reason'] ?? json['rejectionReason'])
+        ?.toString()
+        .trim();
     final rawReviewed = json['reviewed_at'] ?? json['reviewedAt'];
 
     return WalletTopupRequestModel(
       id: JsonParsers.parseInt(json['id']),
       userId: JsonParsers.parseInt(json['user_id'] ?? json['userId']),
-      customerName:
-          (json['customer_name'] ?? json['customerName'] ?? '').toString().trim(),
-      customerPhone:
-          (json['customer_phone'] ?? json['customerPhone'] ?? '')
-              .toString()
-              .trim(),
+      customerName: (json['customer_name'] ?? json['customerName'] ?? '')
+          .toString()
+          .trim(),
+      customerPhone: (json['customer_phone'] ?? json['customerPhone'] ?? '')
+          .toString()
+          .trim(),
       amount: JsonParsers.parseDouble(json['amount']),
       transferReference:
           (json['transfer_reference'] ?? json['transferReference'] ?? '')
@@ -137,8 +137,9 @@ class WalletTopupRequestModel extends Equatable {
               .trim(),
       notes: (rawNotes == null || rawNotes.isEmpty) ? null : rawNotes,
       status: WalletTopupStatus.fromValue(json['status']),
-      rejectionReason:
-          (rawReason == null || rawReason.isEmpty) ? null : rawReason,
+      rejectionReason: (rawReason == null || rawReason.isEmpty)
+          ? null
+          : rawReason,
       reviewedAt: rawReviewed == null
           ? null
           : JsonParsers.parseDateTime(rawReviewed),
@@ -187,7 +188,6 @@ class WalletTopupRequestModel extends Equatable {
   ];
 }
 
-/// Immutable wallet financial audit log item.
 class WalletTransactionModel extends Equatable {
   const WalletTransactionModel({
     required this.id,
@@ -221,9 +221,7 @@ class WalletTransactionModel extends Equatable {
   factory WalletTransactionModel.fromJson(Map<String, dynamic> json) {
     final type = WalletTransactionType.fromValue(json['type']);
     final direction = json['direction']?.toString().trim().toLowerCase();
-    final isCredit = direction != null
-        ? direction == 'credit'
-        : type.isCredit;
+    final isCredit = direction != null ? direction == 'credit' : type.isCredit;
     final rawRef = json['reference']?.toString().trim();
 
     return WalletTransactionModel(
@@ -234,14 +232,12 @@ class WalletTransactionModel extends Equatable {
       balanceAfter: JsonParsers.parseDouble(
         json['balance_after'] ?? json['balanceAfter'],
       ),
-      descriptionAr:
-          (json['description_ar'] ?? json['descriptionAr'] ?? '')
-              .toString()
-              .trim(),
-      descriptionEn:
-          (json['description_en'] ?? json['descriptionEn'] ?? '')
-              .toString()
-              .trim(),
+      descriptionAr: (json['description_ar'] ?? json['descriptionAr'] ?? '')
+          .toString()
+          .trim(),
+      descriptionEn: (json['description_en'] ?? json['descriptionEn'] ?? '')
+          .toString()
+          .trim(),
       reference: (rawRef == null || rawRef.isEmpty) ? null : rawRef,
       createdAt: JsonParsers.parseDateTime(
         json['created_at'] ?? json['createdAt'],
@@ -263,7 +259,6 @@ class WalletTransactionModel extends Equatable {
   ];
 }
 
-/// Complete customer wallet snapshot returned by `GET /api/wallet`.
 class WalletSummaryModel extends Equatable {
   const WalletSummaryModel({
     required this.balance,
@@ -295,9 +290,11 @@ class WalletSummaryModel extends Equatable {
     final requests = rawRequests is List
         ? rawRequests
               .whereType<Map<dynamic, dynamic>>()
-              .map((m) => WalletTopupRequestModel.fromJson(
-                    m.map((k, v) => MapEntry(k.toString(), v)),
-                  ))
+              .map(
+                (m) => WalletTopupRequestModel.fromJson(
+                  m.map((k, v) => MapEntry(k.toString(), v)),
+                ),
+              )
               .toList(growable: false)
         : const <WalletTopupRequestModel>[];
 
@@ -305,9 +302,11 @@ class WalletSummaryModel extends Equatable {
     final transactions = rawTx is List
         ? rawTx
               .whereType<Map<dynamic, dynamic>>()
-              .map((m) => WalletTransactionModel.fromJson(
-                    m.map((k, v) => MapEntry(k.toString(), v)),
-                  ))
+              .map(
+                (m) => WalletTransactionModel.fromJson(
+                  m.map((k, v) => MapEntry(k.toString(), v)),
+                ),
+              )
               .toList(growable: false)
         : const <WalletTransactionModel>[];
 
@@ -359,7 +358,6 @@ class WalletSummaryModel extends Equatable {
   ];
 }
 
-/// Paginated/meta response for `GET /api/owner/wallet/topup-requests`.
 class OwnerWalletRequestsResponse extends Equatable {
   const OwnerWalletRequestsResponse({
     required this.requests,

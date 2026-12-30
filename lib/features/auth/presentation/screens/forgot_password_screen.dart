@@ -1,3 +1,5 @@
+// شاشة استعادة كلمة المرور
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -16,15 +18,8 @@ import '../widgets/auth_editorial_components.dart';
 import '../widgets/otp_success_celebration.dart';
 import '../widgets/paper_page_otp_field.dart';
 
-/// Calm, Laravel-ready 3-step password recovery screen:
-/// 1. Enter registered mobile number (`POST /api/forgot-password`)
-/// 2. Verify 6-digit OTP code with resend countdown (`POST /api/verify-otp`)
-/// 3. Set & confirm a new password (`POST /api/reset-password`)
 class ForgotPasswordScreen extends StatefulWidget {
-  const ForgotPasswordScreen({
-    super.key,
-    this.initialPhone,
-  });
+  const ForgotPasswordScreen({super.key, this.initialPhone});
 
   final String? initialPhone;
 
@@ -98,8 +93,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
     final normalizedPhone = normalizeOtpDigits(_phoneController.text.trim());
     final sent = await blocContext.read<ForgotPasswordCubit>().sendOtp(
-          normalizedPhone,
-        );
+      normalizedPhone,
+    );
     if (sent && mounted) {
       _otpController.clear();
       setState(() => _localOtpError = null);
@@ -128,9 +123,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     FocusScope.of(blocContext).unfocus();
     if (!(_resetFormKey.currentState?.validate() ?? false)) return;
 
-    await blocContext
-        .read<ForgotPasswordCubit>()
-        .submitNewPassword(_newPasswordController.text);
+    await blocContext.read<ForgotPasswordCubit>().submitNewPassword(
+      _newPasswordController.text,
+    );
   }
 
   void _showToast(
@@ -271,7 +266,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            // Minimal top bar: calm back button & centered crest
                             Row(
                               children: [
                                 AuthCalmIconButton(
@@ -286,16 +280,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                 const SizedBox(width: 40),
                               ],
                             ).animate().fadeIn(
-                                  duration: const Duration(milliseconds: 280),
-                                ),
+                              duration: const Duration(milliseconds: 280),
+                            ),
 
                             const SizedBox(height: 18),
 
-                            // 3-step editorial progress indicator
                             _ForgotPasswordStepBar(currentStep: state.step),
                             const SizedBox(height: 20),
 
-                            // Step title & subtitle
                             AnimatedSwitcher(
                               duration: const Duration(milliseconds: 220),
                               child: Column(
@@ -306,9 +298,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                     textAlign: TextAlign.center,
                                     style: theme.textTheme.headlineMedium
                                         ?.copyWith(
-                                      color: palette.espressoBrown,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                                          color: palette.espressoBrown,
+                                          fontWeight: FontWeight.w700,
+                                        ),
                                   ),
                                   const SizedBox(height: 8),
                                   Padding(
@@ -320,9 +312,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                       textAlign: TextAlign.center,
                                       style: theme.textTheme.bodyMedium
                                           ?.copyWith(
-                                        color: palette.mutedSepia,
-                                        height: 1.55,
-                                      ),
+                                            color: palette.mutedSepia,
+                                            height: 1.55,
+                                          ),
                                     ),
                                   ),
                                 ],
@@ -331,7 +323,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
                             const SizedBox(height: 22),
 
-                            // Cotton-Paper Step Card
                             AuthCalmSheet(
                               child: AnimatedSwitcher(
                                 duration: const Duration(milliseconds: 260),
@@ -459,7 +450,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           const SizedBox(height: 14),
         ],
 
-        // 6-page artisanal parchment OTP input (code is delivered strictly on backend)
         PaperPageOtpField(
           fieldKey: const ValueKey('forgot-otp-field'),
           controller: _otpController,
@@ -500,7 +490,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
         const SizedBox(height: 14),
 
-        // Resend countdown / action & Edit Phone row
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
@@ -519,8 +508,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     key: const ValueKey('forgot-resend-otp-btn'),
                     onPressed: state.canResend
                         ? () => blocContext
-                            .read<ForgotPasswordCubit>()
-                            .resendOtp()
+                              .read<ForgotPasswordCubit>()
+                              .resendOtp()
                         : null,
                     style: TextButton.styleFrom(
                       foregroundColor: palette.espressoBrown,
@@ -667,8 +656,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             enableShimmer: false,
             expanded: true,
             height: 52,
-            onPressed:
-                state.isLoading ? null : () => _submitNewPassword(blocContext),
+            onPressed: state.isLoading
+                ? null
+                : () => _submitNewPassword(blocContext),
           ),
         ],
       ),

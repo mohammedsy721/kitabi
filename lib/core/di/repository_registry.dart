@@ -1,3 +1,5 @@
+// تسجيل وحقن مستودعات الربط مع الباك اند
+
 import 'package:dio/dio.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
@@ -30,7 +32,6 @@ import '../config/app_config.dart';
 import '../network/api_endpoints.dart';
 import '../network/dio_client.dart';
 
-/// Result returned by [RepositoryRegistry.testConnection].
 class ServerHealthResult extends Equatable {
   const ServerHealthResult({
     required this.isConnected,
@@ -61,9 +62,6 @@ class ServerHealthResult extends Equatable {
 
 typedef ServerHealthProbe = Future<ServerHealthResult> Function(String baseUrl);
 
-/// Centralized runtime registry wiring all 6 domain repositories directly to
-/// the live Laravel Sanctum REST API with runtime server URL configuration and
-/// health probing.
 class RepositoryRegistry {
   RepositoryRegistry({
     required DioClient dioClient,
@@ -159,8 +157,6 @@ class RepositoryRegistry {
   ReportsRepository get _activeReports => _reportsOverride ?? _remoteReports;
   WalletRepository get _activeWallet => _walletOverride ?? _remoteWallet;
 
-  /// Probes `GET /api/health` (falling back to `GET /api/categories` if
-  /// `/health` returns `404`) and returns measured round-trip latency.
   Future<ServerHealthResult> testConnection({String? overrideBaseUrl}) async {
     final target = AppConfig.normalizeApiBaseUrl(overrideBaseUrl ?? _baseUrl);
     final customProbe = _customHealthProbe;
@@ -193,7 +189,9 @@ class RepositoryRegistry {
         testedEndpoint = ApiEndpoints.categories;
         response = await probeDio.get<dynamic>(
           testedEndpoint,
-          options: Options(validateStatus: (code) => code != null && code < 500),
+          options: Options(
+            validateStatus: (code) => code != null && code < 500,
+          ),
         );
       }
 

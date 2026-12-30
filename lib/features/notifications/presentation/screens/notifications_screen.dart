@@ -1,3 +1,5 @@
+// شاشة مركز الإشعارات والتذكيرات
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -15,8 +17,6 @@ import '../cubit/notifications_state.dart';
 import '../widgets/in_app_notification_banner.dart';
 import '../widgets/notification_tile.dart';
 
-/// Notifications & Return-Deadline Reminders center for both Borrower and
-/// Library Owner roles.
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
 
@@ -219,7 +219,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             itemCount: 3,
                             separatorBuilder: (_, _) =>
                                 const SizedBox(height: 12),
-                            itemBuilder: (_, _) => KitabiShimmer.box(height: 92),
+                            itemBuilder: (_, _) =>
+                                KitabiShimmer.box(height: 92),
                           ),
                         )
                       else if (state is NotificationsError && allNotes.isEmpty)

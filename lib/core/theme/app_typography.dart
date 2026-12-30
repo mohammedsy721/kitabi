@@ -1,15 +1,11 @@
+// إعدادات الخطوط العربية والإنجليزية
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 
-/// Locale-aware typography builder for Kitabi.
-///
-/// - Arabic (`ar`): Uses `Cairo` consistently for clean editorial legibility.
-/// - English (`en`): Pairs `Playfair Display` for headings & book titles with
-///   `Plus Jakarta Sans` for UI copy, metadata, and actions.
 abstract final class KitabiTypography {
-  /// Builds the full Material [TextTheme] tailored for [locale].
   static TextTheme textThemeForLocale(
     Locale locale, {
     KitabiPalette palette = KitabiPalette.light,

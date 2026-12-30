@@ -1,3 +1,5 @@
+// شريط البحث المتحرك في فهرس الكتب
+
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -5,8 +7,6 @@ import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 
-/// Warm paper-styled elevated search bar with animated focus border/glow and
-/// smooth animated clear button visibility.
 class AnimatedSearchBar extends StatefulWidget {
   const AnimatedSearchBar({
     super.key,
@@ -98,8 +98,9 @@ class _AnimatedSearchBarState extends State<AnimatedSearchBar> {
     final palette = context.kitabiColors;
     final l10n = context.l10n;
 
-    final borderColor =
-        _isFocused ? palette.espressoBrown : palette.parchmentBorder;
+    final borderColor = _isFocused
+        ? palette.espressoBrown
+        : palette.parchmentBorder;
     final iconColor = _isFocused ? palette.espressoBrown : palette.mutedSepia;
 
     return AnimatedContainer(
@@ -109,10 +110,7 @@ class _AnimatedSearchBarState extends State<AnimatedSearchBar> {
       decoration: BoxDecoration(
         color: palette.warmIvory,
         borderRadius: BorderRadius.circular(KitabiTheme.controlRadius),
-        border: Border.all(
-          color: borderColor,
-          width: _isFocused ? 1.6 : 1.1,
-        ),
+        border: Border.all(color: borderColor, width: _isFocused ? 1.6 : 1.1),
         boxShadow: [
           BoxShadow(
             color: _isFocused

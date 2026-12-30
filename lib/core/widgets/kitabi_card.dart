@@ -1,3 +1,5 @@
+// بطاقة ورقية موحدة بظل ناعم
+
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -5,8 +7,6 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
-/// Warm paper-styled card container (`16px` radius, subtle border & shadow)
-/// with gentle entrance slide/fade and tactile tap micro-interaction.
 class KitabiCard extends StatefulWidget {
   const KitabiCard({
     super.key,

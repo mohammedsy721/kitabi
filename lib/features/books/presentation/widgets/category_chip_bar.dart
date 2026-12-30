@@ -1,3 +1,5 @@
+// شريط شرائح التصنيفات
+
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -5,8 +7,6 @@ import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/models/category_model.dart';
 
-/// Horizontal scrollable category filter pill bar with a leading "All" option
-/// and animated active/inactive warm-paper styling.
 class CategoryChipBar extends StatelessWidget {
   const CategoryChipBar({
     super.key,
@@ -89,11 +89,13 @@ class _CategoryPillState extends State<_CategoryPill> {
     final palette = context.kitabiColors;
     final selected = widget.isSelected;
 
-    final backgroundColor =
-        selected ? palette.espressoBrown : palette.warmIvory;
+    final backgroundColor = selected
+        ? palette.espressoBrown
+        : palette.warmIvory;
     final foregroundColor = selected ? palette.warmIvory : palette.deepInk;
-    final borderColor =
-        selected ? palette.espressoBrown : palette.parchmentBorder;
+    final borderColor = selected
+        ? palette.espressoBrown
+        : palette.parchmentBorder;
 
     return Semantics(
       button: true,
@@ -133,11 +135,7 @@ class _CategoryPillState extends State<_CategoryPill> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    widget.icon,
-                    size: 16,
-                    color: foregroundColor,
-                  ),
+                  Icon(widget.icon, size: 16, color: foregroundColor),
                   const SizedBox(width: 6),
                   Text(
                     widget.label,

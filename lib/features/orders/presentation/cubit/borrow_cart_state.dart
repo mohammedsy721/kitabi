@@ -1,10 +1,11 @@
+// حالات سلة الاستعارة
+
 import 'package:equatable/equatable.dart';
 
 import '../../data/models/order_enums.dart';
 import '../../data/models/order_item_model.dart';
 import '../../data/models/order_model.dart';
 
-/// Immutable state for the Borrower's active borrowing basket.
 class BorrowCartState extends Equatable {
   const BorrowCartState({
     this.items = const <OrderItemModel>[],

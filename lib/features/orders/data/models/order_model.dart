@@ -1,10 +1,11 @@
+// نموذج طلب الاستعارة
+
 import 'package:equatable/equatable.dart';
 
 import '../../../../core/utils/json_parsers.dart';
 import 'order_enums.dart';
 import 'order_item_model.dart';
 
-/// Immutable borrowing order domain model aligned with Laravel REST API payloads.
 class OrderModel extends Equatable {
   const OrderModel({
     required this.id,
@@ -38,7 +39,6 @@ class OrderModel extends Equatable {
   final String? rejectionReason;
   final PaymentStatus paymentStatus;
 
-  /// Whether the customer attached a Sham Cash transfer operation reference.
   bool get hasTransactionReference =>
       transactionReference != null && transactionReference!.trim().isNotEmpty;
 
@@ -46,15 +46,12 @@ class OrderModel extends Equatable {
   bool get hasRejectionReason =>
       rejectionReason != null && rejectionReason!.trim().isNotEmpty;
 
-  /// Safeguard flag ensuring stock is deducted at most once when an order
-  /// transitions to [OrderStatus.sent].
   final bool stockDeducted;
 
   final List<OrderItemModel> items;
   final double totalPrice;
   final DateTime createdAt;
 
-  /// Sum of quantities across all books in this order.
   int get totalBooksCount =>
       items.fold<int>(0, (sum, item) => sum + item.quantity);
 
@@ -63,7 +60,6 @@ class OrderModel extends Equatable {
   bool get isActive =>
       status == OrderStatus.preparing || status == OrderStatus.sent;
 
-  /// Nearest upcoming (or earliest) return date across all order items.
   DateTime? get nearestReturnDate {
     if (items.isEmpty) return null;
     var earliest = items.first.returnDate;
@@ -94,8 +90,9 @@ class OrderModel extends Equatable {
     }
 
     final parsedId = JsonParsers.parseInt(json['id']);
-    final rawOrderNumber =
-        (json['order_number'] ?? json['orderNumber'])?.toString().trim();
+    final rawOrderNumber = (json['order_number'] ?? json['orderNumber'])
+        ?.toString()
+        .trim();
     final computedTotal = parsedItems.fold<double>(
       0,
       (sum, item) => sum + item.lineTotal,
@@ -145,14 +142,13 @@ class OrderModel extends Equatable {
       paymentMethod: parsedPaymentMethod,
       transactionReference:
           (rawTransactionRef == null || rawTransactionRef.isEmpty)
-              ? null
-              : rawTransactionRef,
+          ? null
+          : rawTransactionRef,
       status: OrderStatus.fromValue(json['status']),
       rejectionReason: () {
-        final raw =
-            (json['rejection_reason'] ?? json['rejectionReason'])
-                ?.toString()
-                .trim();
+        final raw = (json['rejection_reason'] ?? json['rejectionReason'])
+            ?.toString()
+            .trim();
         return (raw == null || raw.isEmpty) ? null : raw;
       }(),
       paymentStatus: PaymentStatus.fromValue(

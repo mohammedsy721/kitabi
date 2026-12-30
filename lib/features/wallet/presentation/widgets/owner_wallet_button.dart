@@ -1,3 +1,5 @@
+// أيقونة طلبات شحن المحافظ للمالك
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -8,9 +10,6 @@ import '../../../../core/routing/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../cubit/owner_wallet_cubit.dart';
 
-/// Header shortcut button placed beside [NotificationBellButton] for the
-/// Library Owner to open Customer Wallet Top-Up Requests with a live pending
-/// count badge.
 class OwnerWalletRequestsButton extends StatelessWidget {
   const OwnerWalletRequestsButton({super.key});
 
@@ -66,10 +65,7 @@ class OwnerWalletRequestsButton extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: palette.warning,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: palette.warmIvory,
-                      width: 1.4,
-                    ),
+                    border: Border.all(color: palette.warmIvory, width: 1.4),
                   ),
                   alignment: Alignment.center,
                   child: Text(

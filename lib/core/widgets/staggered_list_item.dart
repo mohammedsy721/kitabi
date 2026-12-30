@@ -1,8 +1,8 @@
+// حركة الظهور المتدرج لعناصر القوائم
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
-/// Wraps a list/grid item with a subtle staggered `fadeIn` + `slideY` entrance
-/// animation derived from its [index].
 class StaggeredListItem extends StatelessWidget {
   const StaggeredListItem({
     super.key,

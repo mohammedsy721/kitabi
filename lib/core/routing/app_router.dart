@@ -1,3 +1,5 @@
+// خريطة المسارات وحماية الصفحات عبر GoRouter
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -22,7 +24,6 @@ import '../../features/wallet/presentation/screens/owner_wallet_requests_screen.
 import '../../features/wallet/presentation/screens/wallet_screen.dart';
 import 'page_transitions.dart';
 
-/// Named route path constants across Kitabi.
 abstract final class AppRoutes {
   static const String onboarding = '/onboarding';
   static const String splash = '/splash';
@@ -31,19 +32,16 @@ abstract final class AppRoutes {
   static const String forgotPassword = '/forgot-password';
   static const String home = '/home';
 
-  // Book catalog, detail & owner book management routes
   static const String bookDetail = '/books/:id';
   static String bookDetailPath(int id) => '/books/$id';
   static const String addBook = '/owner/books/add';
   static const String editBook = '/owner/books/:id/edit';
   static String editBookPath(int id) => '/owner/books/$id/edit';
 
-  // Borrowing basket & orders routes (Step 4)
   static const String cart = '/cart';
   static const String orderDetail = '/orders/:id';
   static String orderDetailPath(int id) => '/orders/$id';
 
-  // Upcoming Step 4+ feature routes
   static const String orders = '/orders';
   static const String favorites = '/favorites';
   static const String notifications = '/notifications';
@@ -52,8 +50,6 @@ abstract final class AppRoutes {
   static const String ownerWalletRequests = '/owner/wallet-requests';
 }
 
-/// Bridges a reactive [Stream] (such as [AuthCubit.stream]) to a [Listenable]
-/// for [GoRouter.refreshListenable].
 class GoRouterRefreshStream extends ChangeNotifier {
   GoRouterRefreshStream(Stream<dynamic> stream) {
     _subscription = stream.asBroadcastStream().listen((_) => notifyListeners());
@@ -68,8 +64,6 @@ class GoRouterRefreshStream extends ChangeNotifier {
   }
 }
 
-/// Central [GoRouter] factory wired to [AuthCubit] state transitions and smooth
-/// [KitabiPageTransition] page animations.
 abstract final class AppRouter {
   static GoRouter createRouter({
     required AuthCubit authCubit,
@@ -79,12 +73,11 @@ abstract final class AppRouter {
     return GoRouter(
       initialLocation: initialLocation,
       refreshListenable: refreshListenable,
+      // توجيه تلقائي حسب حالة المصادقة وحماية المسارات
       redirect: (context, state) {
         final location = state.matchedLocation;
 
-        // Allow Onboarding (and legacy /splash) to check session & present slides.
-        if (location == AppRoutes.onboarding ||
-            location == AppRoutes.splash) {
+        if (location == AppRoutes.onboarding || location == AppRoutes.splash) {
           return null;
         }
 
@@ -192,8 +185,7 @@ abstract final class AppRouter {
           path: AppRoutes.orderDetail,
           name: 'orderDetail',
           pageBuilder: (context, state) {
-            final orderId =
-                int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+            final orderId = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
             return KitabiPageTransition<void>(
               key: state.pageKey,
               name: state.name,
@@ -234,10 +226,7 @@ abstract final class AppRouter {
             return KitabiPageTransition<void>(
               key: state.pageKey,
               name: state.name,
-              child: AddEditBookScreen(
-                bookId: id,
-                initialBook: initialBook,
-              ),
+              child: AddEditBookScreen(bookId: id, initialBook: initialBook),
             );
           },
         ),

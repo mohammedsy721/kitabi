@@ -1,3 +1,5 @@
+// مستودع المصادقة وOTP المرتبط بالباك اند
+
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -12,7 +14,6 @@ import '../models/password_reset_models.dart';
 import '../models/user_model.dart';
 import 'auth_repository.dart';
 
-/// Production Laravel Sanctum REST API implementation of [AuthRepository].
 class RemoteAuthRepository implements AuthRepository {
   RemoteAuthRepository({required DioClient dioClient}) : _dioClient = dioClient;
 
@@ -36,7 +37,7 @@ class RemoteAuthRepository implements AuthRepository {
         'phone': phone.trim(),
         'password': password,
         'password_confirmation': password,
-        // Single-library architecture: registration always creates a Customer/Borrower.
+
         'role': UserRole.borrower.apiValue,
         if (location != null && location.trim().isNotEmpty)
           'location': location.trim(),
@@ -91,8 +92,6 @@ class RemoteAuthRepository implements AuthRepository {
       },
     );
 
-    // Intentionally do NOT save an auth token here: after OTP verification the
-    // user is routed to LoginScreen with a confirmation message to sign in.
     final payload = extractData(response.data);
     final userMap = _extractUserMap(payload);
     if (userMap.containsKey('id') || userMap.containsKey('phone')) {
@@ -114,10 +113,7 @@ class RemoteAuthRepository implements AuthRepository {
   }) async {
     final response = await _dioClient.post<dynamic>(
       ApiEndpoints.login,
-      data: <String, dynamic>{
-        'phone': phone.trim(),
-        'password': password,
-      },
+      data: <String, dynamic>{'phone': phone.trim(), 'password': password},
     );
 
     return _handleAuthPayload(response.data);
@@ -209,9 +205,7 @@ class RemoteAuthRepository implements AuthRepository {
   }) async {
     final response = await _dioClient.post<dynamic>(
       ApiEndpoints.forgotPassword,
-      data: <String, dynamic>{
-        'phone': phone.trim(),
-      },
+      data: <String, dynamic>{'phone': phone.trim()},
     );
     final raw = response.data is Map
         ? Map<String, dynamic>.from(response.data as Map)
@@ -226,10 +220,7 @@ class RemoteAuthRepository implements AuthRepository {
   }) async {
     final response = await _dioClient.post<dynamic>(
       ApiEndpoints.verifyOtp,
-      data: <String, dynamic>{
-        'phone': phone.trim(),
-        'otp': otp.trim(),
-      },
+      data: <String, dynamic>{'phone': phone.trim(), 'otp': otp.trim()},
     );
     final raw = response.data is Map
         ? Map<String, dynamic>.from(response.data as Map)
@@ -263,7 +254,6 @@ class RemoteAuthRepository implements AuthRepository {
     try {
       await _dioClient.post<dynamic>(ApiEndpoints.logout);
     } on ApiException catch (error) {
-      // Allow clean local sign-out even if server token was already revoked.
       if (error.type != ApiErrorType.unauthorized) {
         rethrow;
       }

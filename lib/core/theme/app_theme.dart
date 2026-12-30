@@ -1,14 +1,14 @@
+// إعدادات الثيم العام لتطبيق كتابي
+
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 import 'app_typography.dart';
 
-/// Central theme configuration for Kitabi's Warm Paper & Classic Library identity.
 abstract final class KitabiTheme {
   static const double cardRadius = 16;
   static const double controlRadius = 14;
 
-  /// Builds the locale-aware Material 3 [ThemeData] for Kitabi.
   static ThemeData light(Locale locale) {
     const palette = KitabiPalette.light;
     final textTheme = KitabiTypography.textThemeForLocale(
@@ -61,9 +61,7 @@ abstract final class KitabiTheme {
       colorScheme: colorScheme,
       scaffoldBackgroundColor: palette.parchmentCream,
       textTheme: textTheme,
-      extensions: const <ThemeExtension<dynamic>>[
-        palette,
-      ],
+      extensions: const <ThemeExtension<dynamic>>[palette],
       appBarTheme: AppBarTheme(
         backgroundColor: palette.parchmentCream,
         foregroundColor: palette.deepInk,
@@ -164,9 +162,7 @@ abstract final class KitabiTheme {
         selectedColor: palette.espressoBrown,
         labelStyle: textTheme.labelMedium!,
         side: BorderSide(color: palette.parchmentBorder),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
@@ -185,9 +181,7 @@ abstract final class KitabiTheme {
         backgroundColor: palette.warmIvory,
         surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(24),
-          ),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
       ),
     );

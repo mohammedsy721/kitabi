@@ -1,8 +1,6 @@
-/// Arabic localization map for Kitabi (كتابي).
-///
-/// Mirrors every key defined in [enStrings] for instant RTL/LTR switching.
+// النصوص العربية للتطبيق
+
 const Map<String, String> arStrings = {
-  // Brand & App
   'app_name': 'كتابي',
   'app_name_dual': 'كتابي • Kitabi',
   'app_tagline': 'بوابتك الدافئة لعالم المعرفة واستعارة الكتب',
@@ -11,11 +9,9 @@ const Map<String, String> arStrings = {
   'switch_language_tooltip': 'تبديل اللغة (العربية / الإنجليزية)',
   'app_version_label': 'الإصدار',
 
-  // Splash
   'splash_loading': 'نُهيّئ مكتبتك الخاصة الآن...',
   'splash_bismillah': '﴿ وَقُلْ رَبِّ زِدْنِي عِلْمًا ﴾',
 
-  // Common Actions & Labels
   'common_continue': 'متابعة',
   'common_cancel': 'إلغاء',
   'common_retry': 'إعادة المحاولة',
@@ -31,7 +27,6 @@ const Map<String, String> arStrings = {
   'common_not_provided': 'غير محدد بعد',
   'common_upcoming_badge': 'قريبًا',
 
-  // Auth — Login & Registration
   'auth_sign_in': 'تسجيل الدخول',
   'auth_register': 'إنشاء حساب',
   'auth_login_welcome': 'مرحبًا بعودتك إلى كتابي',
@@ -87,7 +82,6 @@ const Map<String, String> arStrings = {
       'أنشئ حساب مكتبتك لإدارة كتبك واستقبال طلبات الاستعارة، ويمكنك إضافة موقعها الحقيقي على الخريطة لاحقًا من إعدادات الملف الشخصي.',
   'common_optional_tag': 'اختياري',
 
-  // Library Real Map Picker & Viewer
   'map_pick_location_title': 'تحديد موقع المكتبة على الخريطة',
   'map_pick_location_subtitle':
       'أضف الموقع الحقيقي لمكتبتك ليتمكن الزبائن من الوصول إليها بسهولة',
@@ -114,11 +108,9 @@ const Map<String, String> arStrings = {
   'map_viewer_sheet_title': 'الموقع الحقيقي للمكتبة',
   'map_open_external_error': 'تعذّر فتح تطبيق الخرائط الخارجي على هذا الجهاز.',
 
-  // Auth Validation & Errors
   'auth_error_name_required': 'يرجى إدخال الاسم الكامل.',
   'auth_error_phone_required': 'يرجى إدخال رقم الهاتف المحمول.',
-  'auth_error_phone_invalid':
-      'يرجى إدخال رقم هاتف صحيح (9 أرقام على الأقل).',
+  'auth_error_phone_invalid': 'يرجى إدخال رقم هاتف صحيح (9 أرقام على الأقل).',
   'auth_error_location_required': 'يرجى إدخال عنوان التوصيل.',
   'auth_error_payment_required': 'يرجى تحديد طريقة الدفع المفضلة.',
   'auth_error_password_required': 'يرجى إدخال كلمة المرور.',
@@ -126,14 +118,11 @@ const Map<String, String> arStrings = {
   'auth_error_password_mismatch': 'كلمتا المرور غير متطابقتين.',
   'error_invalid_credentials':
       'رقم الهاتف أو كلمة المرور غير صحيحة. يرجى المحاولة مجددًا.',
-  'error_phone_already_registered':
-      'رقم الهاتف هذا مسجل مسبقًا في كتابي.',
+  'error_phone_already_registered': 'رقم الهاتف هذا مسجل مسبقًا في كتابي.',
 
-  // Roles
   'role_borrower': 'قارئ (مستعير)',
   'role_owner': 'مالك المكتبة',
 
-  // Profile & Edit Profile Sheet
   'profile_title': 'ملفي الشخصي',
   'profile_edit_btn': 'تعديل البيانات',
   'profile_edit_sheet_title': 'تعديل بيانات الملف الشخصي',
@@ -151,7 +140,6 @@ const Map<String, String> arStrings = {
       'ستحتاج إلى تسجيل الدخول مجددًا برقم هاتفك للوصول إلى رفك وطلبات الاستعارة.',
   'profile_logout_confirm_action': 'نعم، تسجيل الخروج',
 
-  // Main Shell Tabs & Placeholders
   'nav_library': 'المكتبة',
   'nav_inventory': 'المخزون',
   'nav_orders': 'الطلبات',
@@ -175,7 +163,6 @@ const Map<String, String> arStrings = {
   'placeholder_reports_desc':
       'لوحة تحليلات تفاعلية ومخططات الاستعارة والكتب المتأخرة باستخدام fl_chart.',
 
-  // Books Catalog & Search
   'catalog_greeting': 'أهلاً، {name}',
   'catalog_borrower_subtitle': 'اكتشف كتابك القادم',
   'catalog_owner_subtitle': 'تصفح وأدر مكتبتك',
@@ -194,7 +181,6 @@ const Map<String, String> arStrings = {
   'catalog_load_error_title': 'تعذر تحميل فهرس الكتب',
   'currency_symbol': 'ل.س',
 
-  // Book Details
   'book_details_title': 'تفاصيل الكتاب',
   'book_details_price_label': 'رسوم الاستعارة',
   'book_details_available_label': 'النسخ المتاحة',
@@ -208,7 +194,6 @@ const Map<String, String> arStrings = {
       'إدارة تفاصيل الكتاب ورسوم الاستعارة والنسخ المتاحة',
   'book_details_not_found': 'تعذر العثور على هذا الكتاب في الفهرس.',
 
-  // Favorites
   'favorites_subtitle': 'رفّك المفضل من الكتب المختارة',
   'favorites_empty_title': 'لا توجد كتب في المفضلة بعد',
   'favorites_empty_subtitle':
@@ -218,7 +203,6 @@ const Map<String, String> arStrings = {
   'favorites_removed_toast': 'تمت الإزالة من المفضلة',
   'favorites_toggle_tooltip': 'تبديل المفضلة',
 
-  // Borrowing Basket & Orders (Step 4)
   'order_status_preparing': 'قيد التحضير',
   'order_status_sent': 'تم الإرسال',
   'order_status_received': 'مستلمة',
@@ -291,7 +275,6 @@ const Map<String, String> arStrings = {
   'error_insufficient_stock':
       'الكمية المتاحة من «{title}» غير كافية لتحويل الطلب إلى تم الإرسال.',
 
-  // Owner Inventory, Book Form & Orders Management (Step 5)
   'book_form_add_title': 'إضافة كتاب جديد',
   'book_form_edit_title': 'تعديل بيانات الكتاب',
   'book_form_subtitle_add': 'أضف إصدارًا جديدًا إلى رفوف مكتبتك.',
@@ -359,7 +342,6 @@ const Map<String, String> arStrings = {
   'order_details_payment_toggle_hint':
       'حدّد ما إذا تم استلام رسوم الاستعارة من المستعير.',
 
-  // Notifications & Reminders (Step 6)
   'notifications_subtitle': 'تنبيهات الطلبات وتذكيرات مواعيد الإرجاع',
   'notifications_filter_all': 'الكل',
   'notifications_filter_unread': 'غير المقروءة',
@@ -380,10 +362,10 @@ const Map<String, String> arStrings = {
   'notifications_hours_ago': 'منذ {count} س',
   'notifications_days_ago': 'منذ {count} ي',
 
-  // Reports & Analytics (Step 6)
   'reports_owner_subtitle': 'إحصائيات الإعارة، العوائد، وتوزيع الطلبات',
   'reports_borrower_title': 'تقارير استعاراتي',
-  'reports_borrower_subtitle': 'تابع نشاط قراءتك وعدد الكتب المستعارة خلال أي فترة',
+  'reports_borrower_subtitle':
+      'تابع نشاط قراءتك وعدد الكتب المستعارة خلال أي فترة',
   'reports_range_7d': '7 أيام',
   'reports_range_30d': '30 يومًا',
   'reports_range_3m': '3 أشهر',
@@ -405,11 +387,11 @@ const Map<String, String> arStrings = {
   'reports_top_categories_subtitle': 'مرتبة حسب عدد النسخ المستعارة في الفترة',
   'reports_books_count_unit': '{count} نسخة',
   'reports_empty_title': 'لا توجد بيانات في هذه الفترة',
-  'reports_empty_subtitle': 'جرّب اختيار نطاق زمني أوسع مثل 30 يومًا أو 3 أشهر.',
+  'reports_empty_subtitle':
+      'جرّب اختيار نطاق زمني أوسع مثل 30 يومًا أو 3 أشهر.',
   'reports_profile_card_title': 'تقارير استعاراتي',
   'reports_profile_card_subtitle': 'استعرض الرسوم البيانية لكتبك وطلباتك',
 
-  // Design System Preview (Step 1 Verification Screen)
   'preview_title': 'تأسيس نظام التصميم',
   'preview_subtitle':
       'معاينة الخطوة الأولى: هوية الورق الدافئ، الخطوط العربية والإنجليزية، الاتجاه التلقائي، والمكونات التفاعلية.',
@@ -447,7 +429,6 @@ const Map<String, String> arStrings = {
   'preview_color_error': 'خطأ',
   'preview_color_info': 'معلومة',
 
-  // Network & API Exceptions
   'error_network_connection':
       'تعذر الاتصال بخادم المكتبة. يرجى التحقق من اتصال الإنترنت.',
   'error_network_timeout':
@@ -462,9 +443,9 @@ const Map<String, String> arStrings = {
   'error_server': 'حدث خطأ في خادم المكتبة. يرجى المحاولة لاحقًا.',
   'error_cancelled': 'تم إلغاء الطلب.',
   'error_unknown': 'حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.',
-  'auth_session_expired_toast': 'انتهت صلاحية الجلسة، يرجى تسجيل الدخول مجددًا.',
+  'auth_session_expired_toast':
+      'انتهت صلاحية الجلسة، يرجى تسجيل الدخول مجددًا.',
 
-  // Developer & Server Settings Sheet
   'server_config_title': 'إعدادات الخادم',
   'server_config_subtitle':
       'بدّل بسهولة بين الوضع التجريبي وخادم Laravel Sanctum المباشر.',
@@ -490,7 +471,6 @@ const Map<String, String> arStrings = {
   'server_save_apply': 'حفظ وتطبيق',
   'server_applied_toast': 'تم تحديث إعدادات الخادم بنجاح.',
 
-  // Payment Methods & Sham Cash Electronic Payment
   'payment_method_cod_title': 'الدفع عند الاستلام',
   'payment_method_cod_subtitle': 'ادفع نقدًا عند استلام الكتاب',
   'payment_method_shamcash_title': 'الدفع الإلكتروني (شام كاش)',
@@ -518,7 +498,6 @@ const Map<String, String> arStrings = {
   'shamcash_ref_copy_btn': 'نسخ',
   'shamcash_ref_copied_toast': 'تم نسخ رقم العملية.',
 
-  // Onboarding
   'onboarding_skip': 'تخطي',
   'onboarding_next': 'التالي',
   'onboarding_start': 'ابدأ الآن',
@@ -536,7 +515,6 @@ const Map<String, String> arStrings = {
   'onboarding_slide_3_subtitle':
       'تعرّف على عنوان المكتبة، واختر بين الدفع عند الاستلام أو الدفع بسهولة من محفظتك الإلكترونية.',
 
-  // Forgot Password & OTP Verification
   'auth_forgot_password_cta': 'نسيت كلمة المرور؟',
   'auth_forgot_title': 'استعادة كلمة المرور',
   'auth_forgot_subtitle':
@@ -565,7 +543,6 @@ const Map<String, String> arStrings = {
   'auth_error_otp_required': 'يرجى إدخال رمز التحقق المكوّن من 6 أرقام.',
   'auth_error_otp_invalid': 'رمز التحقق غير صحيح أو منتهي الصلاحية.',
 
-  // Registration OTP Verification & Success Animation
   'auth_register_step_details': 'بيانات الحساب',
   'auth_register_step_otp': 'رمز التحقق',
   'auth_register_otp_title': 'توثيق رقم الهاتف',
@@ -581,7 +558,6 @@ const Map<String, String> arStrings = {
   'auth_otp_verified_reset_subtitle':
       'تم تأكيد رمز التحقق، يمكنك الآن تعيين كلمة مرور جديدة لحسابك.',
 
-  // Borrower Order Cancel & Return Countdown
   'orders_cancel_btn': 'إلغاء الطلب',
   'orders_cancel_confirm_title': 'إلغاء طلب الاستعارة؟',
   'orders_cancel_confirm_body':
@@ -601,7 +577,6 @@ const Map<String, String> arStrings = {
   'orders_return_countdown_completed': 'تم إرجاع الكتاب وإغلاق الطلب',
   'orders_return_starts_on_receive': 'يبدأ عداد الإرجاع عند تأكيد الاستلام',
 
-  // Wallet & Top-Up Requests
   'payment_method_wallet_title': 'الدفع من المحفظة',
   'payment_method_wallet_subtitle': 'خصم مباشر وفوري من رصيد محفظتك في كتابي',
   'payment_method_wallet_balance_badge': 'الرصيد: {balance}',
@@ -642,10 +617,10 @@ const Map<String, String> arStrings = {
       'ستظهر هنا جميع عمليات الشحن والدفع والاسترداد الخاصة بمحفظتك.',
   'wallet_balance_after_label': 'الرصيد بعد العملية: {balance}',
   'wallet_profile_card_title': 'محفظتي الإلكترونية',
-  'wallet_profile_card_subtitle': 'الرصيد المتاح: {balance} • اضغط للشحن والمتابعة',
+  'wallet_profile_card_subtitle':
+      'الرصيد المتاح: {balance} • اضغط للشحن والمتابعة',
   'wallet_transfer_ref_copied': 'تم نسخ رقم الحوالة.',
 
-  // Owner Wallet Top-Up Review
   'owner_wallet_title': 'طلبات شحن المحافظ',
   'owner_wallet_subtitle': 'تحقّق من رقم الحوالة لقبول أو رفض شحن محفظة الزبون',
   'owner_wallet_profile_card_title': 'طلبات شحن محافظ الزبائن',
@@ -662,7 +637,8 @@ const Map<String, String> arStrings = {
   'owner_wallet_approve_confirm_body':
       'هل تأكدت من استلام الحوالة رقم {reference} بمبلغ {amount}؟ سيتم إضافة الرصيد فوراً لمحفظة {customer}.',
   'owner_wallet_reject_dialog_title': 'رفض طلب الشحن',
-  'owner_wallet_reject_dialog_body': 'يمكنك ذكر سبب الرفض ليظهر للزبون (اختياري).',
+  'owner_wallet_reject_dialog_body':
+      'يمكنك ذكر سبب الرفض ليظهر للزبون (اختياري).',
   'owner_wallet_reject_reason_label': 'سبب الرفض (اختياري)',
   'owner_wallet_reject_reason_hint': 'سبب الرفض',
   'owner_wallet_reject_confirm_btn': 'تأكيد الرفض',
@@ -673,7 +649,6 @@ const Map<String, String> arStrings = {
       'ستظهر طلبات شحن محافظ الزبائن هنا فور إرسالها.',
   'notifications_badge_wallet': 'محفظة',
 
-  // Order Rejection (Owner & Borrower)
   'order_status_rejected': 'مرفوض',
   'owner_order_reject_btn': 'رفض الطلب',
   'owner_order_reject_dialog_title': 'رفض طلب الاستعارة',
@@ -686,7 +661,6 @@ const Map<String, String> arStrings = {
   'order_rejected_banner_title': 'تم رفض هذا الطلب من قِبل المكتبة',
   'order_rejection_reason_label': 'سبب الرفض',
 
-  // Relative Elapsed Time (Owner Orders)
   'time_just_now': 'الآن',
   'time_minutes_ago': 'منذ {count} دقيقة',
   'time_minutes_ago_plural': 'منذ {count} دقائق',
@@ -698,7 +672,6 @@ const Map<String, String> arStrings = {
   'time_days_ago_plural': 'منذ {count} أيام',
   'time_two_days_ago': 'منذ يومين',
 
-  // PDF Report Export & Share
   'reports_export_pdf_btn': 'تصدير ومشاركة PDF',
   'reports_export_pdf_generating': 'جارٍ تجهيز ملف PDF...',
   'reports_export_pdf_error': 'تعذّر إنشاء أو مشاركة ملف التقرير PDF.',

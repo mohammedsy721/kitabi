@@ -1,8 +1,5 @@
-/// Defensive JSON type coercion helpers for Laravel REST API payloads.
-///
-/// Safely normalizes Laravel `decimal` strings (e.g. `"15.50"`), numeric IDs
-/// encoded as strings or numbers, booleans encoded as `0`/`1`/`"true"`, and
-/// ISO-8601 date strings.
+// دوال مساعدة لتحويل قيم JSON بأمان
+
 abstract final class JsonParsers {
   static int parseInt(dynamic value, [int fallback = 0]) {
     if (value is int) return value;

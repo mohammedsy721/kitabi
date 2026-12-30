@@ -1,12 +1,9 @@
+// حالات شاشة إنشاء الحساب
+
 import 'package:equatable/equatable.dart';
 
-/// Sequential steps of the Laravel-ready OTP customer registration workflow.
-enum RegisterStep {
-  enterDetails,
-  verifyOtp,
-}
+enum RegisterStep { enterDetails, verifyOtp }
 
-/// Immutable state for [RegisterCubit].
 class RegisterState extends Equatable {
   const RegisterState({
     this.step = RegisterStep.enterDetails,
@@ -73,24 +70,23 @@ class RegisterState extends Equatable {
       isResending: isResending ?? this.isResending,
       isOtpVerified: isOtpVerified ?? this.isOtpVerified,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
-      fieldErrors:
-          clearFieldErrors ? null : (fieldErrors ?? this.fieldErrors),
+      fieldErrors: clearFieldErrors ? null : (fieldErrors ?? this.fieldErrors),
       infoMessage: clearInfo ? null : (infoMessage ?? this.infoMessage),
     );
   }
 
   @override
   List<Object?> get props => [
-        step,
-        name,
-        phone,
-        password,
-        resendSecondsRemaining,
-        isLoading,
-        isResending,
-        isOtpVerified,
-        errorMessage,
-        fieldErrors,
-        infoMessage,
-      ];
+    step,
+    name,
+    phone,
+    password,
+    resendSecondsRemaining,
+    isLoading,
+    isResending,
+    isOtpVerified,
+    errorMessage,
+    fieldErrors,
+    infoMessage,
+  ];
 }

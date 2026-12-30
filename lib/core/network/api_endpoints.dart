@@ -1,12 +1,8 @@
-/// Centralized Laravel Sanctum REST API endpoint definitions for Kitabi.
-///
-/// Combined with [AppConfig.baseUrl] (`.../api`), these paths resolve to
-/// `/api/register`, `/api/login`, `/api/logout`, `/api/user`, `/api/profile`, etc.
+// مسارات نقاط الاتصال مع خادم Laravel
+
 abstract final class ApiEndpoints {
-  // Health & Diagnostics
   static const String health = '/health';
 
-  // Authentication & Profile (Laravel Sanctum)
   static const String login = '/login';
   static const String register = '/register';
   static const String registerSendOtp = '/register/send-otp';
@@ -19,7 +15,6 @@ abstract final class ApiEndpoints {
   static const String verifyOtp = '/verify-otp';
   static const String resetPassword = '/reset-password';
 
-  // Books Catalog
   static const String books = '/books';
   static String bookDetail(int id) => '/books/$id';
   static const String featuredBooks = '/books/featured';
@@ -27,11 +22,9 @@ abstract final class ApiEndpoints {
   static const String searchBooks = '/books/search';
   static String bookAvailability(int id) => '/books/$id/availability';
 
-  // Categories
   static const String categories = '/categories';
   static String categoryBooks(int id) => '/categories/$id/books';
 
-  // Owner Inventory & Orders Management (Step 5)
   static const String ownerBooks = '/owner/books';
   static String ownerBookDetail(int id) => '/owner/books/$id';
   static String ownerBookStock(int id) => '/owner/books/$id/stock';
@@ -41,7 +34,6 @@ abstract final class ApiEndpoints {
   static String ownerOrderPaymentStatus(int id) =>
       '/owner/orders/$id/payment-status';
 
-  // Borrowing Orders
   static const String orders = '/orders';
   static String orderDetail(int id) => '/orders/$id';
   static const String createOrder = '/orders';
@@ -50,18 +42,15 @@ abstract final class ApiEndpoints {
   static String returnBook(int id) => '/orders/$id/return';
   static String extendBorrow(int id) => '/orders/$id/extend';
 
-  // Favorites / Reading Shelf
   static const String favorites = '/favorites';
   static String toggleFavorite(int bookId) => '/favorites/$bookId/toggle';
 
-  // Notifications
   static const String notifications = '/notifications';
   static const String checkNotificationDeadlines =
       '/notifications/check-deadlines';
   static String markNotificationRead(String id) => '/notifications/$id/read';
   static const String markAllNotificationsRead = '/notifications/read-all';
 
-  // Wallet & Owner Top-Up Review
   static const String wallet = '/wallet';
   static const String walletTopupRequests = '/wallet/topup-requests';
   static const String ownerWalletTopupRequests = '/owner/wallet/topup-requests';
@@ -70,7 +59,6 @@ abstract final class ApiEndpoints {
   static String ownerRejectWalletTopup(int id) =>
       '/owner/wallet/topup-requests/$id/reject';
 
-  // Reports & Library Analytics
   static const String reportsSummary = '/reports/summary';
   static const String borrowingTrends = '/reports/borrowing-trends';
   static const String popularBooksReport = '/reports/popular-books';

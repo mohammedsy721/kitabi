@@ -1,9 +1,10 @@
+// نموذج بيانات المستخدم ودوره
+
 import 'package:equatable/equatable.dart';
 
 import '../../../../core/config/app_config.dart';
 import '../../../../core/utils/json_parsers.dart';
 
-/// User role inside the Kitabi ecosystem.
 enum UserRole {
   borrower('borrower'),
   owner('owner');
@@ -21,7 +22,6 @@ enum UserRole {
   }
 }
 
-/// Immutable user domain model aligned with Laravel Sanctum API payloads.
 class UserModel extends Equatable {
   const UserModel({
     required this.id,
@@ -60,7 +60,6 @@ class UserModel extends Equatable {
   String? get resolvedShamCashImageUrl =>
       AppConfig.resolveMediaUrl(shamCashImageUrl);
 
-  /// Generates 1-2 clean monogram initials for avatar badges across Arabic & English.
   String get initials {
     final primarySegment = name.split('/').first.trim();
     final parts = primarySegment
@@ -82,8 +81,9 @@ class UserModel extends Equatable {
       json['created_at'] ?? json['createdAt'],
     );
     final rawLocation = json['location']?.toString().trim();
-    final rawPayment =
-        (json['payment_info'] ?? json['paymentInfo'])?.toString().trim();
+    final rawPayment = (json['payment_info'] ?? json['paymentInfo'])
+        ?.toString()
+        .trim();
     final parsedLat = JsonParsers.parseNullableDouble(
       json['latitude'] ?? json['lat'] ?? json['library_latitude'],
     );
@@ -96,10 +96,12 @@ class UserModel extends Equatable {
       name: json['name']?.toString().trim() ?? '',
       phone: json['phone']?.toString().trim() ?? '',
       role: UserRole.fromValue(json['role']),
-      location:
-          (rawLocation == null || rawLocation.isEmpty) ? null : rawLocation,
-      paymentInfo:
-          (rawPayment == null || rawPayment.isEmpty) ? null : rawPayment,
+      location: (rawLocation == null || rawLocation.isEmpty)
+          ? null
+          : rawLocation,
+      paymentInfo: (rawPayment == null || rawPayment.isEmpty)
+          ? null
+          : rawPayment,
       avatarUrl: AppConfig.resolveMediaUrl(
         (json['avatar_url'] ?? json['avatarUrl'])?.toString(),
       ),
@@ -175,17 +177,17 @@ class UserModel extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        name,
-        phone,
-        role,
-        location,
-        paymentInfo,
-        avatarUrl,
-        shamCashImageUrl,
-        latitude,
-        longitude,
-        walletBalance,
-        createdAt,
-      ];
+    id,
+    name,
+    phone,
+    role,
+    location,
+    paymentInfo,
+    avatarUrl,
+    shamCashImageUrl,
+    latitude,
+    longitude,
+    walletBalance,
+    createdAt,
+  ];
 }

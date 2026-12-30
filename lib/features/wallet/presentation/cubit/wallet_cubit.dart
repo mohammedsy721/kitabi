@@ -1,3 +1,5 @@
+// إدارة محفظة الزبون وطلبات الشحن
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/config/app_config.dart';
@@ -8,8 +10,6 @@ import '../../data/models/wallet_models.dart';
 import '../../data/repositories/wallet_repository.dart';
 import 'wallet_state.dart';
 
-/// Manages the authenticated Customer's digital wallet balance, top-up request
-/// submissions, and transaction history.
 class WalletCubit extends Cubit<WalletState> {
   WalletCubit({
     required WalletRepository walletRepository,
@@ -130,9 +130,7 @@ class WalletCubit extends Cubit<WalletState> {
     final current = state;
     if (current is WalletLoaded &&
         (current.actionError != null || current.actionSuccess != null)) {
-      emit(
-        current.copyWith(clearActionError: true, clearActionSuccess: true),
-      );
+      emit(current.copyWith(clearActionError: true, clearActionSuccess: true));
     }
   }
 

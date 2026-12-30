@@ -1,3 +1,5 @@
+// حالات طلبات شحن المحافظ للمالك
+
 import 'package:equatable/equatable.dart';
 
 import '../../data/models/wallet_models.dart';

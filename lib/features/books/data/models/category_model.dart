@@ -1,10 +1,11 @@
+// نموذج التصنيف وأيقونته
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter/widgets.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/utils/json_parsers.dart';
 
-/// Descriptor for a selectable category icon in the Library Owner book form.
 class CategoryIconOption {
   const CategoryIconOption({
     required this.key,
@@ -22,7 +23,6 @@ class CategoryIconOption {
       locale.languageCode == 'ar' ? labelAr : labelEn;
 }
 
-/// Immutable book category domain model aligned with Laravel REST API payloads.
 class CategoryModel extends Equatable {
   const CategoryModel({
     required this.id,
@@ -32,109 +32,106 @@ class CategoryModel extends Equatable {
     this.booksCount = 0,
   });
 
-  /// Curated library icon catalog available when a Library Owner adds or
-  /// edits a book category.
   static const List<CategoryIconOption> availableIconOptions =
       <CategoryIconOption>[
-    CategoryIconOption(
-      key: 'book_open',
-      icon: PhosphorIconsRegular.bookOpen,
-      labelAr: 'أدب',
-      labelEn: 'Literature',
-    ),
-    CategoryIconOption(
-      key: 'code',
-      icon: PhosphorIconsRegular.code,
-      labelAr: 'تقنية',
-      labelEn: 'Tech',
-    ),
-    CategoryIconOption(
-      key: 'hourglass',
-      icon: PhosphorIconsRegular.hourglass,
-      labelAr: 'تاريخ',
-      labelEn: 'History',
-    ),
-    CategoryIconOption(
-      key: 'sparkle',
-      icon: PhosphorIconsRegular.sparkle,
-      labelAr: 'تطوير ذات',
-      labelEn: 'Growth',
-    ),
-    CategoryIconOption(
-      key: 'compass',
-      icon: PhosphorIconsRegular.compass,
-      labelAr: 'فلسفة',
-      labelEn: 'Philosophy',
-    ),
-    CategoryIconOption(
-      key: 'atom',
-      icon: PhosphorIconsRegular.atom,
-      labelAr: 'علوم',
-      labelEn: 'Science',
-    ),
-    CategoryIconOption(
-      key: 'moon_stars',
-      icon: PhosphorIconsRegular.moonStars,
-      labelAr: 'دين',
-      labelEn: 'Religion',
-    ),
-    CategoryIconOption(
-      key: 'feather',
-      icon: PhosphorIconsRegular.feather,
-      labelAr: 'شعر',
-      labelEn: 'Poetry',
-    ),
-    CategoryIconOption(
-      key: 'briefcase',
-      icon: PhosphorIconsRegular.briefcase,
-      labelAr: 'أعمال',
-      labelEn: 'Business',
-    ),
-    CategoryIconOption(
-      key: 'palette',
-      icon: PhosphorIconsRegular.palette,
-      labelAr: 'فنون',
-      labelEn: 'Arts',
-    ),
-    CategoryIconOption(
-      key: 'heartbeat',
-      icon: PhosphorIconsRegular.heartbeat,
-      labelAr: 'طب',
-      labelEn: 'Medicine',
-    ),
-    CategoryIconOption(
-      key: 'scales',
-      icon: PhosphorIconsRegular.scales,
-      labelAr: 'قانون',
-      labelEn: 'Law',
-    ),
-    CategoryIconOption(
-      key: 'graduation_cap',
-      icon: PhosphorIconsRegular.graduationCap,
-      labelAr: 'تعليم',
-      labelEn: 'Academic',
-    ),
-    CategoryIconOption(
-      key: 'globe',
-      icon: PhosphorIconsRegular.globeHemisphereEast,
-      labelAr: 'سفر',
-      labelEn: 'Travel',
-    ),
-    CategoryIconOption(
-      key: 'brain',
-      icon: PhosphorIconsRegular.brain,
-      labelAr: 'علم نفس',
-      labelEn: 'Psychology',
-    ),
-    CategoryIconOption(
-      key: 'baby',
-      icon: PhosphorIconsRegular.baby,
-      labelAr: 'أطفال',
-      labelEn: 'Children',
-    ),
-  ];
+        CategoryIconOption(
+          key: 'book_open',
+          icon: PhosphorIconsRegular.bookOpen,
+          labelAr: 'أدب',
+          labelEn: 'Literature',
+        ),
+        CategoryIconOption(
+          key: 'code',
+          icon: PhosphorIconsRegular.code,
+          labelAr: 'تقنية',
+          labelEn: 'Tech',
+        ),
+        CategoryIconOption(
+          key: 'hourglass',
+          icon: PhosphorIconsRegular.hourglass,
+          labelAr: 'تاريخ',
+          labelEn: 'History',
+        ),
+        CategoryIconOption(
+          key: 'sparkle',
+          icon: PhosphorIconsRegular.sparkle,
+          labelAr: 'تطوير ذات',
+          labelEn: 'Growth',
+        ),
+        CategoryIconOption(
+          key: 'compass',
+          icon: PhosphorIconsRegular.compass,
+          labelAr: 'فلسفة',
+          labelEn: 'Philosophy',
+        ),
+        CategoryIconOption(
+          key: 'atom',
+          icon: PhosphorIconsRegular.atom,
+          labelAr: 'علوم',
+          labelEn: 'Science',
+        ),
+        CategoryIconOption(
+          key: 'moon_stars',
+          icon: PhosphorIconsRegular.moonStars,
+          labelAr: 'دين',
+          labelEn: 'Religion',
+        ),
+        CategoryIconOption(
+          key: 'feather',
+          icon: PhosphorIconsRegular.feather,
+          labelAr: 'شعر',
+          labelEn: 'Poetry',
+        ),
+        CategoryIconOption(
+          key: 'briefcase',
+          icon: PhosphorIconsRegular.briefcase,
+          labelAr: 'أعمال',
+          labelEn: 'Business',
+        ),
+        CategoryIconOption(
+          key: 'palette',
+          icon: PhosphorIconsRegular.palette,
+          labelAr: 'فنون',
+          labelEn: 'Arts',
+        ),
+        CategoryIconOption(
+          key: 'heartbeat',
+          icon: PhosphorIconsRegular.heartbeat,
+          labelAr: 'طب',
+          labelEn: 'Medicine',
+        ),
+        CategoryIconOption(
+          key: 'scales',
+          icon: PhosphorIconsRegular.scales,
+          labelAr: 'قانون',
+          labelEn: 'Law',
+        ),
+        CategoryIconOption(
+          key: 'graduation_cap',
+          icon: PhosphorIconsRegular.graduationCap,
+          labelAr: 'تعليم',
+          labelEn: 'Academic',
+        ),
+        CategoryIconOption(
+          key: 'globe',
+          icon: PhosphorIconsRegular.globeHemisphereEast,
+          labelAr: 'سفر',
+          labelEn: 'Travel',
+        ),
+        CategoryIconOption(
+          key: 'brain',
+          icon: PhosphorIconsRegular.brain,
+          labelAr: 'علم نفس',
+          labelEn: 'Psychology',
+        ),
+        CategoryIconOption(
+          key: 'baby',
+          icon: PhosphorIconsRegular.baby,
+          labelAr: 'أطفال',
+          labelEn: 'Children',
+        ),
+      ];
 
-  /// Resolves an arbitrary [iconKey] to its Phosphor icon with a safe fallback.
   static IconData iconForKey(String iconKey) {
     final normalized = iconKey.trim().toLowerCase();
     for (final option in availableIconOptions) {
@@ -151,11 +148,9 @@ class CategoryModel extends Equatable {
   final String iconKey;
   final int booksCount;
 
-  /// Returns the localized category name based on the active [locale].
   String localizedName(Locale locale) =>
       locale.languageCode == 'ar' ? nameAr : nameEn;
 
-  /// Resolves [iconKey] to a corresponding Phosphor regular icon.
   IconData get iconData => iconForKey(iconKey);
 
   factory CategoryModel.fromJson(Map<String, dynamic> json) {
@@ -208,11 +203,5 @@ class CategoryModel extends Equatable {
   }
 
   @override
-  List<Object?> get props => [
-        id,
-        nameAr,
-        nameEn,
-        iconKey,
-        booksCount,
-      ];
+  List<Object?> get props => [id, nameAr, nameEn, iconKey, booksCount];
 }

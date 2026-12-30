@@ -1,3 +1,5 @@
+// شاشة سلة الاستعارة وتأكيد الطلب
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -23,8 +25,6 @@ import '../cubit/borrow_cart_state.dart';
 import '../cubit/borrower_orders_cubit.dart';
 import '../widgets/return_date_picker_tile.dart';
 
-/// Multi-book borrowing basket & checkout screen with per-book return dates,
-/// stock-bounded quantities, and pre-filled delivery/payment confirmation.
 class BorrowCartScreen extends StatefulWidget {
   const BorrowCartScreen({super.key});
 
@@ -39,7 +39,7 @@ class _BorrowCartScreenState extends State<BorrowCartScreen> {
   @override
   void initState() {
     super.initState();
-    // Customer enters delivery address directly inside the borrowing order.
+
     _locationController = TextEditingController();
   }
 
@@ -121,23 +121,23 @@ class _BorrowCartScreenState extends State<BorrowCartScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: 64,
-                  height: 64,
-                  decoration: BoxDecoration(
-                    color: palette.successSoft,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: palette.success.withValues(alpha: 0.35),
-                      width: 1.5,
-                    ),
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    PhosphorIconsRegular.checkCircle,
-                    size: 34,
-                    color: palette.success,
-                  ),
-                )
+                      width: 64,
+                      height: 64,
+                      decoration: BoxDecoration(
+                        color: palette.successSoft,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: palette.success.withValues(alpha: 0.35),
+                          width: 1.5,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(
+                        PhosphorIconsRegular.checkCircle,
+                        size: 34,
+                        color: palette.success,
+                      ),
+                    )
                     .animate()
                     .scale(
                       begin: const Offset(0.7, 0.7),
@@ -273,10 +273,7 @@ class _BorrowCartScreenState extends State<BorrowCartScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Flexible(
-                  child: Text(
-                    l10n.cartTitle,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  child: Text(l10n.cartTitle, overflow: TextOverflow.ellipsis),
                 ),
                 if (cartState.totalCount > 0) ...[
                   const SizedBox(width: 8),
@@ -311,10 +308,7 @@ class _BorrowCartScreenState extends State<BorrowCartScreen> {
                   onPressed: cartState.isSubmitting
                       ? null
                       : () => cartCubit.clearCart(),
-                  icon: Icon(
-                    PhosphorIconsRegular.trash,
-                    color: palette.error,
-                  ),
+                  icon: Icon(PhosphorIconsRegular.trash, color: palette.error),
                 ),
             ],
           ),
@@ -400,9 +394,9 @@ class _BorrowCartScreenState extends State<BorrowCartScreen> {
                                         l10n.cartDeliveryPaymentSection,
                                         style: theme.textTheme.titleMedium
                                             ?.copyWith(
-                                          color: palette.deepInk,
-                                          fontWeight: FontWeight.w700,
-                                        ),
+                                              color: palette.deepInk,
+                                              fontWeight: FontWeight.w700,
+                                            ),
                                       ),
                                     ),
                                   ],

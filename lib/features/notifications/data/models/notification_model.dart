@@ -1,10 +1,11 @@
+// نموذج الإشعارات وأنواعها
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../../core/utils/json_parsers.dart';
 import '../../../auth/data/models/user_model.dart';
 
-/// Semantic categories for Kitabi in-app notifications.
 enum NotificationType {
   returnReminder('return_reminder'),
   newOrder('new_order'),
@@ -43,8 +44,6 @@ enum NotificationType {
   }
 }
 
-/// Immutable notification domain model compatible with both Laravel REST
-/// payloads and reactive mock notifications.
 class NotificationModel extends Equatable {
   const NotificationModel({
     required this.id,
@@ -72,7 +71,6 @@ class NotificationModel extends Equatable {
   final bool isRead;
   final DateTime createdAt;
 
-  /// Returns localized notification title matching [locale].
   String localizedTitle(Locale locale) {
     if (locale.languageCode == 'ar') {
       return titleAr.isNotEmpty ? titleAr : titleEn;
@@ -80,7 +78,6 @@ class NotificationModel extends Equatable {
     return titleEn.isNotEmpty ? titleEn : titleAr;
   }
 
-  /// Returns localized notification message matching [locale].
   String localizedBody(Locale locale) {
     if (locale.languageCode == 'ar') {
       return bodyAr.isNotEmpty ? bodyAr : bodyEn;
@@ -138,8 +135,9 @@ class NotificationModel extends Equatable {
       bodyEn: (rawBodyEn != null && rawBodyEn.isNotEmpty)
           ? rawBodyEn
           : fallbackBody,
-      relatedOrderId:
-          rawRelatedId == null ? null : JsonParsers.parseInt(rawRelatedId),
+      relatedOrderId: rawRelatedId == null
+          ? null
+          : JsonParsers.parseInt(rawRelatedId),
       remainingDays: rawRemainingDays == null
           ? null
           : JsonParsers.parseInt(rawRemainingDays),

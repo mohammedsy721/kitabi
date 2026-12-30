@@ -1,3 +1,5 @@
+// إدارة سلة الاستعارة وإرسال الطلب
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/config/app_config.dart';
@@ -11,11 +13,8 @@ import '../../data/models/order_model.dart';
 import '../../data/repositories/orders_repository.dart';
 import 'borrow_cart_state.dart';
 
-/// Callback returning the current [DateTime] (injectable for deterministic tests).
 typedef NowProvider = DateTime Function();
 
-/// Manages the Borrower's borrowing basket, individual per-book return dates,
-/// stock bounds, and order submission.
 class BorrowCartCubit extends Cubit<BorrowCartState> {
   BorrowCartCubit({
     required OrdersRepository ordersRepository,
@@ -34,8 +33,6 @@ class BorrowCartCubit extends Cubit<BorrowCartState> {
 
   bool containsBook(int bookId) => state.containsBook(bookId);
 
-  /// Adds [book] to the borrowing basket with a default 7-day return date,
-  /// enforcing stock boundaries (`availableQuantity`).
   bool addBook(BookModel book) {
     if (!book.isAvailable) {
       emit(
@@ -114,7 +111,6 @@ class BorrowCartCubit extends Cubit<BorrowCartState> {
     return true;
   }
 
-  /// Removes a book from the basket by [bookId].
   void removeBook(int bookId) {
     final updated = state.items
         .where((item) => item.bookId != bookId)
@@ -127,8 +123,6 @@ class BorrowCartCubit extends Cubit<BorrowCartState> {
     );
   }
 
-  /// Adjusts quantity for [bookId] by [delta], removing at `<= 0` and clamping
-  /// against [maxStock].
   void updateQuantity(int bookId, int delta, int maxStock) {
     final index = state.items.indexWhere((item) => item.bookId == bookId);
     if (index == -1) return;
@@ -163,7 +157,6 @@ class BorrowCartCubit extends Cubit<BorrowCartState> {
     );
   }
 
-  /// Updates the individual return [date] for [bookId].
   void updateReturnDate(int bookId, DateTime date) {
     final index = state.items.indexWhere((item) => item.bookId == bookId);
     if (index == -1) return;
@@ -179,29 +172,24 @@ class BorrowCartCubit extends Cubit<BorrowCartState> {
     );
   }
 
-  /// Updates the Borrower's selected payment method (COD vs Sham Cash).
   void setPaymentMethod(OrderPaymentMethod method) {
     if (state.selectedPaymentMethod == method) return;
     emit(state.copyWith(selectedPaymentMethod: method, clearError: true));
   }
 
-  /// Updates the Sham Cash operation reference number typed by the Borrower.
   void setTransactionReference(String reference) {
     if (state.transactionReference == reference) return;
     emit(state.copyWith(transactionReference: reference));
   }
 
-  /// Empties all items in the basket.
   void clearCart() {
     emit(const BorrowCartState());
   }
 
-  /// Clears transient error or confirmation state.
   void clearFeedback() {
     emit(state.copyWith(clearError: true, clearLastCreatedOrder: true));
   }
 
-  /// Submits the multi-book borrowing order and clears the basket on success.
   Future<OrderModel?> submitOrder({
     required String location,
     required String paymentInfo,

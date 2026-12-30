@@ -1,3 +1,5 @@
+// بطاقة أكثر التصنيفات استعارة
+
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -6,13 +8,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/kitabi_widgets.dart';
 import '../../data/models/report_models.dart';
 
-/// Ranked breakdown card of most-borrowed book categories with smooth animated
-/// horizontal progress indicators.
 class TopBorrowedBreakdownCard extends StatelessWidget {
-  const TopBorrowedBreakdownCard({
-    super.key,
-    required this.stats,
-  });
+  const TopBorrowedBreakdownCard({super.key, required this.stats});
 
   final List<CategoryBorrowStat> stats;
 

@@ -1,3 +1,5 @@
+// المخطط الدائري لحالات الطلبات
+
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -8,13 +10,8 @@ import '../../../../core/widgets/kitabi_widgets.dart';
 import '../../../orders/data/models/order_enums.dart';
 import '../../data/models/report_models.dart';
 
-/// Interactive [PieChart] (Donut style) breaking down orders across
-/// [OrderStatus.preparing], [OrderStatus.sent], and [OrderStatus.received].
 class StatusDonutChart extends StatefulWidget {
-  const StatusDonutChart({
-    super.key,
-    required this.breakdown,
-  });
+  const StatusDonutChart({super.key, required this.breakdown});
 
   final StatusBreakdown breakdown;
 
@@ -213,10 +210,7 @@ class _StatusLegendTile extends StatelessWidget {
               Container(
                 width: 10,
                 height: 10,
-                decoration: BoxDecoration(
-                  color: color,
-                  shape: BoxShape.circle,
-                ),
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
               ),
               const SizedBox(width: 7),
               Expanded(
@@ -226,9 +220,7 @@ class _StatusLegendTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: palette.deepInk,
-                    fontWeight: highlighted
-                        ? FontWeight.w800
-                        : FontWeight.w600,
+                    fontWeight: highlighted ? FontWeight.w800 : FontWeight.w600,
                   ),
                 ),
               ),

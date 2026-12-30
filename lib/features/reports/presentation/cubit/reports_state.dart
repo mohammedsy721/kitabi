@@ -1,8 +1,9 @@
+// حالات التقارير
+
 import 'package:equatable/equatable.dart';
 
 import '../../data/models/report_models.dart';
 
-/// States emitted by [ReportsCubit].
 sealed class ReportsState extends Equatable {
   const ReportsState({required this.activeRange});
 
@@ -16,15 +17,13 @@ final class ReportsInitial extends ReportsState {
   ReportsInitial({ReportDateRange? activeRange})
     : super(
         activeRange:
-            activeRange ?? ReportDateRange.fromPreset(ReportDatePreset.last30Days),
+            activeRange ??
+            ReportDateRange.fromPreset(ReportDatePreset.last30Days),
       );
 }
 
 final class ReportsLoading extends ReportsState {
-  const ReportsLoading({
-    required super.activeRange,
-    this.previousSummary,
-  });
+  const ReportsLoading({required super.activeRange, this.previousSummary});
 
   final LibraryReportSummary? previousSummary;
 

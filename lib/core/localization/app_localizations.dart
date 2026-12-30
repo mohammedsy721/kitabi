@@ -1,3 +1,5 @@
+// محرك الترجمة وتنسيق الأسعار والتواريخ والوقت النسبي
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show NumberFormat;
@@ -5,10 +7,6 @@ import 'package:intl/intl.dart' show NumberFormat;
 import 'ar_strings.dart';
 import 'en_strings.dart';
 
-/// Bilingual (Arabic / English) localization delegate and lookup helper for Kitabi.
-///
-/// Access translations anywhere inside a widget tree via `context.l10n` or
-/// `AppLocalizations.of(context)`.
 class AppLocalizations {
   const AppLocalizations(this.locale);
 
@@ -17,14 +15,13 @@ class AppLocalizations {
   static const LocalizationsDelegate<AppLocalizations> delegate =
       _AppLocalizationsDelegate();
 
-  static const List<Locale> supportedLocales = [
-    Locale('en'),
-    Locale('ar'),
-  ];
+  static const List<Locale> supportedLocales = [Locale('en'), Locale('ar')];
 
   static AppLocalizations of(BuildContext context) {
-    final instance =
-        Localizations.of<AppLocalizations>(context, AppLocalizations);
+    final instance = Localizations.of<AppLocalizations>(
+      context,
+      AppLocalizations,
+    );
     assert(instance != null, 'AppLocalizations not found in widget tree.');
     return instance!;
   }
@@ -39,8 +36,6 @@ class AppLocalizations {
   TextDirection get textDirection =>
       isArabic ? TextDirection.rtl : TextDirection.ltr;
 
-  /// Looks up a translation key directly for the active [locale], falling back
-  /// gracefully to English if missing.
   String translate(String key, [Map<String, String>? params]) {
     final activeMap =
         _localizedValues[locale.languageCode] ?? _localizedValues['en']!;
@@ -54,15 +49,11 @@ class AppLocalizations {
     return value;
   }
 
-  /// Resolves a key for an explicit [languageCode] without needing a [BuildContext].
-  /// Helpful inside core layers such as Dio interceptors and mock repositories.
   static String translateForLocale(String languageCode, String key) {
-    final activeMap =
-        _localizedValues[languageCode] ?? _localizedValues['en']!;
+    final activeMap = _localizedValues[languageCode] ?? _localizedValues['en']!;
     return activeMap[key] ?? _localizedValues['en']![key] ?? key;
   }
 
-  // Typed Getters — Brand & App
   String get appName => translate('app_name');
   String get appNameDual => translate('app_name_dual');
   String get appTagline => translate('app_tagline');
@@ -71,11 +62,9 @@ class AppLocalizations {
   String get switchLanguageTooltip => translate('switch_language_tooltip');
   String get appVersionLabel => translate('app_version_label');
 
-  // Splash
   String get splashLoading => translate('splash_loading');
   String get splashBismillah => translate('splash_bismillah');
 
-  // Common
   String get commonContinue => translate('common_continue');
   String get commonCancel => translate('common_cancel');
   String get commonRetry => translate('common_retry');
@@ -91,7 +80,6 @@ class AppLocalizations {
   String get commonNotProvided => translate('common_not_provided');
   String get commonUpcomingBadge => translate('common_upcoming_badge');
 
-  // Auth
   String get authSignIn => translate('auth_sign_in');
   String get authRegister => translate('auth_register');
   String get authLoginWelcome => translate('auth_login_welcome');
@@ -104,8 +92,7 @@ class AppLocalizations {
   String get authPasswordHint => translate('auth_password_hint');
   String get authConfirmPasswordLabel =>
       translate('auth_confirm_password_label');
-  String get authConfirmPasswordHint =>
-      translate('auth_confirm_password_hint');
+  String get authConfirmPasswordHint => translate('auth_confirm_password_hint');
   String get authFullNameLabel => translate('auth_full_name_label');
   String get authFullNameHint => translate('auth_full_name_hint');
   String get authLocationLabel => translate('auth_location_label');
@@ -151,7 +138,6 @@ class AppLocalizations {
       translate('auth_owner_register_subtitle');
   String get commonOptionalTag => translate('common_optional_tag');
 
-  // Library Real Map Picker & Viewer
   String get mapPickLocationTitle => translate('map_pick_location_title');
   String get mapPickLocationSubtitle => translate('map_pick_location_subtitle');
   String get mapPickLocationCta => translate('map_pick_location_cta');
@@ -187,11 +173,9 @@ class AppLocalizations {
   String get authErrorPasswordMismatch =>
       translate('auth_error_password_mismatch');
 
-  // Roles
   String get roleBorrower => translate('role_borrower');
   String get roleOwner => translate('role_owner');
 
-  // Profile & Edit Profile Sheet
   String get profileTitle => translate('profile_title');
   String get profileEditBtn => translate('profile_edit_btn');
   String get profileEditSheetTitle => translate('profile_edit_sheet_title');
@@ -212,7 +196,6 @@ class AppLocalizations {
   String get profileLogoutConfirmAction =>
       translate('profile_logout_confirm_action');
 
-  // Shell Tabs & Placeholders
   String get navLibrary => translate('nav_library');
   String get navInventory => translate('nav_inventory');
   String get navOrders => translate('nav_orders');
@@ -233,7 +216,6 @@ class AppLocalizations {
       translate('placeholder_favorites_desc');
   String get placeholderReportsDesc => translate('placeholder_reports_desc');
 
-  // Books Catalog & Search
   String catalogGreeting(String name) =>
       translate('catalog_greeting', {'name': name});
   String get catalogBorrowerSubtitle => translate('catalog_borrower_subtitle');
@@ -261,15 +243,13 @@ class AppLocalizations {
     return '$formatted $currencySymbol';
   }
 
-  // Book Details
   String get bookDetailsTitle => translate('book_details_title');
   String get bookDetailsPriceLabel => translate('book_details_price_label');
   String get bookDetailsAvailableLabel =>
       translate('book_details_available_label');
   String get bookDetailsCategoryLabel =>
       translate('book_details_category_label');
-  String get bookDetailsAboutHeading =>
-      translate('book_details_about_heading');
+  String get bookDetailsAboutHeading => translate('book_details_about_heading');
   String bookDetailsByAuthor(String author) =>
       translate('book_details_by_author', {'author': author});
   String get bookDetailsRequestBorrow =>
@@ -279,7 +259,6 @@ class AppLocalizations {
       translate('book_details_owner_step5_notice');
   String get bookDetailsNotFound => translate('book_details_not_found');
 
-  // Favorites
   String get favoritesSubtitle => translate('favorites_subtitle');
   String get favoritesEmptyTitle => translate('favorites_empty_title');
   String get favoritesEmptySubtitle => translate('favorites_empty_subtitle');
@@ -288,7 +267,6 @@ class AppLocalizations {
   String get favoritesRemovedToast => translate('favorites_removed_toast');
   String get favoritesToggleTooltip => translate('favorites_toggle_tooltip');
 
-  // Borrowing Basket & Orders (Step 4)
   String get orderStatusPreparing => translate('order_status_preparing');
   String get orderStatusSent => translate('order_status_sent');
   String get orderStatusReceived => translate('order_status_received');
@@ -359,8 +337,10 @@ class AppLocalizations {
         'orderNumber': orderNumber,
         'status': status,
       });
-  String orderDetailsConfirmSentBody(String orderNumber) =>
-      translate('order_details_confirm_sent_body', {'orderNumber': orderNumber});
+  String orderDetailsConfirmSentBody(String orderNumber) => translate(
+    'order_details_confirm_sent_body',
+    {'orderNumber': orderNumber},
+  );
   String orderDetailsStatusUpdated(String status) =>
       translate('order_details_status_updated', {'status': status});
   String get orderDetailsBooksHeading =>
@@ -379,7 +359,6 @@ class AppLocalizations {
   String orderDetailsPlacedOn(String date) =>
       translate('order_details_placed_on', {'date': date});
 
-  // Owner Inventory, Book Form & Orders Management (Step 5)
   String get bookFormAddTitle => translate('book_form_add_title');
   String get bookFormEditTitle => translate('book_form_edit_title');
   String get bookFormSubtitleAdd => translate('book_form_subtitle_add');
@@ -470,7 +449,6 @@ class AppLocalizations {
   String get orderDetailsPaymentToggleHint =>
       translate('order_details_payment_toggle_hint');
 
-  // Notifications & Reminders (Step 6)
   String get notificationsSubtitle => translate('notifications_subtitle');
   String get notificationsFilterAll => translate('notifications_filter_all');
   String get notificationsFilterUnread =>
@@ -504,7 +482,6 @@ class AppLocalizations {
   String notificationsDaysAgo(int count) =>
       translate('notifications_days_ago', {'count': '$count'});
 
-  // Reports & Analytics (Step 6)
   String get reportsOwnerSubtitle => translate('reports_owner_subtitle');
   String get reportsBorrowerTitle => translate('reports_borrower_title');
   String get reportsBorrowerSubtitle => translate('reports_borrower_subtitle');
@@ -526,8 +503,7 @@ class AppLocalizations {
   String get reportsDonutChartTitle => translate('reports_donut_chart_title');
   String get reportsDonutChartSubtitle =>
       translate('reports_donut_chart_subtitle');
-  String get reportsDonutCenterTotal =>
-      translate('reports_donut_center_total');
+  String get reportsDonutCenterTotal => translate('reports_donut_center_total');
   String get reportsTopCategoriesTitle =>
       translate('reports_top_categories_title');
   String get reportsTopCategoriesSubtitle =>
@@ -540,11 +516,11 @@ class AppLocalizations {
   String get reportsProfileCardSubtitle =>
       translate('reports_profile_card_subtitle');
 
-  // Preview Screen
   String get previewTitle => translate('preview_title');
   String get previewSubtitle => translate('preview_subtitle');
   String get previewSectionPalette => translate('preview_section_palette');
-  String get previewSectionTypography => translate('preview_section_typography');
+  String get previewSectionTypography =>
+      translate('preview_section_typography');
   String get previewSectionButtons => translate('preview_section_buttons');
   String get previewSectionInputs => translate('preview_section_inputs');
   String get previewSectionCards => translate('preview_section_cards');
@@ -552,25 +528,20 @@ class AppLocalizations {
   String get previewSectionNetwork => translate('preview_section_network');
   String get previewFontCaption => translate('preview_font_caption');
   String get previewBookTitleSample => translate('preview_book_title_sample');
-  String get previewBookAuthorSample =>
-      translate('preview_book_author_sample');
+  String get previewBookAuthorSample => translate('preview_book_author_sample');
   String get previewBookDescSample => translate('preview_book_desc_sample');
   String get previewBtnPrimary => translate('preview_btn_primary');
   String get previewBtnSecondary => translate('preview_btn_secondary');
   String get previewBtnAccent => translate('preview_btn_accent');
-  String get previewBtnToggleLoading =>
-      translate('preview_btn_toggle_loading');
+  String get previewBtnToggleLoading => translate('preview_btn_toggle_loading');
   String get previewBtnTriggerError => translate('preview_btn_trigger_error');
   String get previewBtnClearError => translate('preview_btn_clear_error');
   String get previewInputLabel => translate('preview_input_label');
   String get previewInputHint => translate('preview_input_hint');
-  String get previewInputErrorSample =>
-      translate('preview_input_error_sample');
-  String get previewNetworkModeLabel =>
-      translate('preview_network_mode_label');
+  String get previewInputErrorSample => translate('preview_input_error_sample');
+  String get previewNetworkModeLabel => translate('preview_network_mode_label');
   String get previewNetworkUrlLabel => translate('preview_network_url_label');
-  String get previewNetworkLangLabel =>
-      translate('preview_network_lang_label');
+  String get previewNetworkLangLabel => translate('preview_network_lang_label');
   String get previewColorParchment => translate('preview_color_parchment');
   String get previewColorIvory => translate('preview_color_ivory');
   String get previewColorBeige => translate('preview_color_beige');
@@ -581,7 +552,6 @@ class AppLocalizations {
   String get previewColorError => translate('preview_color_error');
   String get previewColorInfo => translate('preview_color_info');
 
-  // Session & Developer Server Settings (Step 7)
   String get authSessionExpiredToast => translate('auth_session_expired_toast');
   String get serverConfigTitle => translate('server_config_title');
   String get serverConfigSubtitle => translate('server_config_subtitle');
@@ -598,16 +568,13 @@ class AppLocalizations {
   String get serverPresetLan => translate('server_preset_lan');
   String get serverTestConnection => translate('server_test_connection');
   String get serverTesting => translate('server_testing');
-  String serverConnectedLabel(int ms, String endpoint) => translate(
-    'server_connected_label',
-    {'ms': '$ms', 'endpoint': endpoint},
-  );
+  String serverConnectedLabel(int ms, String endpoint) =>
+      translate('server_connected_label', {'ms': '$ms', 'endpoint': endpoint});
   String get serverUnreachableLabel => translate('server_unreachable_label');
   String get serverUnreachableHint => translate('server_unreachable_hint');
   String get serverSaveApply => translate('server_save_apply');
   String get serverAppliedToast => translate('server_applied_toast');
 
-  // Payment Methods & Sham Cash Electronic Payment
   String get paymentMethodCodTitle => translate('payment_method_cod_title');
   String get paymentMethodCodSubtitle =>
       translate('payment_method_cod_subtitle');
@@ -623,25 +590,21 @@ class AppLocalizations {
       translate('shamcash_owner_upload_subtitle');
   String get shamCashOwnerChangeBtn => translate('shamcash_owner_change_btn');
   String get shamCashOwnerRemoveBtn => translate('shamcash_owner_remove_btn');
-  String get shamCashOwnerReadyBadge =>
-      translate('shamcash_owner_ready_badge');
+  String get shamCashOwnerReadyBadge => translate('shamcash_owner_ready_badge');
   String get shamCashOwnerPickError => translate('shamcash_owner_pick_error');
   String get shamCashCustomerCardTitle =>
       translate('shamcash_customer_card_title');
-  String get shamCashCustomerTapZoom =>
-      translate('shamcash_customer_tap_zoom');
+  String get shamCashCustomerTapZoom => translate('shamcash_customer_tap_zoom');
   String get shamCashCustomerNotAdded =>
       translate('shamcash_customer_not_added');
   String get shamCashRefLabel => translate('shamcash_ref_label');
   String get shamCashRefHint => translate('shamcash_ref_hint');
   String get shamCashRefHelper => translate('shamcash_ref_helper');
   String get shamCashRefRequired => translate('shamcash_ref_required');
-  String get shamCashRefSummaryLabel =>
-      translate('shamcash_ref_summary_label');
+  String get shamCashRefSummaryLabel => translate('shamcash_ref_summary_label');
   String get shamCashRefCopyBtn => translate('shamcash_ref_copy_btn');
   String get shamCashRefCopiedToast => translate('shamcash_ref_copied_toast');
 
-  // Onboarding
   String get onboardingSkip => translate('onboarding_skip');
   String get onboardingNext => translate('onboarding_next');
   String get onboardingStart => translate('onboarding_start');
@@ -659,7 +622,6 @@ class AppLocalizations {
   String get onboardingSlide3Subtitle =>
       translate('onboarding_slide_3_subtitle');
 
-  // Forgot Password & OTP Verification
   String get authForgotPasswordCta => translate('auth_forgot_password_cta');
   String get authForgotTitle => translate('auth_forgot_title');
   String get authForgotSubtitle => translate('auth_forgot_subtitle');
@@ -692,7 +654,6 @@ class AppLocalizations {
   String get authErrorOtpRequired => translate('auth_error_otp_required');
   String get authErrorOtpInvalid => translate('auth_error_otp_invalid');
 
-  // Registration OTP Verification & Success Animation
   String get authRegisterStepDetails => translate('auth_register_step_details');
   String get authRegisterStepOtp => translate('auth_register_step_otp');
   String get authRegisterOtpTitle => translate('auth_register_otp_title');
@@ -709,7 +670,6 @@ class AppLocalizations {
   String get authOtpVerifiedResetSubtitle =>
       translate('auth_otp_verified_reset_subtitle');
 
-  // Borrower Order Cancel & Return Countdown
   String get ordersCancelBtn => translate('orders_cancel_btn');
   String get ordersCancelConfirmTitle =>
       translate('orders_cancel_confirm_title');
@@ -738,7 +698,6 @@ class AppLocalizations {
   String get ordersReturnStartsOnReceive =>
       translate('orders_return_starts_on_receive');
 
-  // Wallet & Top-Up Requests
   String get paymentMethodWalletTitle =>
       translate('payment_method_wallet_title');
   String get paymentMethodWalletSubtitle =>
@@ -790,7 +749,6 @@ class AppLocalizations {
       translate('wallet_profile_card_subtitle', {'balance': balance});
   String get walletTransferRefCopied => translate('wallet_transfer_ref_copied');
 
-  // Owner Wallet Top-Up Review
   String get ownerWalletTitle => translate('owner_wallet_title');
   String get ownerWalletSubtitle => translate('owner_wallet_subtitle');
   String get ownerWalletProfileCardTitle =>
@@ -836,9 +794,9 @@ class AppLocalizations {
   String get ownerWalletEmptyTitle => translate('owner_wallet_empty_title');
   String get ownerWalletEmptySubtitle =>
       translate('owner_wallet_empty_subtitle');
-  String get notificationsBadgeWallet => translate('notifications_badge_wallet');
+  String get notificationsBadgeWallet =>
+      translate('notifications_badge_wallet');
 
-  // Order Rejection
   String get orderStatusRejected => translate('order_status_rejected');
   String get ownerOrderRejectBtn => translate('owner_order_reject_btn');
   String get ownerOrderRejectDialogTitle =>
@@ -857,11 +815,8 @@ class AppLocalizations {
   String get orderRejectionReasonLabel =>
       translate('order_rejection_reason_label');
 
-  // Relative Elapsed Time (Owner Orders)
   String get timeJustNow => translate('time_just_now');
 
-  /// Formats how long ago [createdAt] occurred in natural localized Arabic or
-  /// English (e.g. `الآن` / `منذ 5 دقائق` / `منذ 1 ساعة` / `منذ يومين`).
   String formatRelativeTime(DateTime createdAt, {DateTime? now}) {
     final reference = now ?? DateTime.now();
     final diff = reference.difference(createdAt);
@@ -892,7 +847,6 @@ class AppLocalizations {
     return translate('time_days_ago', {'count': '$days'});
   }
 
-  // PDF Report Export & Share
   String get reportsExportPdfBtn => translate('reports_export_pdf_btn');
   String get reportsExportPdfGenerating =>
       translate('reports_export_pdf_generating');
@@ -918,8 +872,7 @@ class _AppLocalizationsDelegate
   const _AppLocalizationsDelegate();
 
   @override
-  bool isSupported(Locale locale) =>
-      ['en', 'ar'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => ['en', 'ar'].contains(locale.languageCode);
 
   @override
   Future<AppLocalizations> load(Locale locale) =>
@@ -930,7 +883,6 @@ class _AppLocalizationsDelegate
       false;
 }
 
-/// Ergonomic localization access on [BuildContext].
 extension KitabiLocalizationsContext on BuildContext {
   AppLocalizations get l10n => AppLocalizations.of(this);
 }

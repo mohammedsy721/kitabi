@@ -1,27 +1,14 @@
+// دوال استخراج البيانات من استجابات JSON
+
 import '../utils/json_parsers.dart';
 import 'api_exception.dart';
 
-/// Top-level helper unwrapping a single Laravel JSON resource/object.
-///
-/// Gracefully handles:
-/// - `{ "data": { ... } }`
-/// - `{ "data": { "<fallbackKey>": { ... } } }`
-/// - `{ "<fallbackKey>": { ... } }`
-/// - Direct raw JSON objects `{ ... }`
 Map<String, dynamic> extractData(dynamic body, {String? fallbackKey}) =>
     ApiResponse.extractData(body, fallbackKey: fallbackKey);
 
-/// Top-level helper unwrapping a Laravel JSON list or paginated collection.
-///
-/// Gracefully handles:
-/// - Raw JSON lists `[ ... ]`
-/// - Laravel API Resource collections `{ "data": [ ... ] }`
-/// - Laravel Paginator envelopes `{ "data": [ ... ], "meta": {...}, "links": {...} }`
-/// - Nested wrapped collections `{ "data": { "data": [ ... ] } }` or `{ "<fallbackKey>": [ ... ] }`
 List<Map<String, dynamic>> extractList(dynamic body, {String? fallbackKey}) =>
     ApiResponse.extractList(body, fallbackKey: fallbackKey);
 
-/// Pagination metadata mirroring Laravel's standard JSON paginator (`meta`).
 class PaginationMeta {
   const PaginationMeta({
     required this.currentPage,
@@ -47,11 +34,6 @@ class PaginationMeta {
   }
 }
 
-/// Generic envelope for Laravel REST API responses.
-///
-/// Supports wrapped responses (`{ "success": true, "message": "...", "data": ... }`),
-/// standard Laravel Resource collections (`{ "data": [...], "meta": {...}, "links": {...} }`),
-/// and raw JSON payloads.
 class ApiResponse<T> {
   const ApiResponse({
     required this.success,
@@ -92,11 +74,7 @@ class ApiResponse<T> {
     );
   }
 
-  /// Unwraps a Laravel object/resource payload into `Map<String, dynamic>`.
-  static Map<String, dynamic> extractData(
-    dynamic body, {
-    String? fallbackKey,
-  }) {
+  static Map<String, dynamic> extractData(dynamic body, {String? fallbackKey}) {
     if (body is Map) {
       var map = Map<String, dynamic>.from(body);
       final nestedData = map['data'];
@@ -115,8 +93,6 @@ class ApiResponse<T> {
     );
   }
 
-  /// Unwraps a Laravel array, Resource collection, or Paginator envelope into
-  /// a normalized `List<Map<String, dynamic>>`.
   static List<Map<String, dynamic>> extractList(
     dynamic body, {
     String? fallbackKey,

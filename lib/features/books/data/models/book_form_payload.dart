@@ -1,9 +1,9 @@
+// نموذج بيانات إضافة أو تعديل الكتاب
+
 import 'package:equatable/equatable.dart';
 
 import 'book_model.dart';
 
-/// Validated payload submitted when creating or updating a library book via
-/// Laravel Sanctum (`POST /owner/books` or `PUT /owner/books/{id}`).
 class BookFormPayload extends Equatable {
   const BookFormPayload({
     required this.title,
@@ -39,21 +39,18 @@ class BookFormPayload extends Equatable {
     );
   }
 
-  /// Returns trimmed `coverUrl` or `null` when empty.
   String? get normalizedCoverUrl {
     final trimmed = coverUrl?.trim();
     if (trimmed == null || trimmed.isEmpty) return null;
     return trimmed;
   }
 
-  /// Returns trimmed `categoryName` or `null` when empty.
   String? get normalizedCategoryName {
     final trimmed = categoryName?.trim();
     if (trimmed == null || trimmed.isEmpty) return null;
     return trimmed;
   }
 
-  /// Returns trimmed `categoryIconKey` or `null` when empty.
   String? get normalizedCategoryIconKey {
     final trimmed = categoryIconKey?.trim();
     if (trimmed == null || trimmed.isEmpty) return null;
@@ -78,14 +75,14 @@ class BookFormPayload extends Equatable {
 
   @override
   List<Object?> get props => [
-        title,
-        author,
-        categoryId,
-        availableQuantity,
-        price,
-        description,
-        coverUrl,
-        categoryName,
-        categoryIconKey,
-      ];
+    title,
+    author,
+    categoryId,
+    availableQuantity,
+    price,
+    description,
+    coverUrl,
+    categoryName,
+    categoryIconKey,
+  ];
 }

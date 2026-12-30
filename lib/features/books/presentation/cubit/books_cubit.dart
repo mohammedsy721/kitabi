@@ -1,3 +1,5 @@
+// إدارة فهرس الكتب والبحث والفلترة بالتصنيف
+
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -11,18 +13,15 @@ import '../../data/models/category_model.dart';
 import '../../data/repositories/books_repository.dart';
 import 'books_state.dart';
 
-/// Coordinates book catalog loading, category filtering, debounced search,
-/// pull-to-refresh, and single-book lookups.
 class BooksCubit extends Cubit<BooksState> {
   BooksCubit({
     required BooksRepository booksRepository,
     LocaleCodeProvider? localeProvider,
     Duration searchDebounceDuration = const Duration(milliseconds: 300),
-  })  : _booksRepository = booksRepository,
-        _localeProvider =
-            localeProvider ?? (() => AppConfig.defaultLocaleCode),
-        _searchDebounceDuration = searchDebounceDuration,
-        super(const BooksInitial());
+  }) : _booksRepository = booksRepository,
+       _localeProvider = localeProvider ?? (() => AppConfig.defaultLocaleCode),
+       _searchDebounceDuration = searchDebounceDuration,
+       super(const BooksInitial());
 
   final BooksRepository _booksRepository;
   final LocaleCodeProvider _localeProvider;
@@ -35,19 +34,15 @@ class BooksCubit extends Cubit<BooksState> {
   Timer? _searchDebounceTimer;
   int _requestId = 0;
 
-  /// Currently selected category filter (`null` represents "All").
   int? get selectedCategoryId => _selectedCategoryId;
 
-  /// Current search query applied to the catalog.
   String get searchQuery => _searchQuery;
 
-  /// Loads categories and books for the active filters.
   Future<void> loadCatalog() {
     _searchDebounceTimer?.cancel();
     return _loadData(showLoadingState: true, fetchCategories: true);
   }
 
-  /// Selects a category filter (`null` for all categories) and reloads books.
   Future<void> selectCategory(int? categoryId) {
     _searchDebounceTimer?.cancel();
     if (_selectedCategoryId == categoryId && state is BooksLoaded) {
@@ -57,7 +52,7 @@ class BooksCubit extends Cubit<BooksState> {
     return _loadData(showLoadingState: true, fetchCategories: false);
   }
 
-  /// Applies a real-time search [query] debounced by 300ms.
+  // تأخير البحث 300ms لتخفيف الطلبات على الخادم
   void search(String query) {
     if (isClosed) return;
     _searchQuery = query;
@@ -68,7 +63,6 @@ class BooksCubit extends Cubit<BooksState> {
     });
   }
 
-  /// Clears active category and search filters and reloads the full catalog.
   Future<void> resetFilters() {
     _searchDebounceTimer?.cancel();
     _selectedCategoryId = null;
@@ -76,13 +70,11 @@ class BooksCubit extends Cubit<BooksState> {
     return _loadData(showLoadingState: true, fetchCategories: false);
   }
 
-  /// Refreshes categories and books while preserving visible content if loaded.
   Future<void> refreshCatalog() {
     _searchDebounceTimer?.cancel();
     return _loadData(showLoadingState: false, fetchCategories: true);
   }
 
-  /// Fetches the latest details for a single book by [id], or `null` if not found.
   Future<BookModel?> getBookById(int id) async {
     try {
       final book = await _booksRepository.getBookById(id);
@@ -172,7 +164,6 @@ class BooksCubit extends Cubit<BooksState> {
     }
   }
 
-  /// Returns the latest in-memory [BookModel] for [id], if loaded.
   BookModel? findCachedBookById(int id) {
     final current = state;
     final pool = current is BooksLoaded ? current.books : _books;

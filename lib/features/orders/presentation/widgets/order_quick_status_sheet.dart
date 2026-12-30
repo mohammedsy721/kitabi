@@ -1,3 +1,5 @@
+// القائمة السفلية السريعة لتحديث حالة الطلب
+
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -6,8 +8,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../data/models/order_enums.dart';
 import '../../data/models/order_model.dart';
 
-/// Opens the tactile warm-parchment status selection bottom sheet shared by
-/// Borrower and Owner order views. Returns the chosen [OrderStatus] if picked.
 Future<OrderStatus?> showOrderQuickStatusSheet(
   BuildContext context, {
   required OrderModel order,

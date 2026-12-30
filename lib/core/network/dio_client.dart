@@ -1,3 +1,5 @@
+// عميل Dio المركزي مع معترضات التوكن واللغة والأخطاء
+
 import 'dart:async';
 
 import 'package:dio/dio.dart';
@@ -10,12 +12,8 @@ import '../localization/app_localizations.dart';
 import 'api_endpoints.dart';
 import 'api_exception.dart';
 
-/// Callback returning the active ISO language code (`'en'` or `'ar'`).
 typedef LocaleCodeProvider = String Function();
 
-/// Laravel Sanctum-ready [Dio] HTTP client with dynamic `Accept-Language`
-/// headers, Bearer token injection, pretty debug logging, dynamic `baseUrl`
-/// switching, global `401` expiry signaling, and localized [ApiException] mapping.
 class DioClient {
   DioClient({
     required LocaleCodeProvider localeProvider,
@@ -70,6 +68,7 @@ class DioClient {
     ]);
   }
 
+  // إخفاء بيانات طلبات المصادقة وOTP من سجلات التطوير
   static bool _isSensitiveAuthPath(String path) {
     final normalized = path.toLowerCase();
     return normalized.endsWith(ApiEndpoints.login) ||
@@ -88,43 +87,35 @@ class DioClient {
   final StreamController<ApiException> _unauthorizedController =
       StreamController<ApiException>.broadcast();
 
-  /// Broadcast stream emitting when a protected endpoint responds with `401`.
-  Stream<ApiException> get onUnauthorizedStream => _unauthorizedController.stream;
+  Stream<ApiException> get onUnauthorizedStream =>
+      _unauthorizedController.stream;
 
-  /// Active Laravel API base URL.
   String get baseUrl => _dio.options.baseUrl;
 
-  /// Updates the active Laravel API base URL at runtime (e.g. from ServerConfigSheet).
   void updateBaseUrl(String nextBaseUrl) {
     _dio.options.baseUrl = AppConfig.normalizeApiBaseUrl(nextBaseUrl);
   }
 
-  /// Exposes the underlying [Dio] instance for advanced streaming/multipart calls.
   Dio get rawDio => _dio;
 
-  /// Exposes configured encrypted storage for mock/remote auth token parity.
   FlutterSecureStorage get secureStorage => _secureStorage;
 
   void dispose() {
     _unauthorizedController.close();
   }
 
-  /// Returns a snapshot of default headers including the live locale header.
   Map<String, String> get effectiveStaticHeaders => <String, String>{
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-        'Accept-Language': _localeProvider(),
-      };
+    'Accept': 'application/json',
+    'Content-Type': 'application/json',
+    'Accept-Language': _localeProvider(),
+  };
 
-  /// Persists a Laravel Sanctum Bearer token in encrypted secure storage.
   Future<void> saveAuthToken(String token) =>
       _secureStorage.write(key: AppConfig.secureTokenKey, value: token);
 
-  /// Reads the stored Sanctum Bearer token, if present.
   Future<String?> readAuthToken() =>
       _secureStorage.read(key: AppConfig.secureTokenKey);
 
-  /// Removes the Sanctum Bearer token (e.g. on logout or 401 expiry).
   Future<void> clearAuthToken() =>
       _secureStorage.delete(key: AppConfig.secureTokenKey);
 
@@ -239,6 +230,7 @@ class DioClient {
   }
 }
 
+// حقن الترويسات واللغة وتوكن Sanctum تلقائياً في كل طلب
 class _KitabiHeaderAndAuthInterceptor extends Interceptor {
   _KitabiHeaderAndAuthInterceptor({
     required this.localeProvider,
@@ -266,6 +258,7 @@ class _KitabiHeaderAndAuthInterceptor extends Interceptor {
   }
 }
 
+// تحويل أخطاء الشبكة وأكواد HTTP ومعالجة انتهاء الجلسة (401)
 class _KitabiErrorInterceptor extends Interceptor {
   _KitabiErrorInterceptor({
     required this.localeProvider,
@@ -308,10 +301,7 @@ class _KitabiErrorInterceptor extends Interceptor {
       case DioExceptionType.cancel:
         mapped = ApiException(
           type: ApiErrorType.cancelled,
-          message: AppLocalizations.translateForLocale(
-            lang,
-            'error_cancelled',
-          ),
+          message: AppLocalizations.translateForLocale(lang, 'error_cancelled'),
           rawError: err,
         );
       case DioExceptionType.badResponse:
@@ -331,10 +321,7 @@ class _KitabiErrorInterceptor extends Interceptor {
         mapped = ApiException(
           type: ApiErrorType.unknown,
           statusCode: err.response?.statusCode,
-          message: AppLocalizations.translateForLocale(
-            lang,
-            'error_unknown',
-          ),
+          message: AppLocalizations.translateForLocale(lang, 'error_unknown'),
           rawError: err,
         );
     }

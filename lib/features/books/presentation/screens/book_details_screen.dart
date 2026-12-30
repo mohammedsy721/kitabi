@@ -1,3 +1,5 @@
+// شاشة تفاصيل الكتاب
+
 import 'dart:io';
 import 'dart:ui';
 
@@ -27,9 +29,6 @@ import '../../data/models/book_model.dart';
 import '../cubit/books_cubit.dart';
 import '../widgets/book_card.dart';
 
-/// Detailed warm-paper presentation of a single [BookModel], featuring a
-/// collapsible blurred-parchment [SliverAppBar] with Hero cover art, live
-/// favorite synchronization, key metrics strip, and role-aware bottom bar.
 class BookDetailsScreen extends StatefulWidget {
   const BookDetailsScreen({super.key, required this.bookId, this.initialBook});
 
@@ -215,11 +214,12 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
     final liveBook = cachedBook == null
         ? null
         : (context.select<BooksCubit, BookModel?>(
-              (cubit) => cubit.findCachedBookById(cachedBook.id),
-            ) ??
-            cachedBook);
+                (cubit) => cubit.findCachedBookById(cachedBook.id),
+              ) ??
+              cachedBook);
     final book = liveBook;
-    final isInCart = !isOwner &&
+    final isInCart =
+        !isOwner &&
         book != null &&
         context.select<BorrowCartCubit, bool>(
           (cubit) => cubit.containsBook(book.id),
@@ -273,8 +273,10 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                   if (added) {
                     _showAddedToBasketSnackBar(context);
                   } else {
-                    final errorMsg =
-                        context.read<BorrowCartCubit>().state.errorMessage;
+                    final errorMsg = context
+                        .read<BorrowCartCubit>()
+                        .state
+                        .errorMessage;
                     if (errorMsg != null) {
                       _showNoticeSnackBar(
                         context,
@@ -458,7 +460,6 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
           sliver: SliverList.list(
             children: [
-              // 1) Category pill + Availability status pill
               StaggeredListItem(
                 index: 0,
                 child: Wrap(
@@ -480,7 +481,6 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
               ),
               const SizedBox(height: 14),
 
-              // 2) Book Title + Author row
               StaggeredListItem(
                 index: 1,
                 child: Column(
@@ -517,7 +517,6 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
               ),
               const SizedBox(height: 20),
 
-              // 3) Key Metrics Strip
               StaggeredListItem(
                 index: 2,
                 child: KitabiCard(
@@ -577,7 +576,6 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
               ),
               const SizedBox(height: 22),
 
-              // 4) Description section
               StaggeredListItem(
                 index: 3,
                 child: Column(
@@ -608,7 +606,6 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                 ),
               ),
 
-              // 5) Real Library Location Card (visible to customers & owners)
               if (book.hasLibraryInfo) ...[
                 const SizedBox(height: 22),
                 StaggeredListItem(
@@ -632,7 +629,6 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                 ),
               ],
 
-              // 6) Preferred Payment Method Selector (Borrowers only)
               if (!isOwner) ...[
                 const SizedBox(height: 22),
                 StaggeredListItem(
@@ -667,10 +663,11 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                               }
                             } catch (_) {}
                             return PaymentMethodSelectorSection(
-                              selectedMethod: context.select<
-                                  BorrowCartCubit,
-                                  OrderPaymentMethod
-                              >((cubit) => cubit.state.selectedPaymentMethod),
+                              selectedMethod: context
+                                  .select<BorrowCartCubit, OrderPaymentMethod>(
+                                    (cubit) =>
+                                        cubit.state.selectedPaymentMethod,
+                                  ),
                               onMethodChanged: (method) => context
                                   .read<BorrowCartCubit>()
                                   .setPaymentMethod(method),
@@ -1175,13 +1172,13 @@ class _StickyBottomActionBar extends StatelessWidget {
                             label: isInCart
                                 ? l10n.bookDetailsAddedToBasket
                                 : (book.isAvailable
-                                    ? l10n.bookDetailsRequestBorrow
-                                    : l10n.catalogOutOfStock),
+                                      ? l10n.bookDetailsRequestBorrow
+                                      : l10n.catalogOutOfStock),
                             leadingIcon: isInCart
                                 ? PhosphorIconsRegular.checkCircle
                                 : (book.isAvailable
-                                    ? PhosphorIconsRegular.bookOpen
-                                    : PhosphorIconsRegular.prohibit),
+                                      ? PhosphorIconsRegular.bookOpen
+                                      : PhosphorIconsRegular.prohibit),
                             variant: isInCart
                                 ? KitabiButtonVariant.accent
                                 : KitabiButtonVariant.primary,

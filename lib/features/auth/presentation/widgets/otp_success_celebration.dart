@@ -1,3 +1,5 @@
+// أنيميشن نجاح التحقق من رمز OTP
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -5,15 +7,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 
-/// Refined, GPU-smooth book-seal verification celebration displayed whenever
-/// a 6-digit OTP is accepted (for both Registration and Password Recovery).
-///
-/// Choreographs:
-/// 1. Expanding warm honey-gold & emerald parchment ripples
-/// 2. Gently fluttering miniature folded book pages & sparkles
-/// 3. Elastic emerald & gold verified medallion entrance
-/// 4. Fluid hand-drawn checkmark via `PathMetric.extractPath`
-/// 5. Calm editorial confirmation text & auto-advance callback
 class OtpSuccessCelebration extends StatefulWidget {
   const OtpSuccessCelebration({
     super.key,
@@ -82,7 +75,6 @@ class _OtpSuccessCelebrationState extends State<OtpSuccessCelebration>
       builder: (context, _) {
         final t = _controller.value;
 
-        // Staggered intervals
         final badgeScaleT = Curves.easeOutBack.transform(
           ((t - 0.04) / 0.44).clamp(0.0, 1.0),
         );
@@ -100,7 +92,6 @@ class _OtpSuccessCelebrationState extends State<OtpSuccessCelebration>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Animated medallion + ripples + fluttering miniature book pages
               SizedBox(
                 width: 176,
                 height: 156,
@@ -116,7 +107,6 @@ class _OtpSuccessCelebrationState extends State<OtpSuccessCelebration>
               ),
               const SizedBox(height: 8),
 
-              // Editorial confirmation title
               Opacity(
                 opacity: textT,
                 child: Transform.translate(
@@ -133,7 +123,6 @@ class _OtpSuccessCelebrationState extends State<OtpSuccessCelebration>
               ),
               const SizedBox(height: 8),
 
-              // Contextual subtitle
               Opacity(
                 opacity: textT,
                 child: Transform.translate(
@@ -153,7 +142,6 @@ class _OtpSuccessCelebrationState extends State<OtpSuccessCelebration>
               ),
               const SizedBox(height: 20),
 
-              // Quiet golden-emerald completion progress hairline
               ClipRRect(
                 borderRadius: BorderRadius.circular(999),
                 child: SizedBox(
@@ -233,7 +221,6 @@ class _OtpCelebrationPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     final baseRadius = 38.0;
 
-    // 1. Expanding warm emerald & honey-gold concentric ripples.
     final ripple1T = Curves.easeOutCubic.transform(
       (progress / 0.65).clamp(0.0, 1.0),
     );
@@ -264,7 +251,6 @@ class _OtpCelebrationPainter extends CustomPainter {
       );
     }
 
-    // 2. Fluttering miniature folded parchment pages bursting softly outward.
     final burstT = Curves.easeOutQuart.transform(
       ((progress - 0.08) / 0.78).clamp(0.0, 1.0),
     );
@@ -285,8 +271,10 @@ class _OtpCelebrationPainter extends CustomPainter {
         final rotation = angle + 0.5 + (i.isEven ? 0.65 : -0.65) * burstT;
         final pageScale = (0.55 + 0.45 * math.sin(burstT * math.pi * 0.7))
             .clamp(0.4, 1.0);
-        final alpha = (0.92 * fadeOut * (burstT * 3.0).clamp(0.0, 1.0))
-            .clamp(0.0, 1.0);
+        final alpha = (0.92 * fadeOut * (burstT * 3.0).clamp(0.0, 1.0)).clamp(
+          0.0,
+          1.0,
+        );
 
         if (alpha > 0.02) {
           _drawMiniPaperPage(
@@ -300,7 +288,6 @@ class _OtpCelebrationPainter extends CustomPainter {
         }
       }
 
-      // Delicate golden & sage diamond sparkles
       for (var i = 0; i < _sparkleAngles.length; i++) {
         final angle = _sparkleAngles[i];
         final dist = 28.0 + (i.isEven ? 52.0 : 62.0) * burstT;
@@ -308,8 +295,10 @@ class _OtpCelebrationPainter extends CustomPainter {
           center.dx + math.cos(angle) * dist,
           center.dy + math.sin(angle) * dist,
         );
-        final alpha = (0.85 * fadeOut * (burstT * 3.2).clamp(0.0, 1.0))
-            .clamp(0.0, 1.0);
+        final alpha = (0.85 * fadeOut * (burstT * 3.2).clamp(0.0, 1.0)).clamp(
+          0.0,
+          1.0,
+        );
         final r = (i.isEven ? 3.2 : 2.4) * (1.0 - 0.3 * burstT);
         if (alpha > 0.02) {
           final diamond = Path()
@@ -328,13 +317,11 @@ class _OtpCelebrationPainter extends CustomPainter {
       }
     }
 
-    // 3. Central Emerald & Gold Verified Book-Seal Medallion.
     if (badgeOpacity > 0.01) {
       canvas.save();
       canvas.translate(center.dx, center.dy);
       canvas.scale(badgeScale.clamp(0.01, 1.35));
 
-      // Soft emerald ambient glow
       canvas.drawCircle(
         Offset.zero,
         baseRadius + 10,
@@ -342,7 +329,6 @@ class _OtpCelebrationPainter extends CustomPainter {
           ..color = palette.successSoft.withValues(alpha: 0.9 * badgeOpacity),
       );
 
-      // Outer honey-gold hairline halo
       canvas.drawCircle(
         Offset.zero,
         baseRadius + 5.5,
@@ -352,7 +338,6 @@ class _OtpCelebrationPainter extends CustomPainter {
           ..strokeWidth = 1.2,
       );
 
-      // Soft elevation shadow
       canvas.drawCircle(
         const Offset(0, 5),
         baseRadius,
@@ -361,7 +346,6 @@ class _OtpCelebrationPainter extends CustomPainter {
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
       );
 
-      // Emerald medallion fill gradient
       final medalRect = Rect.fromCircle(
         center: Offset.zero,
         radius: baseRadius,
@@ -384,7 +368,6 @@ class _OtpCelebrationPainter extends CustomPainter {
           ).createShader(medalRect),
       );
 
-      // Inner warm-ivory crisp hairline ring
       canvas.drawCircle(
         Offset.zero,
         baseRadius - 4.5,
@@ -394,7 +377,6 @@ class _OtpCelebrationPainter extends CustomPainter {
           ..strokeWidth = 1.0,
       );
 
-      // 4. Hand-drawn animated checkmark stroked cleanly into place.
       if (checkProgress > 0.01) {
         final fullCheck = Path()
           ..moveTo(-14.5, 1.0)

@@ -1,3 +1,5 @@
+// زر تفاعلي متحرك مع حالة التحميل
+
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -5,15 +7,8 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
-/// Visual variant for [KitabiAnimatedButton].
-enum KitabiButtonVariant {
-  primary,
-  secondary,
-  accent,
-}
+enum KitabiButtonVariant { primary, secondary, accent }
 
-/// Tactile, animated button with spring tap scale-down, smooth loading spinner
-/// transition, and subtle warm shimmer sweep.
 class KitabiAnimatedButton extends StatefulWidget {
   const KitabiAnimatedButton({
     super.key,
@@ -56,10 +51,7 @@ class _KitabiAnimatedButtonState extends State<KitabiAnimatedButton>
   @override
   void initState() {
     super.initState();
-    _scaleController = AnimationController.unbounded(
-      vsync: this,
-      value: 1.0,
-    );
+    _scaleController = AnimationController.unbounded(vsync: this, value: 1.0);
   }
 
   @override
@@ -130,7 +122,8 @@ class _KitabiAnimatedButtonState extends State<KitabiAnimatedButton>
         border: borderColor != null
             ? Border.all(color: borderColor, width: 1.2)
             : null,
-        boxShadow: _isInteractive && widget.variant != KitabiButtonVariant.secondary
+        boxShadow:
+            _isInteractive && widget.variant != KitabiButtonVariant.secondary
             ? [
                 BoxShadow(
                   color: palette.espressoBrown.withValues(alpha: 0.16),
@@ -162,7 +155,11 @@ class _KitabiAnimatedButtonState extends State<KitabiAnimatedButton>
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     if (widget.leadingIcon != null) ...[
-                      Icon(widget.leadingIcon, size: 19, color: foregroundColor),
+                      Icon(
+                        widget.leadingIcon,
+                        size: 19,
+                        color: foregroundColor,
+                      ),
                       const SizedBox(width: 8),
                     ],
                     Flexible(

@@ -1,3 +1,5 @@
+// زر تبديل حالة الدفع لصاحب المكتبة
+
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -5,8 +7,6 @@ import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/models/order_enums.dart';
 
-/// Tactile bilingual segmented toggle switching an order's payment settlement
-/// between [PaymentStatus.unpaid] and [PaymentStatus.paid].
 class PaymentStatusToggle extends StatelessWidget {
   const PaymentStatusToggle({
     super.key,

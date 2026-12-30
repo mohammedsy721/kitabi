@@ -1,3 +1,5 @@
+// واجهات الحالة الفارغة وأخطاء الشبكة
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -7,8 +9,6 @@ import '../theme/app_colors.dart';
 import 'kitabi_animated_button.dart';
 import 'kitabi_card.dart';
 
-/// Standardized warm-parchment error state card with an optional localized
-/// retry CTA when network/API calls fail or the server is unreachable.
 class KitabiErrorView extends StatelessWidget {
   const KitabiErrorView({
     super.key,
@@ -39,18 +39,18 @@ class KitabiErrorView extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 58,
-            height: 58,
-            decoration: BoxDecoration(
-              color: palette.errorSoft,
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: palette.error.withValues(alpha: 0.35),
-              ),
-            ),
-            alignment: Alignment.center,
-            child: Icon(icon, size: 28, color: palette.error),
-          )
+                width: 58,
+                height: 58,
+                decoration: BoxDecoration(
+                  color: palette.errorSoft,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: palette.error.withValues(alpha: 0.35),
+                  ),
+                ),
+                alignment: Alignment.center,
+                child: Icon(icon, size: 28, color: palette.error),
+              )
               .animate()
               .scale(
                 begin: const Offset(0.84, 0.84),
@@ -95,8 +95,6 @@ class KitabiErrorView extends StatelessWidget {
   }
 }
 
-/// Standardized warm-parchment empty state card shared across Catalog,
-/// Favorites, Orders, Notifications, and Reports.
 class KitabiEmptyView extends StatelessWidget {
   const KitabiEmptyView({
     super.key,
@@ -128,19 +126,19 @@ class KitabiEmptyView extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 74,
-          height: 74,
-          decoration: BoxDecoration(
-            color: palette.honeyGoldSoft,
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: palette.honeyGold.withValues(alpha: 0.45),
-              width: 1.3,
-            ),
-          ),
-          alignment: Alignment.center,
-          child: Icon(icon, size: 32, color: palette.espressoBrown),
-        )
+              width: 74,
+              height: 74,
+              decoration: BoxDecoration(
+                color: palette.honeyGoldSoft,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: palette.honeyGold.withValues(alpha: 0.45),
+                  width: 1.3,
+                ),
+              ),
+              alignment: Alignment.center,
+              child: Icon(icon, size: 32, color: palette.espressoBrown),
+            )
             .animate()
             .scale(
               begin: const Offset(0.86, 0.86),
@@ -188,9 +186,6 @@ class KitabiEmptyView extends StatelessWidget {
       );
     }
 
-    return KitabiCard(
-      padding: const EdgeInsets.all(24),
-      child: content,
-    );
+    return KitabiCard(padding: const EdgeInsets.all(24), child: content);
   }
 }

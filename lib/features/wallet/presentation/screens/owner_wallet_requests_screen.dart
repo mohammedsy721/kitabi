@@ -1,3 +1,5 @@
+// شاشة مراجعة طلبات شحن المحافظ للمالك
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,8 +15,6 @@ import '../../data/models/wallet_models.dart';
 import '../cubit/owner_wallet_cubit.dart';
 import '../cubit/owner_wallet_state.dart';
 
-/// Library Owner dashboard for verifying customer transfer reference numbers
-/// and approving or rejecting (with optional reason) wallet top-up requests.
 class OwnerWalletRequestsScreen extends StatefulWidget {
   const OwnerWalletRequestsScreen({super.key});
 
@@ -225,8 +225,6 @@ class _OwnerWalletRequestsScreenState extends State<OwnerWalletRequestsScreen> {
 
     reasonController.dispose();
 
-    // `result == null` means user cancelled the dialog.
-    // `result == ''` means user confirmed rejection with no reason (optional).
     if (result != null) {
       await cubit.rejectRequest(
         request.id,
@@ -611,7 +609,6 @@ class _OwnerTopupRequestCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
 
-            // Amount + Date strip
             Row(
               children: [
                 Expanded(
@@ -624,9 +621,9 @@ class _OwnerTopupRequestCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  DateFormat.yMMMd(locale.languageCode)
-                      .add_Hm()
-                      .format(request.createdAt),
+                  DateFormat.yMMMd(
+                    locale.languageCode,
+                  ).add_Hm().format(request.createdAt),
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: palette.mutedSepia,
                   ),
@@ -635,7 +632,6 @@ class _OwnerTopupRequestCard extends StatelessWidget {
             ),
             const SizedBox(height: 10),
 
-            // Prominent copyable Transfer Reference Number box
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(

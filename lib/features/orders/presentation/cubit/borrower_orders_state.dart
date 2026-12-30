@@ -1,15 +1,11 @@
+// حالات طلبات الزبون
+
 import 'package:equatable/equatable.dart';
 
 import '../../data/models/order_model.dart';
 
-/// Segment filters for the Borrower Orders & Archive view.
-enum OrdersFilter {
-  all,
-  active,
-  archive,
-}
+enum OrdersFilter { all, active, archive }
 
-/// States emitted by [BorrowerOrdersCubit].
 sealed class BorrowerOrdersState extends Equatable {
   const BorrowerOrdersState();
 
@@ -62,7 +58,6 @@ final class BorrowerOrdersLoaded extends BorrowerOrdersState {
   final String? actionSuccess;
   final bool isRefreshing;
 
-  /// Returns orders filtered according to the active [filter].
   List<OrderModel> get filteredOrders => switch (filter) {
     OrdersFilter.all => allOrders,
     OrdersFilter.active =>

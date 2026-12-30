@@ -1,3 +1,5 @@
+// المكونات البصرية لشاشات المصادقة
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -5,13 +7,8 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 
-/// Serene, airy warm-parchment atmospheric canvas with soft sunlit halos and
-/// whisper-thin editorial arch hairlines for Login & Register screens.
 class AuthCalmBackdrop extends StatelessWidget {
-  const AuthCalmBackdrop({
-    super.key,
-    required this.child,
-  });
+  const AuthCalmBackdrop({super.key, required this.child});
 
   final Widget child;
 
@@ -22,7 +19,6 @@ class AuthCalmBackdrop extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        // Calm warm-paper base gradient.
         DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -38,7 +34,6 @@ class AuthCalmBackdrop extends StatelessWidget {
           ),
         ),
 
-        // Subtle sunlit parchment glow & fine architectural arch lines.
         IgnorePointer(
           child: CustomPaint(
             painter: _CalmEditorialBackdropPainter(palette: palette),
@@ -61,7 +56,6 @@ class _CalmEditorialBackdropPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    // 1. Soft morning-light radial warmth near top center.
     final topGlowCenter = Offset(w * 0.5, h * 0.12);
     final topGlow = Paint()
       ..shader = RadialGradient(
@@ -71,25 +65,22 @@ class _CalmEditorialBackdropPainter extends CustomPainter {
           Colors.transparent,
         ],
         stops: const [0.0, 0.46, 1.0],
-      ).createShader(
-        Rect.fromCircle(center: topGlowCenter, radius: w * 0.72),
-      );
+      ).createShader(Rect.fromCircle(center: topGlowCenter, radius: w * 0.72));
     canvas.drawCircle(topGlowCenter, w * 0.72, topGlow);
 
-    // 2. Whisper-soft bottom corner warmth.
     final bottomGlowCenter = Offset(w * 0.88, h * 0.88);
     final bottomGlow = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          palette.softBeige.withValues(alpha: 0.42),
-          Colors.transparent,
-        ],
-      ).createShader(
-        Rect.fromCircle(center: bottomGlowCenter, radius: w * 0.55),
-      );
+      ..shader =
+          RadialGradient(
+            colors: [
+              palette.softBeige.withValues(alpha: 0.42),
+              Colors.transparent,
+            ],
+          ).createShader(
+            Rect.fromCircle(center: bottomGlowCenter, radius: w * 0.55),
+          );
     canvas.drawCircle(bottomGlowCenter, w * 0.55, bottomGlow);
 
-    // 3. Delicate concentric editorial arches near top (barely-there elegance).
     final archPaint = Paint()
       ..color = palette.honeyGold.withValues(alpha: 0.14)
       ..style = PaintingStyle.stroke
@@ -110,7 +101,6 @@ class _CalmEditorialBackdropPainter extends CustomPainter {
   }
 }
 
-/// Quiet circular outline icon button resting softly on the warm-ivory canvas.
 class AuthCalmIconButton extends StatelessWidget {
   const AuthCalmIconButton({
     super.key,
@@ -158,8 +148,6 @@ class AuthCalmIconButton extends StatelessWidget {
   }
 }
 
-/// Elevated cotton-paper parchment form sheet with generous breathing room
-/// and a whisper-soft diffused shadow.
 class AuthCalmSheet extends StatelessWidget {
   const AuthCalmSheet({
     super.key,
@@ -177,36 +165,35 @@ class AuthCalmSheet extends StatelessWidget {
     final palette = context.kitabiColors;
 
     return Container(
-      padding: padding,
-      decoration: BoxDecoration(
-        color: palette.warmIvory,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: palette.parchmentBorder.withValues(alpha: 0.85),
-          width: 1.0,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: palette.espressoBrown.withValues(alpha: 0.06),
-            blurRadius: 32,
-            offset: const Offset(0, 12),
+          padding: padding,
+          decoration: BoxDecoration(
+            color: palette.warmIvory,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: palette.parchmentBorder.withValues(alpha: 0.85),
+              width: 1.0,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: palette.espressoBrown.withValues(alpha: 0.06),
+                blurRadius: 32,
+                offset: const Offset(0, 12),
+              ),
+              BoxShadow(
+                color: palette.espressoBrown.withValues(alpha: 0.025),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
-          BoxShadow(
-            color: palette.espressoBrown.withValues(alpha: 0.025),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: child,
-    )
+          child: child,
+        )
         .animate(delay: entranceDelay)
         .fadeIn(duration: const Duration(milliseconds: 380))
         .slideY(begin: 0.03, end: 0, curve: Curves.easeOutCubic);
   }
 }
 
-/// Quiet, soft inline error banner shared across Login & Register screens.
 class AuthErrorBanner extends StatelessWidget {
   const AuthErrorBanner({super.key, required this.message});
 
@@ -218,32 +205,35 @@ class AuthErrorBanner extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
-      decoration: BoxDecoration(
-        color: palette.errorSoft.withValues(alpha: 0.85),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: palette.error.withValues(alpha: 0.30)),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            PhosphorIconsRegular.warningCircle,
-            size: 18,
-            color: palette.error,
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+          decoration: BoxDecoration(
+            color: palette.errorSoft.withValues(alpha: 0.85),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: palette.error.withValues(alpha: 0.30)),
           ),
-          const SizedBox(width: 9),
-          Expanded(
-            child: Text(
-              message,
-              style: theme.textTheme.bodySmall?.copyWith(
+          child: Row(
+            children: [
+              Icon(
+                PhosphorIconsRegular.warningCircle,
+                size: 18,
                 color: palette.error,
-                fontWeight: FontWeight.w600,
               ),
-            ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  message,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: palette.error,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
-    ).animate().fadeIn(duration: const Duration(milliseconds: 220)).shakeX(
+        )
+        .animate()
+        .fadeIn(duration: const Duration(milliseconds: 220))
+        .shakeX(
           hz: 3.5,
           amount: 3.5,
           duration: const Duration(milliseconds: 320),
@@ -251,8 +241,6 @@ class AuthErrorBanner extends StatelessWidget {
   }
 }
 
-/// Quiet, soft emerald inline success banner for confirmed actions (such as
-/// landing on LoginScreen right after completing Registration OTP).
 class AuthSuccessBanner extends StatelessWidget {
   const AuthSuccessBanner({super.key, required this.message});
 
@@ -264,46 +252,41 @@ class AuthSuccessBanner extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
-      decoration: BoxDecoration(
-        color: palette.successSoft.withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: palette.success.withValues(alpha: 0.35)),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            PhosphorIconsFill.checkCircle,
-            size: 19,
-            color: palette.success,
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+          decoration: BoxDecoration(
+            color: palette.successSoft.withValues(alpha: 0.92),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: palette.success.withValues(alpha: 0.35)),
           ),
-          const SizedBox(width: 9),
-          Expanded(
-            child: Text(
-              message,
-              style: theme.textTheme.bodySmall?.copyWith(
+          child: Row(
+            children: [
+              Icon(
+                PhosphorIconsFill.checkCircle,
+                size: 19,
                 color: palette.success,
-                fontWeight: FontWeight.w700,
-                height: 1.4,
               ),
-            ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  message,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: palette.success,
+                    fontWeight: FontWeight.w700,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
-    )
+        )
         .animate()
         .fadeIn(duration: const Duration(milliseconds: 240))
         .slideY(begin: -0.06, end: 0, curve: Curves.easeOutCubic);
   }
 }
 
-/// Minimalist 3-segment hairline password strength indicator that appears
-/// gently once the user starts typing.
 class AuthPasswordStrengthMeter extends StatelessWidget {
-  const AuthPasswordStrengthMeter({
-    super.key,
-    required this.password,
-  });
+  const AuthPasswordStrengthMeter({super.key, required this.password});
 
   final String password;
 
@@ -381,8 +364,6 @@ class AuthPasswordStrengthMeter extends StatelessWidget {
   }
 }
 
-/// Quiet centered footer prompt resting cleanly on the parchment canvas
-/// without unnecessary enclosing boxes.
 class AuthCalmFooterPrompt extends StatelessWidget {
   const AuthCalmFooterPrompt({
     super.key,

@@ -1,10 +1,11 @@
+// نموذج بيانات الكتاب
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../../core/config/app_config.dart';
 import '../../../../core/utils/json_parsers.dart';
 
-/// Immutable book domain model aligned with Laravel REST API payloads.
 class BookModel extends Equatable {
   const BookModel({
     required this.id,
@@ -44,32 +45,25 @@ class BookModel extends Equatable {
   final double? libraryLongitude;
   final String? libraryShamCashImageUrl;
 
-  /// Whether at least one copy is currently available for borrowing.
   bool get isAvailable => availableQuantity > 0;
 
-  /// Whether this book's library has real map coordinates attached.
   bool get hasLibraryMapLocation =>
       libraryLatitude != null && libraryLongitude != null;
 
-  /// Whether the library owner has uploaded a Sham Cash account image.
   bool get hasLibraryShamCashImage =>
       resolvedLibraryShamCashImageUrl != null &&
       resolvedLibraryShamCashImageUrl!.isNotEmpty;
 
-  /// Normalized Sham Cash image URL or local file path.
   String? get resolvedLibraryShamCashImageUrl =>
       AppConfig.resolveMediaUrl(libraryShamCashImageUrl);
 
-  /// Whether any library identity/location details are present.
   bool get hasLibraryInfo =>
       (libraryName != null && libraryName!.trim().isNotEmpty) ||
       (libraryLocation != null && libraryLocation!.trim().isNotEmpty) ||
       hasLibraryMapLocation;
 
-  /// Normalized cover URL joined with [AppConfig.serverBaseOrigin] if relative.
   String? get resolvedCoverUrl => AppConfig.resolveMediaUrl(coverUrl);
 
-  /// Returns the localized category name based on the active [locale].
   String localizedCategoryName(Locale locale) =>
       locale.languageCode == 'ar' ? categoryNameAr : categoryNameEn;
 
@@ -80,28 +74,32 @@ class BookModel extends Equatable {
         : null;
 
     final rawOwner = json['owner'] ?? json['library'];
-    final ownerMap =
-        rawOwner is Map ? Map<String, dynamic>.from(rawOwner) : null;
+    final ownerMap = rawOwner is Map
+        ? Map<String, dynamic>.from(rawOwner)
+        : null;
 
-    final rawCoverUrl =
-        (json['cover_url'] ?? json['coverUrl'])?.toString().trim();
-
-    final rawOwnerId =
-        json['owner_id'] ?? json['ownerId'] ?? ownerMap?['id'];
-    final parsedOwnerId =
-        rawOwnerId == null ? null : JsonParsers.parseInt(rawOwnerId);
-
-    final rawLibraryName = (json['library_name'] ??
-            json['libraryName'] ??
-            ownerMap?['name'] ??
-            ownerMap?['library_name'])
+    final rawCoverUrl = (json['cover_url'] ?? json['coverUrl'])
         ?.toString()
         .trim();
-    final rawLibraryLocation = (json['library_location'] ??
-            json['libraryLocation'] ??
-            ownerMap?['location'])
-        ?.toString()
-        .trim();
+
+    final rawOwnerId = json['owner_id'] ?? json['ownerId'] ?? ownerMap?['id'];
+    final parsedOwnerId = rawOwnerId == null
+        ? null
+        : JsonParsers.parseInt(rawOwnerId);
+
+    final rawLibraryName =
+        (json['library_name'] ??
+                json['libraryName'] ??
+                ownerMap?['name'] ??
+                ownerMap?['library_name'])
+            ?.toString()
+            .trim();
+    final rawLibraryLocation =
+        (json['library_location'] ??
+                json['libraryLocation'] ??
+                ownerMap?['location'])
+            ?.toString()
+            .trim();
     final parsedLibraryLat = JsonParsers.parseNullableDouble(
       json['library_latitude'] ??
           json['libraryLatitude'] ??
@@ -114,13 +112,14 @@ class BookModel extends Equatable {
           ownerMap?['longitude'] ??
           ownerMap?['lng'],
     );
-    final rawLibraryShamCash = (json['library_sham_cash_image_url'] ??
-            json['libraryShamCashImageUrl'] ??
-            ownerMap?['sham_cash_image_url'] ??
-            ownerMap?['shamCashImageUrl'] ??
-            ownerMap?['sham_cash_qr'])
-        ?.toString()
-        .trim();
+    final rawLibraryShamCash =
+        (json['library_sham_cash_image_url'] ??
+                json['libraryShamCashImageUrl'] ??
+                ownerMap?['sham_cash_image_url'] ??
+                ownerMap?['shamCashImageUrl'] ??
+                ownerMap?['sham_cash_qr'])
+            ?.toString()
+            .trim();
 
     return BookModel(
       id: JsonParsers.parseInt(json['id']),
@@ -129,7 +128,8 @@ class BookModel extends Equatable {
       categoryId: JsonParsers.parseInt(
         json['category_id'] ?? json['categoryId'] ?? categoryMap?['id'],
       ),
-      categoryNameAr: (json['category_name_ar'] ??
+      categoryNameAr:
+          (json['category_name_ar'] ??
                   json['categoryNameAr'] ??
                   categoryMap?['name_ar'] ??
                   categoryMap?['nameAr'] ??
@@ -137,7 +137,8 @@ class BookModel extends Equatable {
               ?.toString()
               .trim() ??
           '',
-      categoryNameEn: (json['category_name_en'] ??
+      categoryNameEn:
+          (json['category_name_en'] ??
                   json['categoryNameEn'] ??
                   categoryMap?['name_en'] ??
                   categoryMap?['nameEn'] ??
@@ -162,8 +163,8 @@ class BookModel extends Equatable {
           : rawLibraryName,
       libraryLocation:
           (rawLibraryLocation == null || rawLibraryLocation.isEmpty)
-              ? null
-              : rawLibraryLocation,
+          ? null
+          : rawLibraryLocation,
       libraryLatitude: parsedLibraryLat,
       libraryLongitude: parsedLibraryLng,
       libraryShamCashImageUrl: AppConfig.resolveMediaUrl(rawLibraryShamCash),
@@ -236,22 +237,22 @@ class BookModel extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        title,
-        author,
-        categoryId,
-        categoryNameAr,
-        categoryNameEn,
-        availableQuantity,
-        price,
-        description,
-        coverUrl,
-        isFavorite,
-        ownerId,
-        libraryName,
-        libraryLocation,
-        libraryLatitude,
-        libraryLongitude,
-        libraryShamCashImageUrl,
-      ];
+    id,
+    title,
+    author,
+    categoryId,
+    categoryNameAr,
+    categoryNameEn,
+    availableQuantity,
+    price,
+    description,
+    coverUrl,
+    isFavorite,
+    ownerId,
+    libraryName,
+    libraryLocation,
+    libraryLatitude,
+    libraryLongitude,
+    libraryShamCashImageUrl,
+  ];
 }

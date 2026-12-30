@@ -1,17 +1,12 @@
+// لوحة ألوان الورق الدافئ والمكتبة الكلاسيكية
+
 import 'package:flutter/material.dart';
 
-/// Raw color tokens defining the Warm Paper & Classic Library palette.
-///
-/// UI widgets should access these tokens via `Theme.of(context)` and
-/// `context.kitabiColors` (`KitabiPalette` ThemeExtension) rather than
-/// referencing raw colors directly.
 abstract final class KitabiColors {
-  // Surfaces & Backgrounds
   static const Color parchmentCream = Color(0xFFFAF5EB);
   static const Color warmIvory = Color(0xFFFFFDF9);
   static const Color softBeige = Color(0xFFF1E6D2);
 
-  // Brand & Accents
   static const Color espressoBrown = Color(0xFF4A2E1B);
   static const Color espressoDark = Color(0xFF331F12);
   static const Color espressoLight = Color(0xFF6B462D);
@@ -19,17 +14,14 @@ abstract final class KitabiColors {
   static const Color honeyGoldLight = Color(0xFFE5C882);
   static const Color honeyGoldSoft = Color(0xFFF6ECD4);
 
-  // Typography
   static const Color deepInk = Color(0xFF2B1B12);
   static const Color mutedSepia = Color(0xFF7A6352);
 
-  // Borders & Skeletons
   static const Color parchmentBorder = Color(0xFFE5D5BC);
   static const Color shimmerBase = Color(0xFFEDE0C8);
   static const Color shimmerHighlight = Color(0xFFFAF5EB);
   static const Color warmShadow = Color(0x144A2E1B);
 
-  // Semantic Status
   static const Color success = Color(0xFF2E7D5B);
   static const Color successSoft = Color(0xFFE6F2EC);
   static const Color warning = Color(0xFFD9822B);
@@ -40,7 +32,6 @@ abstract final class KitabiColors {
   static const Color infoSoft = Color(0xFFE8F0F5);
 }
 
-/// ThemeExtension exposing Kitabi's semantic library palette through [ThemeData].
 @immutable
 class KitabiPalette extends ThemeExtension<KitabiPalette> {
   const KitabiPalette({
@@ -69,7 +60,6 @@ class KitabiPalette extends ThemeExtension<KitabiPalette> {
     required this.infoSoft,
   });
 
-  /// Default warm-paper light palette.
   static const KitabiPalette light = KitabiPalette(
     parchmentCream: KitabiColors.parchmentCream,
     warmIvory: KitabiColors.warmIvory,
@@ -120,30 +110,20 @@ class KitabiPalette extends ThemeExtension<KitabiPalette> {
   final Color info;
   final Color infoSoft;
 
-  /// Warm gradient used for backgrounds and hero surfaces.
   LinearGradient get warmPaperGradient => LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          parchmentCream,
-          softBeige.withValues(alpha: 0.72),
-          parchmentCream,
-        ],
-      );
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [parchmentCream, softBeige.withValues(alpha: 0.72), parchmentCream],
+  );
 
-  /// Subtle box shadow matching aged paper depth.
   List<BoxShadow> get cardShadows => [
-        BoxShadow(
-          color: warmShadow,
-          blurRadius: 18,
-          offset: const Offset(0, 6),
-        ),
-        BoxShadow(
-          color: espressoBrown.withValues(alpha: 0.03),
-          blurRadius: 4,
-          offset: const Offset(0, 1),
-        ),
-      ];
+    BoxShadow(color: warmShadow, blurRadius: 18, offset: const Offset(0, 6)),
+    BoxShadow(
+      color: espressoBrown.withValues(alpha: 0.03),
+      blurRadius: 4,
+      offset: const Offset(0, 1),
+    ),
+  ];
 
   @override
   KitabiPalette copyWith({
@@ -215,8 +195,11 @@ class KitabiPalette extends ThemeExtension<KitabiPalette> {
       mutedSepia: Color.lerp(mutedSepia, other.mutedSepia, t)!,
       parchmentBorder: Color.lerp(parchmentBorder, other.parchmentBorder, t)!,
       shimmerBase: Color.lerp(shimmerBase, other.shimmerBase, t)!,
-      shimmerHighlight:
-          Color.lerp(shimmerHighlight, other.shimmerHighlight, t)!,
+      shimmerHighlight: Color.lerp(
+        shimmerHighlight,
+        other.shimmerHighlight,
+        t,
+      )!,
       warmShadow: Color.lerp(warmShadow, other.warmShadow, t)!,
       success: Color.lerp(success, other.success, t)!,
       successSoft: Color.lerp(successSoft, other.successSoft, t)!,
@@ -230,7 +213,6 @@ class KitabiPalette extends ThemeExtension<KitabiPalette> {
   }
 }
 
-/// Convenient accessor for [KitabiPalette] through `Theme.of(context)`.
 extension KitabiThemeContext on BuildContext {
   KitabiPalette get kitabiColors =>
       Theme.of(this).extension<KitabiPalette>() ?? KitabiPalette.light;

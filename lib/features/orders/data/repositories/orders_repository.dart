@@ -1,9 +1,9 @@
+// واجهة مستودع الطلبات
+
 import '../models/order_enums.dart';
 import '../models/order_item_model.dart';
 import '../models/order_model.dart';
 
-/// Borrowing orders repository contract shared by mock and Laravel Sanctum
-/// remote implementations.
 abstract interface class OrdersRepository {
   Future<OrderModel> createOrder({
     required String location,
@@ -36,11 +36,7 @@ abstract interface class OrdersRepository {
     PaymentStatus newPaymentStatus,
   );
 
-  /// Cancels a pending (`preparing`) borrowing order before the library owner
-  /// approves/dispatches it (`POST /api/orders/{id}/cancel`).
   Future<void> cancelOrder(int orderId);
 
-  /// Rejects a borrowing order as the Library Owner with an optional reason
-  /// shown to the customer (`POST /api/owner/orders/{id}/reject`).
   Future<OrderModel> rejectOrder(int orderId, {String? reason});
 }

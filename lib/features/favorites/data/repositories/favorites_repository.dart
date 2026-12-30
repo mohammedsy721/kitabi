@@ -1,17 +1,17 @@
+// واجهة مستودع المفضلة
+
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/network/api_response.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../books/data/models/book_model.dart';
 
-/// Reading shelf favorites contract backed by the Laravel Sanctum REST API.
 abstract class FavoritesRepository {
   Future<List<BookModel>> getFavorites();
 
   Future<bool> toggleFavorite(int bookId);
 }
 
-/// Production Laravel Sanctum REST API implementation of [FavoritesRepository].
 class RemoteFavoritesRepository implements FavoritesRepository {
   RemoteFavoritesRepository({required DioClient dioClient})
     : _dioClient = dioClient;

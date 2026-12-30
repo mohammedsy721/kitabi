@@ -1,3 +1,5 @@
+// شاشة إضافة وتعديل كتاب لصاحب المكتبة
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -19,9 +21,6 @@ import '../cubit/books_cubit.dart';
 import '../cubit/books_state.dart';
 import '../widgets/book_card.dart';
 
-/// Library Owner screen for adding a new book or editing an existing book with
-/// a calm editorial layout, typed custom category + icon picker, Syrian Pound
-/// (ل.س) pricing, stock stepper, and optional device file cover image upload.
 class AddEditBookScreen extends StatefulWidget {
   const AddEditBookScreen({
     super.key,
@@ -33,8 +32,6 @@ class AddEditBookScreen extends StatefulWidget {
   final int? bookId;
   final BookModel? initialBook;
 
-  /// Optional custom image picker callback (defaults to picking from device
-  /// gallery/files via `image_picker`). Exposed for clean widget testing.
   final Future<String?> Function()? coverImagePicker;
 
   bool get isEditMode => bookId != null || initialBook != null;
@@ -83,8 +80,9 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
     );
     _selectedCategoryId = _resolvedBook?.categoryId;
     final initialCover = _resolvedBook?.coverUrl?.trim();
-    _pickedCoverPath =
-        (initialCover == null || initialCover.isEmpty) ? null : initialCover;
+    _pickedCoverPath = (initialCover == null || initialCover.isEmpty)
+        ? null
+        : initialCover;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -170,8 +168,9 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
       _quantityController.text = '${book.availableQuantity}';
       _priceController.text = _formatEditablePrice(book.price);
       _descriptionController.text = book.description;
-      _pickedCoverPath =
-          (trimmedCover == null || trimmedCover.isEmpty) ? null : trimmedCover;
+      _pickedCoverPath = (trimmedCover == null || trimmedCover.isEmpty)
+          ? null
+          : trimmedCover;
       _categoryController.clear();
       _syncCategoryFieldsFromBook(book, categories, locale);
     });
@@ -375,10 +374,7 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
 
     final cubit = formContext.read<BookFormCubit>();
     final saved = widget.isEditMode
-        ? await cubit.updateBook(
-            _resolvedBook?.id ?? widget.bookId!,
-            payload,
-          )
+        ? await cubit.updateBook(_resolvedBook?.id ?? widget.bookId!, payload)
         : await cubit.addBook(payload);
 
     if (!mounted || saved == null) return;
@@ -493,7 +489,6 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
                             ),
                             const SizedBox(height: 16),
 
-                            // ── Card 1: Book Details ──
                             KitabiCard(
                               animateEntrance: false,
                               padding: const EdgeInsets.all(16),
@@ -506,12 +501,15 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
                                   ),
                                   const SizedBox(height: 14),
                                   KitabiTextField(
-                                    key: const ValueKey('book-form-title-field'),
+                                    key: const ValueKey(
+                                      'book-form-title-field',
+                                    ),
                                     controller: _titleController,
                                     labelText: l10n.bookFormTitleLabel,
                                     hintText: l10n.bookFormTitleHint,
                                     errorText: formState.fieldError('title'),
-                                    prefixIcon: PhosphorIconsRegular.bookBookmark,
+                                    prefixIcon:
+                                        PhosphorIconsRegular.bookBookmark,
                                     enabled: !formState.isSubmitting,
                                     textInputAction: TextInputAction.next,
                                     onChanged: (_) => setState(() {}),
@@ -552,8 +550,9 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
                                     controller: _descriptionController,
                                     labelText: l10n.bookFormDescriptionLabel,
                                     hintText: l10n.bookFormDescriptionHint,
-                                    errorText:
-                                        formState.fieldError('description'),
+                                    errorText: formState.fieldError(
+                                      'description',
+                                    ),
                                     prefixIcon: PhosphorIconsRegular.notePencil,
                                     maxLines: 3,
                                     enabled: !formState.isSubmitting,
@@ -572,7 +571,6 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
 
                             const SizedBox(height: 14),
 
-                            // ── Card 2: Typed Category & Icon Picker ──
                             KitabiCard(
                               animateEntrance: false,
                               padding: const EdgeInsets.all(16),
@@ -620,10 +618,11 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
                                     const SizedBox(height: 12),
                                     Text(
                                       l10n.bookFormCategoryExistingHint,
-                                      style: theme.textTheme.bodySmall?.copyWith(
-                                        color: palette.mutedSepia,
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(
+                                            color: palette.mutedSepia,
+                                            fontWeight: FontWeight.w600,
+                                          ),
                                     ),
                                     const SizedBox(height: 8),
                                     Wrap(
@@ -636,8 +635,9 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
                                               'book-form-cat-${category.id}',
                                             ),
                                             category: category,
-                                            label:
-                                                category.localizedName(locale),
+                                            label: category.localizedName(
+                                              locale,
+                                            ),
                                             selected: _isCategoryChipSelected(
                                               category,
                                             ),
@@ -680,15 +680,16 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
                                     shrinkWrap: true,
                                     physics:
                                         const NeverScrollableScrollPhysics(),
-                                    itemCount:
-                                        CategoryModel.availableIconOptions.length,
+                                    itemCount: CategoryModel
+                                        .availableIconOptions
+                                        .length,
                                     gridDelegate:
                                         const SliverGridDelegateWithFixedCrossAxisCount(
-                                      crossAxisCount: 4,
-                                      mainAxisSpacing: 8,
-                                      crossAxisSpacing: 8,
-                                      childAspectRatio: 1.42,
-                                    ),
+                                          crossAxisCount: 4,
+                                          mainAxisSpacing: 8,
+                                          crossAxisSpacing: 8,
+                                          childAspectRatio: 1.42,
+                                        ),
                                     itemBuilder: (context, index) {
                                       final option = CategoryModel
                                           .availableIconOptions[index];
@@ -716,7 +717,6 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
 
                             const SizedBox(height: 14),
 
-                            // ── Card 3: Stock & Pricing (SYP ل.س) ──
                             KitabiCard(
                               animateEntrance: false,
                               padding: const EdgeInsets.all(16),
@@ -761,9 +761,9 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
                                             l10n.currencySymbol,
                                             style: theme.textTheme.labelMedium
                                                 ?.copyWith(
-                                              color: palette.espressoBrown,
-                                              fontWeight: FontWeight.w800,
-                                            ),
+                                                  color: palette.espressoBrown,
+                                                  fontWeight: FontWeight.w800,
+                                                ),
                                           ),
                                         ),
                                       ),
@@ -771,8 +771,8 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
                                     enabled: !formState.isSubmitting,
                                     keyboardType:
                                         const TextInputType.numberWithOptions(
-                                      decimal: true,
-                                    ),
+                                          decimal: true,
+                                        ),
                                     inputFormatters: [
                                       FilteringTextInputFormatter.allow(
                                         RegExp(r'[0-9٠-٩۰-۹.٫]'),
@@ -856,7 +856,6 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
 
                             const SizedBox(height: 14),
 
-                            // ── Card 4: Optional Cover Image File Upload ──
                             KitabiCard(
                               animateEntrance: false,
                               padding: const EdgeInsets.all(16),
@@ -907,9 +906,9 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
                                         formState.errorMessage!,
                                         style: theme.textTheme.bodySmall
                                             ?.copyWith(
-                                          color: palette.error,
-                                          fontWeight: FontWeight.w600,
-                                        ),
+                                              color: palette.error,
+                                              fontWeight: FontWeight.w600,
+                                            ),
                                       ),
                                     ),
                                   ],
@@ -973,10 +972,7 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
 }
 
 class _SectionCardHeader extends StatelessWidget {
-  const _SectionCardHeader({
-    required this.icon,
-    required this.title,
-  });
+  const _SectionCardHeader({required this.icon, required this.title});
 
   final IconData icon;
   final String title;
@@ -1054,7 +1050,9 @@ class _CategoryOptionChip extends StatelessWidget {
               Icon(
                 category.iconData,
                 size: 14,
-                color: selected ? palette.honeyGoldLight : palette.espressoBrown,
+                color: selected
+                    ? palette.honeyGoldLight
+                    : palette.espressoBrown,
               ),
               const SizedBox(width: 6),
               Text(
@@ -1128,10 +1126,7 @@ class _CategoryIconTile extends StatelessWidget {
 }
 
 class _StepperSquareBtn extends StatelessWidget {
-  const _StepperSquareBtn({
-    required this.icon,
-    this.onTap,
-  });
+  const _StepperSquareBtn({required this.icon, this.onTap});
 
   final IconData icon;
   final VoidCallback? onTap;
@@ -1257,9 +1252,12 @@ class _CoverUploadSection extends StatelessWidget {
 
     final previewBook = BookModel(
       id: 0,
-      title: bookTitle.trim().isEmpty ? l10n.bookFormTitleHint : bookTitle.trim(),
-      author:
-          bookAuthor.trim().isEmpty ? l10n.bookFormAuthorHint : bookAuthor.trim(),
+      title: bookTitle.trim().isEmpty
+          ? l10n.bookFormTitleHint
+          : bookTitle.trim(),
+      author: bookAuthor.trim().isEmpty
+          ? l10n.bookFormAuthorHint
+          : bookAuthor.trim(),
       categoryId: 0,
       categoryNameAr: '',
       categoryNameEn: '',
@@ -1433,10 +1431,7 @@ class _CoverActionPill extends StatelessWidget {
 }
 
 class _DashedBorderPainter extends CustomPainter {
-  const _DashedBorderPainter({
-    required this.color,
-    required this.radius,
-  });
+  const _DashedBorderPainter({required this.color, required this.radius});
 
   final Color color;
   final double radius;

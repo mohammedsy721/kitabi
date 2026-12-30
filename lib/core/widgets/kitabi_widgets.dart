@@ -1,3 +1,5 @@
+// تصدير الويدجتات المشتركة
+
 export 'kitabi_animated_button.dart';
 export 'kitabi_card.dart';
 export 'kitabi_logo_mark.dart';

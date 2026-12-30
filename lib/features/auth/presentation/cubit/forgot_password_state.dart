@@ -1,13 +1,9 @@
+// حالات شاشة نسيت كلمة المرور
+
 import 'package:equatable/equatable.dart';
 
-/// Sequential steps of the Laravel-ready OTP password recovery workflow.
-enum ForgotPasswordStep {
-  enterPhone,
-  verifyOtp,
-  resetPassword,
-}
+enum ForgotPasswordStep { enterPhone, verifyOtp, resetPassword }
 
-/// Immutable state for [ForgotPasswordCubit].
 class ForgotPasswordState extends Equatable {
   const ForgotPasswordState({
     this.step = ForgotPasswordStep.enterPhone,
@@ -37,7 +33,8 @@ class ForgotPasswordState extends Equatable {
   final Map<String, List<String>>? fieldErrors;
   final String? infoMessage;
 
-  bool get canResend => resendSecondsRemaining <= 0 && !isResending && !isLoading;
+  bool get canResend =>
+      resendSecondsRemaining <= 0 && !isResending && !isLoading;
 
   String? fieldError(String field) {
     final list = fieldErrors?[field];
@@ -75,25 +72,24 @@ class ForgotPasswordState extends Equatable {
       isOtpVerified: isOtpVerified ?? this.isOtpVerified,
       isCompleted: isCompleted ?? this.isCompleted,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
-      fieldErrors:
-          clearFieldErrors ? null : (fieldErrors ?? this.fieldErrors),
+      fieldErrors: clearFieldErrors ? null : (fieldErrors ?? this.fieldErrors),
       infoMessage: clearInfo ? null : (infoMessage ?? this.infoMessage),
     );
   }
 
   @override
   List<Object?> get props => [
-        step,
-        phone,
-        otp,
-        resetToken,
-        resendSecondsRemaining,
-        isLoading,
-        isResending,
-        isOtpVerified,
-        isCompleted,
-        errorMessage,
-        fieldErrors,
-        infoMessage,
-      ];
+    step,
+    phone,
+    otp,
+    resetToken,
+    resendSecondsRemaining,
+    isLoading,
+    isResending,
+    isOtpVerified,
+    isCompleted,
+    errorMessage,
+    fieldErrors,
+    infoMessage,
+  ];
 }

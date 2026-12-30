@@ -1,3 +1,5 @@
+// مستودع الكتب المرتبط بالباك اند مع رفع الغلاف
+
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -12,9 +14,9 @@ import '../models/book_model.dart';
 import '../models/category_model.dart';
 import 'books_repository.dart';
 
-/// Production Laravel Sanctum REST API implementation of [BooksRepository].
 class RemoteBooksRepository implements BooksRepository {
-  RemoteBooksRepository({required DioClient dioClient}) : _dioClient = dioClient;
+  RemoteBooksRepository({required DioClient dioClient})
+    : _dioClient = dioClient;
 
   final DioClient _dioClient;
 
@@ -28,8 +30,9 @@ class RemoteBooksRepository implements BooksRepository {
   @override
   Future<List<BookModel>> getBooks({int? categoryId, String? search}) async {
     final trimmedSearch = search?.trim();
-    final searchParam =
-        (trimmedSearch == null || trimmedSearch.isEmpty) ? null : trimmedSearch;
+    final searchParam = (trimmedSearch == null || trimmedSearch.isEmpty)
+        ? null
+        : trimmedSearch;
     final response = await _dioClient.get<dynamic>(
       ApiEndpoints.books,
       queryParameters: <String, dynamic>{
@@ -95,6 +98,7 @@ class RemoteBooksRepository implements BooksRepository {
     return payload.toJson();
   }
 
+  // تجهيز FormData لرفع صورة غلاف الكتاب من الجهاز
   Future<FormData> _buildMultipartPayload(
     BookFormPayload payload, {
     required String localCoverPath,

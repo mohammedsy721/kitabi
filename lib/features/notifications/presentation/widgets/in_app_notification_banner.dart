@@ -1,3 +1,5 @@
+// البانر المنبثق للإشعارات داخل التطبيق
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -13,8 +15,6 @@ import '../../data/models/notification_model.dart';
 import '../cubit/notifications_cubit.dart';
 import '../cubit/notifications_state.dart';
 
-/// Animated top slide-down parchment banner displayed when checking deadlines
-/// or surfacing an urgent return/new-order alert.
 class InAppNotificationBanner extends StatefulWidget {
   const InAppNotificationBanner({super.key});
 
@@ -79,109 +79,112 @@ class _InAppNotificationBannerState extends State<InAppNotificationBanner> {
           bottom: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-            child: Material(
-              color: palette.warmIvory,
-              elevation: 8,
-              shadowColor: palette.warmShadow,
-              borderRadius: BorderRadius.circular(16),
-              child: InkWell(
-                key: const ValueKey('in-app-notification-banner'),
-                onTap: () {
-                  _autoDismissTimer?.cancel();
-                  cubit.markAsRead(banner.id);
-                  cubit.dismissBanner();
-                  if (banner.type == NotificationType.walletTopupRequest) {
-                    context.push(AppRoutes.ownerWalletRequests);
-                  } else if (banner.type ==
-                          NotificationType.walletTopupApproved ||
-                      banner.type == NotificationType.walletTopupRejected) {
-                    context.push(AppRoutes.wallet);
-                  } else if (banner.relatedOrderId != null) {
-                    context.push(
-                      AppRoutes.orderDetailPath(banner.relatedOrderId!),
-                    );
-                  } else {
-                    context.push(AppRoutes.notifications);
-                  }
-                },
-                borderRadius: BorderRadius.circular(16),
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: accent.withValues(alpha: 0.55),
-                      width: 1.4,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color: banner.isOverdue
-                              ? palette.errorSoft
-                              : palette.honeyGoldSoft,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        alignment: Alignment.center,
-                        child: Icon(icon, size: 20, color: accent),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              banner.localizedTitle(locale),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                color: palette.deepInk,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              banner.localizedBody(locale),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: palette.mutedSepia,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        key: const ValueKey('in-app-banner-close-btn'),
-                        onPressed: () {
+            child:
+                Material(
+                      color: palette.warmIvory,
+                      elevation: 8,
+                      shadowColor: palette.warmShadow,
+                      borderRadius: BorderRadius.circular(16),
+                      child: InkWell(
+                        key: const ValueKey('in-app-notification-banner'),
+                        onTap: () {
                           _autoDismissTimer?.cancel();
+                          cubit.markAsRead(banner.id);
                           cubit.dismissBanner();
+                          if (banner.type ==
+                              NotificationType.walletTopupRequest) {
+                            context.push(AppRoutes.ownerWalletRequests);
+                          } else if (banner.type ==
+                                  NotificationType.walletTopupApproved ||
+                              banner.type ==
+                                  NotificationType.walletTopupRejected) {
+                            context.push(AppRoutes.wallet);
+                          } else if (banner.relatedOrderId != null) {
+                            context.push(
+                              AppRoutes.orderDetailPath(banner.relatedOrderId!),
+                            );
+                          } else {
+                            context.push(AppRoutes.notifications);
+                          }
                         },
-                        tooltip: l10n.commonClose,
-                        visualDensity: VisualDensity.compact,
-                        icon: Icon(
-                          PhosphorIconsRegular.x,
-                          size: 17,
-                          color: palette.mutedSepia,
+                        borderRadius: BorderRadius.circular(16),
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: accent.withValues(alpha: 0.55),
+                              width: 1.4,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 38,
+                                height: 38,
+                                decoration: BoxDecoration(
+                                  color: banner.isOverdue
+                                      ? palette.errorSoft
+                                      : palette.honeyGoldSoft,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                alignment: Alignment.center,
+                                child: Icon(icon, size: 20, color: accent),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      banner.localizedTitle(locale),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.titleSmall
+                                          ?.copyWith(
+                                            color: palette.deepInk,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      banner.localizedBody(locale),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(color: palette.mutedSepia),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              IconButton(
+                                key: const ValueKey('in-app-banner-close-btn'),
+                                onPressed: () {
+                                  _autoDismissTimer?.cancel();
+                                  cubit.dismissBanner();
+                                },
+                                tooltip: l10n.commonClose,
+                                visualDensity: VisualDensity.compact,
+                                icon: Icon(
+                                  PhosphorIconsRegular.x,
+                                  size: 17,
+                                  color: palette.mutedSepia,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ],
-                  ),
-                ),
-              ),
-            )
-                .animate()
-                .fadeIn(duration: const Duration(milliseconds: 240))
-                .slideY(
-                  begin: -0.25,
-                  end: 0,
-                  duration: const Duration(milliseconds: 280),
-                  curve: Curves.easeOutCubic,
-                ),
+                    )
+                    .animate()
+                    .fadeIn(duration: const Duration(milliseconds: 240))
+                    .slideY(
+                      begin: -0.25,
+                      end: 0,
+                      duration: const Duration(milliseconds: 280),
+                      curve: Curves.easeOutCubic,
+                    ),
           ),
         );
       },

@@ -1,3 +1,5 @@
+// عرض صورة حساب شام كاش واختيار طريقة الدفع
+
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -11,9 +13,6 @@ import '../localization/app_localizations.dart';
 import '../theme/app_colors.dart';
 import 'kitabi_shimmer.dart';
 
-/// Displays the Library Owner's fixed Sham Cash account / QR image cleanly
-/// from a bundled Flutter asset, a local file, or a remote URL, with
-/// tap-to-enlarge support.
 class ShamCashImageView extends StatelessWidget {
   const ShamCashImageView({
     super.key,
@@ -35,7 +34,8 @@ class ShamCashImageView extends StatelessWidget {
     final palette = context.kitabiColors;
     final resolved = AppConfig.resolveMediaUrl(imagePath) ?? imagePath.trim();
     final isAsset = AppConfig.isAssetPath(resolved);
-    final isLocalFile = !kIsWeb && !isAsset && AppConfig.isLocalFilePath(resolved);
+    final isLocalFile =
+        !kIsWeb && !isAsset && AppConfig.isLocalFilePath(resolved);
 
     Widget buildImage() {
       if (isAsset) {
@@ -123,8 +123,6 @@ class _ShamCashFallbackGraphic extends StatelessWidget {
   }
 }
 
-/// Interactive zoom dialog allowing customers to inspect the Library Owner's
-/// Sham Cash QR/account image in full clarity while topping up their wallet.
 class ShamCashImageViewerDialog extends StatelessWidget {
   const ShamCashImageViewerDialog({
     super.key,
@@ -142,10 +140,8 @@ class ShamCashImageViewerDialog extends StatelessWidget {
   }) {
     return showDialog<void>(
       context: context,
-      builder: (_) => ShamCashImageViewerDialog(
-        imagePath: imagePath,
-        title: title,
-      ),
+      builder: (_) =>
+          ShamCashImageViewerDialog(imagePath: imagePath, title: title),
     );
   }
 
@@ -220,9 +216,6 @@ class ShamCashImageViewerDialog extends StatelessWidget {
   }
 }
 
-/// Customer-facing payment selector offering **Cash on Delivery** and
-/// **Pay with Wallet** (showing live wallet balance and quick top-up link when
-/// balance is insufficient).
 class PaymentMethodSelectorSection extends StatelessWidget {
   const PaymentMethodSelectorSection({
     super.key,
@@ -299,9 +292,7 @@ class PaymentMethodSelectorSection extends StatelessWidget {
             decoration: BoxDecoration(
               color: palette.warningSoft,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: palette.warning.withValues(alpha: 0.4),
-              ),
+              border: Border.all(color: palette.warning.withValues(alpha: 0.4)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -394,9 +385,7 @@ class _PaymentChoiceCard extends StatelessWidget {
                 : palette.warmIvory,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: selected
-                  ? palette.espressoBrown
-                  : palette.parchmentBorder,
+              color: selected ? palette.espressoBrown : palette.parchmentBorder,
               width: selected ? 1.5 : 1.0,
             ),
           ),

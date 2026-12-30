@@ -1,3 +1,5 @@
+// بطاقة عرض الكتاب في الشبكة
+
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -12,8 +14,6 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/kitabi_widgets.dart';
 import '../../data/models/book_model.dart';
 
-/// Reusable book cover renderer supporting network images with warm-paper
-/// shimmer loading and an embossed classic hardcover fallback.
 class BookCoverView extends StatelessWidget {
   const BookCoverView({
     super.key,
@@ -43,10 +43,8 @@ class BookCoverView extends StatelessWidget {
           fit: BoxFit.cover,
           width: double.infinity,
           height: double.infinity,
-          errorBuilder: (context, error, stackTrace) => _ClassicCoverFallback(
-            book: book,
-            compact: compact,
-          ),
+          errorBuilder: (context, error, stackTrace) =>
+              _ClassicCoverFallback(book: book, compact: compact),
         );
       }
       return CachedNetworkImage(
@@ -59,28 +57,20 @@ class BookCoverView extends StatelessWidget {
           height: double.infinity,
           borderRadius: 0,
         ),
-        errorWidget: (context, url, error) => _ClassicCoverFallback(
-          book: book,
-          compact: compact,
-        ),
+        errorWidget: (context, url, error) =>
+            _ClassicCoverFallback(book: book, compact: compact),
       );
     }
 
     return ClipRRect(
       borderRadius: borderRadius,
-      child: Material(
-        type: MaterialType.transparency,
-        child: buildImage(),
-      ),
+      child: Material(type: MaterialType.transparency, child: buildImage()),
     );
   }
 }
 
 class _ClassicCoverFallback extends StatelessWidget {
-  const _ClassicCoverFallback({
-    required this.book,
-    required this.compact,
-  });
+  const _ClassicCoverFallback({required this.book, required this.compact});
 
   final BookModel book;
   final bool compact;
@@ -108,7 +98,6 @@ class _ClassicCoverFallback extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // Embossed spine bar along the start edge
           PositionedDirectional(
             top: 0,
             bottom: 0,
@@ -126,7 +115,7 @@ class _ClassicCoverFallback extends StatelessWidget {
               ),
             ),
           ),
-          // Framed hardcover typography
+
           Padding(
             padding: EdgeInsetsDirectional.fromSTEB(
               spineWidth + (compact ? 7 : 12),
@@ -171,14 +160,15 @@ class _ClassicCoverFallback extends StatelessWidget {
                             maxLines: compact ? 2 : 3,
                             overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.center,
-                            style: (compact
-                                    ? theme.textTheme.labelMedium
-                                    : theme.textTheme.titleMedium)
-                                ?.copyWith(
-                              color: palette.warmIvory,
-                              fontWeight: FontWeight.w700,
-                              height: 1.25,
-                            ),
+                            style:
+                                (compact
+                                        ? theme.textTheme.labelMedium
+                                        : theme.textTheme.titleMedium)
+                                    ?.copyWith(
+                                      color: palette.warmIvory,
+                                      fontWeight: FontWeight.w700,
+                                      height: 1.25,
+                                    ),
                           ),
                         ),
                         if (showAuthor) ...[
@@ -213,8 +203,6 @@ class _ClassicCoverFallback extends StatelessWidget {
   }
 }
 
-/// Tactile warm-paper book catalog card with staggered entrance, hero cover,
-/// category pill, animated favorite toggle, and overflow-safe metadata footer.
 class BookCard extends StatelessWidget {
   const BookCard({
     super.key,
@@ -247,12 +235,9 @@ class BookCard extends StatelessWidget {
         children: [
           Hero(
             tag: 'book-cover-${book.id}',
-            child: BookCoverView(
-              book: book,
-              compact: true,
-            ),
+            child: BookCoverView(book: book, compact: true),
           ),
-          // Subtle warm gradient at top so overlay pills stay legible on bright covers
+
           Positioned(
             top: 0,
             left: 0,
@@ -409,10 +394,7 @@ class BookCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  AspectRatio(
-                    aspectRatio: 1.05,
-                    child: buildCoverArea(),
-                  ),
+                  AspectRatio(aspectRatio: 1.05, child: buildCoverArea()),
                   bottomContent,
                 ],
               );

@@ -1,3 +1,5 @@
+// إدارة حالة المفضلة مع التحديث الفوري
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/config/app_config.dart';
@@ -8,8 +10,6 @@ import '../../../books/data/models/book_model.dart';
 import '../../data/repositories/favorites_repository.dart';
 import 'favorites_state.dart';
 
-/// Manages the user's favorited reading shelf with optimistic UI updates,
-/// server reconciliation, rollback on error, and clean session reset.
 class FavoritesCubit extends Cubit<FavoritesState> {
   FavoritesCubit({
     required FavoritesRepository favoritesRepository,
@@ -31,7 +31,6 @@ class FavoritesCubit extends Cubit<FavoritesState> {
 
   bool isFavorite(int bookId) => favoriteIds.contains(bookId);
 
-  /// Fetches the current user's favorited books from [_repository].
   Future<void> loadFavorites() async {
     final epoch = _sessionEpoch;
     final previousIds = state.favoriteIds;
@@ -75,8 +74,6 @@ class FavoritesCubit extends Cubit<FavoritesState> {
     }
   }
 
-  /// Optimistically toggles [book] in favorites immediately, awaits the
-  /// repository response, reconciles if needed, or rolls back on failure.
   Future<bool> toggleFavorite(BookModel book) async {
     final epoch = _sessionEpoch;
     final opId = ++_toggleOpSequence;
@@ -158,7 +155,6 @@ class FavoritesCubit extends Cubit<FavoritesState> {
     }
   }
 
-  /// Clears transient toggle error from [FavoritesLoaded] after presentation.
   void clearActionError() {
     final current = state;
     if (current is FavoritesLoaded && current.actionError != null) {
@@ -166,7 +162,6 @@ class FavoritesCubit extends Cubit<FavoritesState> {
     }
   }
 
-  /// Resets favorites state back to [FavoritesInitial] when signing out.
   void clearSession() {
     _sessionEpoch++;
     _latestToggleOpByBook.clear();

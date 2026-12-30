@@ -1,3 +1,5 @@
+// شاشة إدارة الطلبات الواردة لصاحب المكتبة
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -17,9 +19,6 @@ import '../widgets/order_quick_status_sheet.dart';
 import '../widgets/owner_order_card.dart';
 import '../widgets/reject_order_dialog.dart';
 
-/// Library Owner Incoming Orders dashboard featuring dual Order Status &
-/// Payment Status filters, quick order status updates (deducting stock on
-/// `sent`), and one-tap `unpaid`/`paid` payment settlement toggles.
 class OwnerOrdersScreen extends StatelessWidget {
   const OwnerOrdersScreen({super.key});
 
@@ -158,9 +157,9 @@ class OwnerOrdersScreen extends StatelessWidget {
                                     l10n.ownerOrdersTitle,
                                     style: theme.textTheme.headlineSmall
                                         ?.copyWith(
-                                      color: palette.deepInk,
-                                      fontWeight: FontWeight.w800,
-                                    ),
+                                          color: palette.deepInk,
+                                          fontWeight: FontWeight.w800,
+                                        ),
                                   ),
                                   const SizedBox(height: 3),
                                   Text(
@@ -182,7 +181,6 @@ class OwnerOrdersScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 14),
 
-                        // Order status filter row
                         Text(
                           l10n.ownerOrdersStatusFilterLabel,
                           style: theme.textTheme.labelSmall?.copyWith(
@@ -219,7 +217,7 @@ class OwnerOrdersScreen extends StatelessWidget {
                         ),
 
                         const SizedBox(height: 10),
-                        // Payment status filter row
+
                         Text(
                           l10n.ownerOrdersPaymentFilterLabel,
                           style: theme.textTheme.labelSmall?.copyWith(
@@ -369,13 +367,10 @@ class OwnerOrdersScreen extends StatelessWidget {
                           index: index,
                           isUpdatingStatus: updatingOrderId == order.id,
                           isUpdatingPayment: updatingPaymentOrderId == order.id,
-                          onTap: () => context.push(
-                            AppRoutes.orderDetailPath(order.id),
-                          ),
-                          onQuickStatusTap: () => _openQuickStatusSheet(
-                            context,
-                            order: order,
-                          ),
+                          onTap: () =>
+                              context.push(AppRoutes.orderDetailPath(order.id)),
+                          onQuickStatusTap: () =>
+                              _openQuickStatusSheet(context, order: order),
                           onRejectTap:
                               (!order.isRejected &&
                                   order.status != OrderStatus.received)

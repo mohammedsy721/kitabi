@@ -1,3 +1,5 @@
+// إدارة إنشاء حساب الزبون والتحقق عبر OTP
+
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,24 +11,18 @@ import '../../../../core/network/dio_client.dart';
 import '../../data/repositories/auth_repository.dart';
 import 'register_state.dart';
 
-/// Coordinates the 2-step Customer Registration flow (`Account Details` ->
-/// `6-Digit Paper-Page OTP Verification` -> Celebration -> Redirect to Login)
-/// against the Laravel Sanctum REST API.
 class RegisterCubit extends Cubit<RegisterState> {
   RegisterCubit({
     required AuthRepository authRepository,
     LocaleCodeProvider? localeProvider,
-  })  : _authRepository = authRepository,
-        _localeProvider =
-            localeProvider ?? (() => AppConfig.defaultLocaleCode),
-        super(const RegisterState());
+  }) : _authRepository = authRepository,
+       _localeProvider = localeProvider ?? (() => AppConfig.defaultLocaleCode),
+       super(const RegisterState());
 
   final AuthRepository _authRepository;
   final LocaleCodeProvider _localeProvider;
   Timer? _resendTimer;
 
-  /// Step 1: Validates account fields & requests a 6-digit registration OTP
-  /// via `POST /api/register/send-otp`.
   Future<bool> sendRegistrationOtp({
     required String name,
     required String phone,
@@ -94,7 +90,6 @@ class RegisterCubit extends Cubit<RegisterState> {
     }
   }
 
-  /// Resends a fresh registration OTP code once the cooldown reaches zero.
   Future<bool> resendOtp() async {
     if (!state.canResend || state.phone.isEmpty) return false;
 
@@ -154,8 +149,6 @@ class RegisterCubit extends Cubit<RegisterState> {
     }
   }
 
-  /// Step 2: Verifies the 6-digit OTP and creates the verified Borrower account
-  /// via `POST /api/register/verify-otp` without auto-logging in.
   Future<bool> verifyOtp(String otp) async {
     final trimmedOtp = otp.trim();
     emit(
@@ -210,7 +203,6 @@ class RegisterCubit extends Cubit<RegisterState> {
     }
   }
 
-  /// Returns to Step 1 so the user can edit their account details or phone.
   void goBackToDetails() {
     _resendTimer?.cancel();
     emit(

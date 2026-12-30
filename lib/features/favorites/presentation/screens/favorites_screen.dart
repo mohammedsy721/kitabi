@@ -1,3 +1,5 @@
+// شاشة الكتب المفضلة للزبون
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -16,9 +18,6 @@ import '../../../wallet/presentation/widgets/customer_wallet_button.dart';
 import '../cubit/favorites_cubit.dart';
 import '../cubit/favorites_state.dart';
 
-/// Borrower's curated reading shelf displaying favorited volumes with live
-/// optimistic removal, pull-to-refresh, empty-state discovery CTA, and Hero
-/// navigation to book details.
 class FavoritesScreen extends StatefulWidget {
   const FavoritesScreen({super.key, this.onExploreTap});
 
@@ -218,9 +217,7 @@ class _FavoritesHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          const CustomerWalletButton(
-            key: ValueKey('favorites-wallet-btn'),
-          ),
+          const CustomerWalletButton(key: ValueKey('favorites-wallet-btn')),
           const SizedBox(width: 8),
           const NotificationBellButton(),
         ],

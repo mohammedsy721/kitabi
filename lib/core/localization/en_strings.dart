@@ -1,9 +1,6 @@
-/// English localization map for Kitabi (كتابي).
-///
-/// Keep keys organized by feature prefix so upcoming modules can append
-/// translations cleanly while maintaining parity with [arStrings].
+// النصوص الإنجليزية للتطبيق
+
 const Map<String, String> enStrings = {
-  // Brand & App
   'app_name': 'Kitabi',
   'app_name_dual': 'Kitabi • كتابي',
   'app_tagline': 'Your Warm Gateway to Knowledge & Borrowing',
@@ -12,11 +9,9 @@ const Map<String, String> enStrings = {
   'switch_language_tooltip': 'Switch language (Arabic / English)',
   'app_version_label': 'Version',
 
-  // Splash
   'splash_loading': 'Preparing your personal library...',
   'splash_bismillah': '“And say, My Lord, increase me in knowledge”',
 
-  // Common Actions & Labels
   'common_continue': 'Continue',
   'common_cancel': 'Cancel',
   'common_retry': 'Retry',
@@ -32,7 +27,6 @@ const Map<String, String> enStrings = {
   'common_not_provided': 'Not specified yet',
   'common_upcoming_badge': 'Coming Soon',
 
-  // Auth — Login & Registration
   'auth_sign_in': 'Sign In',
   'auth_register': 'Create Account',
   'auth_login_welcome': 'Welcome Back to Kitabi',
@@ -88,7 +82,6 @@ const Map<String, String> enStrings = {
       'Register your library to manage books and orders. You can pin your real map location anytime from Profile settings.',
   'common_optional_tag': 'Optional',
 
-  // Library Real Map Picker & Viewer
   'map_pick_location_title': 'Pin Library Location on Map',
   'map_pick_location_subtitle':
       'Add your library’s real location so customers can find you easily',
@@ -116,7 +109,6 @@ const Map<String, String> enStrings = {
   'map_open_external_error':
       'Could not open an external maps application on this device.',
 
-  // Auth Validation & Errors
   'auth_error_name_required': 'Please enter your full name.',
   'auth_error_phone_required': 'Please enter your mobile number.',
   'auth_error_phone_invalid':
@@ -132,11 +124,9 @@ const Map<String, String> enStrings = {
   'error_phone_already_registered':
       'This mobile number is already registered in Kitabi.',
 
-  // Roles
   'role_borrower': 'Reader (Borrower)',
   'role_owner': 'Library Owner',
 
-  // Profile & Edit Profile Sheet
   'profile_title': 'My Profile',
   'profile_edit_btn': 'Edit Profile',
   'profile_edit_sheet_title': 'Edit Profile Details',
@@ -154,7 +144,6 @@ const Map<String, String> enStrings = {
       'You will need to sign in again with your mobile number to access your shelf and orders.',
   'profile_logout_confirm_action': 'Yes, Sign Out',
 
-  // Main Shell Tabs & Placeholders
   'nav_library': 'Library',
   'nav_inventory': 'Inventory',
   'nav_orders': 'Orders',
@@ -178,7 +167,6 @@ const Map<String, String> enStrings = {
   'placeholder_reports_desc':
       'Interactive library analytics, borrowing trends, and overdue charts powered by fl_chart.',
 
-  // Books Catalog & Search
   'catalog_greeting': 'Hello, {name}',
   'catalog_borrower_subtitle': 'Discover your next read',
   'catalog_owner_subtitle': 'Manage & browse your library',
@@ -198,7 +186,6 @@ const Map<String, String> enStrings = {
   'catalog_load_error_title': 'Could not load the library catalog',
   'currency_symbol': 'ل.س',
 
-  // Book Details
   'book_details_title': 'Book Details',
   'book_details_price_label': 'Borrowing Fee',
   'book_details_available_label': 'Available Copies',
@@ -212,7 +199,6 @@ const Map<String, String> enStrings = {
       'Manage book details, borrowing fee, and available copies',
   'book_details_not_found': 'This book could not be found in the catalog.',
 
-  // Favorites
   'favorites_subtitle': 'Your curated reading shelf',
   'favorites_empty_title': 'No favorite books yet',
   'favorites_empty_subtitle':
@@ -222,7 +208,6 @@ const Map<String, String> enStrings = {
   'favorites_removed_toast': 'Removed from favorites',
   'favorites_toggle_tooltip': 'Toggle favorite',
 
-  // Borrowing Basket & Orders (Step 4)
   'order_status_preparing': 'Preparing',
   'order_status_sent': 'Sent',
   'order_status_received': 'Received',
@@ -295,7 +280,6 @@ const Map<String, String> enStrings = {
   'error_insufficient_stock':
       'Insufficient stock for "{title}" to mark this order as Sent.',
 
-  // Owner Inventory, Book Form & Orders Management (Step 5)
   'book_form_add_title': 'Add New Book',
   'book_form_edit_title': 'Edit Book',
   'book_form_subtitle_add': 'Publish a new volume to your library shelves.',
@@ -364,7 +348,6 @@ const Map<String, String> enStrings = {
   'order_details_payment_toggle_hint':
       'Mark whether the borrowing fee has been collected.',
 
-  // Notifications & Reminders (Step 6)
   'notifications_subtitle': 'Alerts, new requests & return-date reminders',
   'notifications_filter_all': 'All',
   'notifications_filter_unread': 'Unread',
@@ -376,8 +359,7 @@ const Map<String, String> enStrings = {
   'notifications_empty_unread_title': 'No unread notifications',
   'notifications_empty_unread_subtitle':
       'Every notification has been reviewed.',
-  'notifications_deadline_checked_none':
-      'All return schedules are up to date.',
+  'notifications_deadline_checked_none': 'All return schedules are up to date.',
   'notifications_all_marked_read': 'All notifications marked as read.',
   'notifications_badge_overdue': 'Overdue',
   'notifications_badge_due_soon': 'Due Soon',
@@ -387,7 +369,6 @@ const Map<String, String> enStrings = {
   'notifications_hours_ago': '{count}h ago',
   'notifications_days_ago': '{count}d ago',
 
-  // Reports & Analytics (Step 6)
   'reports_owner_subtitle': 'Library circulation, revenue & status breakdown',
   'reports_borrower_title': 'My Borrowing Reports',
   'reports_borrower_subtitle':
@@ -420,7 +401,6 @@ const Map<String, String> enStrings = {
   'reports_profile_card_subtitle':
       'View charts of your borrowed books & orders',
 
-  // Design System Preview (Step 1 Verification Screen)
   'preview_title': 'Design System Foundation',
   'preview_subtitle':
       'Step 1 verification: Warm Paper theme, bilingual RTL/LTR typography, animated widgets & Laravel-ready networking.',
@@ -459,7 +439,6 @@ const Map<String, String> enStrings = {
   'preview_color_error': 'Error',
   'preview_color_info': 'Info',
 
-  // Network & API Exceptions
   'error_network_connection':
       'Unable to reach the library server. Please check your internet connection.',
   'error_network_timeout':
@@ -477,7 +456,6 @@ const Map<String, String> enStrings = {
   'error_unknown': 'An unexpected error occurred. Please try again.',
   'auth_session_expired_toast': 'Session expired, please log in again.',
 
-  // Developer & Server Settings Sheet
   'server_config_title': 'Server Settings',
   'server_config_subtitle':
       'Switch cleanly between Demo Mode and a live Laravel Sanctum API.',
@@ -503,7 +481,6 @@ const Map<String, String> enStrings = {
   'server_save_apply': 'Save & Apply',
   'server_applied_toast': 'Server configuration applied.',
 
-  // Payment Methods & Sham Cash Electronic Payment
   'payment_method_cod_title': 'Cash on Delivery',
   'payment_method_cod_subtitle': 'Pay in cash when you receive the book',
   'payment_method_shamcash_title': 'Electronic Payment (Sham Cash)',
@@ -532,7 +509,6 @@ const Map<String, String> enStrings = {
   'shamcash_ref_copy_btn': 'Copy',
   'shamcash_ref_copied_toast': 'Transaction number copied.',
 
-  // Onboarding
   'onboarding_skip': 'Skip',
   'onboarding_next': 'Next',
   'onboarding_start': 'Get Started',
@@ -550,7 +526,6 @@ const Map<String, String> enStrings = {
   'onboarding_slide_3_subtitle':
       'View the library address and pay effortlessly on delivery or from your digital wallet.',
 
-  // Forgot Password & OTP Verification
   'auth_forgot_password_cta': 'Forgot password?',
   'auth_forgot_title': 'Recover Your Password',
   'auth_forgot_subtitle':
@@ -564,7 +539,8 @@ const Map<String, String> enStrings = {
   'auth_otp_change_phone': 'Change phone number',
   'auth_otp_sent_toast': 'Verification code sent successfully.',
   'auth_reset_title': 'Set a New Password',
-  'auth_reset_subtitle': 'Choose a strong new password for your Kitabi account.',
+  'auth_reset_subtitle':
+      'Choose a strong new password for your Kitabi account.',
   'auth_reset_new_password_label': 'New Password',
   'auth_reset_new_password_hint': 'New Password',
   'auth_reset_confirm_password_label': 'Confirm New Password',
@@ -575,11 +551,11 @@ const Map<String, String> enStrings = {
   'auth_forgot_step_phone': 'Phone',
   'auth_forgot_step_otp': 'OTP Code',
   'auth_forgot_step_reset': 'Password',
-  'auth_error_phone_not_found': 'No account is registered with this mobile number.',
+  'auth_error_phone_not_found':
+      'No account is registered with this mobile number.',
   'auth_error_otp_required': 'Please enter the 6-digit verification code.',
   'auth_error_otp_invalid': 'The verification code is invalid or expired.',
 
-  // Registration OTP Verification & Success Animation
   'auth_register_step_details': 'Account',
   'auth_register_step_otp': 'Verify OTP',
   'auth_register_otp_title': 'Verify Your Mobile',
@@ -595,7 +571,6 @@ const Map<String, String> enStrings = {
   'auth_otp_verified_reset_subtitle':
       'Code confirmed — you can now set a new password for your account.',
 
-  // Borrower Order Cancel & Return Countdown
   'orders_cancel_btn': 'Cancel Order',
   'orders_cancel_confirm_title': 'Cancel Borrow Order?',
   'orders_cancel_confirm_body':
@@ -615,7 +590,6 @@ const Map<String, String> enStrings = {
   'orders_return_countdown_completed': 'Book returned & order completed',
   'orders_return_starts_on_receive': 'Countdown starts once received',
 
-  // Wallet & Top-Up Requests
   'payment_method_wallet_title': 'Pay with Wallet',
   'payment_method_wallet_subtitle':
       'Instant deduction from your Kitabi wallet balance',
@@ -657,10 +631,10 @@ const Map<String, String> enStrings = {
       'All wallet top-ups, order payments, and refunds will appear here.',
   'wallet_balance_after_label': 'Balance after: {balance}',
   'wallet_profile_card_title': 'My Digital Wallet',
-  'wallet_profile_card_subtitle': 'Available: {balance} • Tap to top up & track',
+  'wallet_profile_card_subtitle':
+      'Available: {balance} • Tap to top up & track',
   'wallet_transfer_ref_copied': 'Transfer reference copied.',
 
-  // Owner Wallet Top-Up Review
   'owner_wallet_title': 'Wallet Top-Up Requests',
   'owner_wallet_subtitle':
       'Verify transfer reference numbers to approve or reject top-ups',
@@ -690,7 +664,6 @@ const Map<String, String> enStrings = {
       'Customer wallet top-up requests will appear here once submitted.',
   'notifications_badge_wallet': 'Wallet',
 
-  // Order Rejection (Owner & Borrower)
   'order_status_rejected': 'Rejected',
   'owner_order_reject_btn': 'Reject Order',
   'owner_order_reject_dialog_title': 'Reject Borrow Order',
@@ -703,7 +676,6 @@ const Map<String, String> enStrings = {
   'order_rejected_banner_title': 'This order was rejected by the library',
   'order_rejection_reason_label': 'Rejection Reason',
 
-  // Relative Elapsed Time (Owner Orders)
   'time_just_now': 'Just now',
   'time_minutes_ago': '{count}m ago',
   'time_minutes_ago_plural': '{count}m ago',
@@ -715,7 +687,6 @@ const Map<String, String> enStrings = {
   'time_days_ago_plural': '{count}d ago',
   'time_two_days_ago': '2d ago',
 
-  // PDF Report Export & Share
   'reports_export_pdf_btn': 'Export & Share PDF',
   'reports_export_pdf_generating': 'Generating PDF...',
   'reports_export_pdf_error': 'Could not generate or share the PDF report.',

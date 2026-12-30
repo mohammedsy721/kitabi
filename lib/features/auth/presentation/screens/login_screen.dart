@@ -1,3 +1,5 @@
+// شاشة تسجيل الدخول
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -13,28 +15,15 @@ import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
 import '../widgets/auth_editorial_components.dart';
 
-/// Optional navigation arguments forwarded to [LoginScreen] (for example,
-/// pre-filling a newly registered phone number and displaying a confirmation
-/// banner after OTP verification).
 class LoginScreenArgs {
-  const LoginScreenArgs({
-    this.initialPhone,
-    this.successMessage,
-  });
+  const LoginScreenArgs({this.initialPhone, this.successMessage});
 
   final String? initialPhone;
   final String? successMessage;
 }
 
-/// Calm, minimalist editorial login screen built on Kitabi's warm cotton-paper
-/// aesthetic with generous whitespace, quiet typography, subtle server config
-/// access, and optional demo account quick-fill pills.
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({
-    super.key,
-    this.initialPhone,
-    this.initialSuccessMessage,
-  });
+  const LoginScreen({super.key, this.initialPhone, this.initialSuccessMessage});
 
   final String? initialPhone;
   final String? initialSuccessMessage;
@@ -56,7 +45,8 @@ class _LoginScreenState extends State<LoginScreen> {
     _phoneController = TextEditingController(
       text: widget.initialPhone?.trim() ?? '',
     );
-    _successBannerMessage = widget.initialSuccessMessage?.trim().isNotEmpty == true
+    _successBannerMessage =
+        widget.initialSuccessMessage?.trim().isNotEmpty == true
         ? widget.initialSuccessMessage!.trim()
         : null;
 
@@ -180,9 +170,9 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     await context.read<AuthCubit>().login(
-          phone: _phoneController.text.trim(),
-          password: _passwordController.text,
-        );
+      phone: _phoneController.text.trim(),
+      password: _passwordController.text,
+    );
   }
 
   @override
@@ -219,38 +209,40 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        // Minimal top bar with quiet centered brand signature.
                         Text(
                           l10n.appNameDual,
                           textAlign: TextAlign.center,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleMedium?.copyWith(
-                            color: palette.espressoBrown
-                                .withValues(alpha: 0.78),
+                            color: palette.espressoBrown.withValues(
+                              alpha: 0.78,
+                            ),
                             fontWeight: FontWeight.w600,
                           ),
                         ).animate().fadeIn(
-                              duration: const Duration(milliseconds: 300),
-                            ),
+                          duration: const Duration(milliseconds: 300),
+                        ),
 
                         const SizedBox(height: 22),
 
-                        // Calm centered crest & welcome typography.
                         Center(
-                          child: Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: palette.warmIvory.withValues(alpha: 0.75),
-                              border: Border.all(
-                                color: palette.parchmentBorder
-                                    .withValues(alpha: 0.8),
+                              child: Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: palette.warmIvory.withValues(
+                                    alpha: 0.75,
+                                  ),
+                                  border: Border.all(
+                                    color: palette.parchmentBorder.withValues(
+                                      alpha: 0.8,
+                                    ),
+                                  ),
+                                ),
+                                child: const KitabiLogoMark(size: 66),
                               ),
-                            ),
-                            child: const KitabiLogoMark(size: 66),
-                          ),
-                        )
+                            )
                             .animate(delay: const Duration(milliseconds: 40))
                             .fadeIn(duration: const Duration(milliseconds: 380))
                             .scale(
@@ -260,34 +252,37 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                         const SizedBox(height: 18),
                         Text(
-                          l10n.authLoginWelcome,
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.headlineMedium?.copyWith(
-                            color: palette.espressoBrown,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        )
+                              l10n.authLoginWelcome,
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.headlineMedium?.copyWith(
+                                color: palette.espressoBrown,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            )
                             .animate(delay: const Duration(milliseconds: 70))
                             .fadeIn(duration: const Duration(milliseconds: 360))
                             .slideY(begin: 0.05, end: 0),
                         const SizedBox(height: 8),
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          child: Text(
-                            l10n.authLoginSubtitle,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: palette.mutedSepia,
-                              height: 1.55,
-                            ),
-                          ),
-                        )
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                              ),
+                              child: Text(
+                                l10n.authLoginSubtitle,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: palette.mutedSepia,
+                                  height: 1.55,
+                                ),
+                              ),
+                            )
                             .animate(delay: const Duration(milliseconds: 100))
-                            .fadeIn(duration: const Duration(milliseconds: 360)),
+                            .fadeIn(
+                              duration: const Duration(milliseconds: 360),
+                            ),
 
                         const SizedBox(height: 26),
 
-                        // Clean Cotton-Paper Login Form Sheet.
                         BlocBuilder<AuthCubit, AuthState>(
                           builder: (context, authState) {
                             final isLoading = authState is AuthLoading;
@@ -372,8 +367,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ),
                                     const SizedBox(height: 6),
                                     Align(
-                                      alignment:
-                                          AlignmentDirectional.centerEnd,
+                                      alignment: AlignmentDirectional.centerEnd,
                                       child: TextButton(
                                         key: const ValueKey(
                                           'login-forgot-password-btn',
@@ -381,8 +375,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                         onPressed: isLoading
                                             ? null
                                             : () async {
-                                                final resetPhone =
-                                                    await context.push<String>(
+                                                final resetPhone = await context
+                                                    .push<String>(
                                                       AppRoutes.forgotPassword,
                                                       extra: _phoneController
                                                           .text
@@ -413,9 +407,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                           l10n.authForgotPasswordCta,
                                           style: theme.textTheme.labelMedium
                                               ?.copyWith(
-                                            color: palette.espressoBrown,
-                                            fontWeight: FontWeight.w700,
-                                          ),
+                                                color: palette.espressoBrown,
+                                                fontWeight: FontWeight.w700,
+                                              ),
                                         ),
                                       ),
                                     ),
@@ -427,8 +421,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                       enableShimmer: false,
                                       expanded: true,
                                       height: 52,
-                                      onPressed:
-                                          isLoading ? null : _submitLogin,
+                                      onPressed: isLoading
+                                          ? null
+                                          : _submitLogin,
                                     ),
                                   ],
                                 ),
@@ -439,19 +434,17 @@ class _LoginScreenState extends State<LoginScreen> {
 
                         const SizedBox(height: 26),
 
-                        // Quiet Footer Switch to Register.
                         AuthCalmFooterPrompt(
-                          prompt: l10n.authNoAccountPrompt,
-                          actionLabel: l10n.authCreateBorrowerCta,
-                          onTap: () async {
-                            final result = await context.push<LoginScreenArgs>(
-                              AppRoutes.register,
-                            );
-                            if (result != null && mounted) {
-                              _applyReturnedArgs(result);
-                            }
-                          },
-                        )
+                              prompt: l10n.authNoAccountPrompt,
+                              actionLabel: l10n.authCreateBorrowerCta,
+                              onTap: () async {
+                                final result = await context
+                                    .push<LoginScreenArgs>(AppRoutes.register);
+                                if (result != null && mounted) {
+                                  _applyReturnedArgs(result);
+                                }
+                              },
+                            )
                             .animate(delay: const Duration(milliseconds: 210))
                             .fadeIn(
                               duration: const Duration(milliseconds: 320),

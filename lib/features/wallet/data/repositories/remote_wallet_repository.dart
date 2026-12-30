@@ -1,3 +1,5 @@
+// مستودع المحفظة المرتبط بالباك اند
+
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_response.dart';
 import '../../../../core/network/dio_client.dart';
@@ -5,7 +7,6 @@ import '../../../../core/utils/json_parsers.dart';
 import '../models/wallet_models.dart';
 import 'wallet_repository.dart';
 
-/// Production Laravel Sanctum REST API implementation of [WalletRepository].
 class RemoteWalletRepository implements WalletRepository {
   RemoteWalletRepository({required DioClient dioClient})
     : _dioClient = dioClient;

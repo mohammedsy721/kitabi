@@ -1,16 +1,11 @@
+// أيقونة الصفحة الورقية لشريط التنقل
+
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 
-/// A bespoke book-page / parchment-sheet icon for Kitabi's bottom navigation
-/// bar.
-///
-/// Renders a miniature layered paper sheet with an RTL/LTR-aware dog-ear
-/// folded corner, subtle ruled paper lines, and an animated honey-gold
-/// bookmark ribbon on the active tab, with the tab's symbol stamped in ink
-/// onto the page.
 class PageSheetNavIcon extends StatelessWidget {
   const PageSheetNavIcon({
     super.key,
@@ -134,7 +129,6 @@ class _PageSheetPainter extends CustomPainter {
       bottomLift: bottomLift,
     );
 
-    // 1. Subtle stacked under-page peeking behind the main sheet.
     canvas.save();
     final center = Offset((left + right) / 2, (top + bottom) / 2);
     canvas.translate(
@@ -174,7 +168,6 @@ class _PageSheetPainter extends CustomPainter {
     canvas.drawPath(backPagePath, backBorderPaint);
     canvas.restore();
 
-    // 2. Soft elevation shadow beneath the front sheet.
     canvas.save();
     canvas.translate(0, lerpDouble(0.9, 1.9, t)! * strokeScale);
     final shadowPaint = Paint()
@@ -188,7 +181,6 @@ class _PageSheetPainter extends CustomPainter {
     canvas.drawPath(mainPagePath, shadowPaint);
     canvas.restore();
 
-    // 3. Main parchment sheet fill.
     final pageRect = Rect.fromLTRB(left, top, right, bottom);
     final pageFillPaint = Paint()
       ..shader = LinearGradient(
@@ -206,7 +198,6 @@ class _PageSheetPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
     canvas.drawPath(mainPagePath, pageFillPaint);
 
-    // 4. Subtle book-spine inner margin rule & miniature bottom ink lines.
     final spineRulePaint = Paint()
       ..color = Color.lerp(
         palette.mutedSepia.withValues(alpha: 0.13),
@@ -246,7 +237,6 @@ class _PageSheetPainter extends CustomPainter {
       footerLinePaint..strokeWidth = 0.8 * strokeScale,
     );
 
-    // 5. Crisp main page border.
     final pageBorderPaint = Paint()
       ..color = Color.lerp(
         palette.mutedSepia.withValues(alpha: 0.52),
@@ -258,7 +248,6 @@ class _PageSheetPainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round;
     canvas.drawPath(mainPagePath, pageBorderPaint);
 
-    // 6. Cast shadow directly below the folded dog-ear flap.
     final foldShadowPath = Path()
       ..moveTo(right - foldSize, top + foldSize)
       ..lineTo(right, top + foldSize)
@@ -272,7 +261,6 @@ class _PageSheetPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
     canvas.drawPath(foldShadowPath, foldShadowPaint);
 
-    // 7. Folded dog-ear corner flap.
     final foldRadius = foldSize * 0.22;
     final foldPath = Path()
       ..moveTo(right - foldSize, top)
@@ -286,12 +274,7 @@ class _PageSheetPainter extends CustomPainter {
       ..lineTo(right, top + foldSize)
       ..close();
 
-    final foldRect = Rect.fromLTWH(
-      right - foldSize,
-      top,
-      foldSize,
-      foldSize,
-    );
+    final foldRect = Rect.fromLTWH(right - foldSize, top, foldSize, foldSize);
     final foldFillPaint = Paint()
       ..shader = LinearGradient(
         begin: Alignment.topRight,
@@ -316,7 +299,6 @@ class _PageSheetPainter extends CustomPainter {
     canvas.drawPath(foldPath, foldFillPaint);
     canvas.drawPath(foldPath, foldStrokePaint);
 
-    // 8. Miniature honey-gold bookmark ribbon unfurling at top edge when active.
     if (t > 0.02) {
       final bx = left + pw * 0.26;
       final bw = pw * 0.16;

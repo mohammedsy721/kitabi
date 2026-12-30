@@ -1,3 +1,5 @@
+// نافذة تعديل بيانات الملف الشخصي
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -11,13 +13,8 @@ import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../auth/presentation/cubit/auth_state.dart';
 import '../../../books/presentation/cubit/books_cubit.dart';
 
-/// Warm parchment modal bottom sheet allowing Customers to edit their full
-/// name, and the Library Owner to edit the library name and plain-text address.
 class EditProfileSheet extends StatefulWidget {
-  const EditProfileSheet({
-    super.key,
-    required this.user,
-  });
+  const EditProfileSheet({super.key, required this.user});
 
   final UserModel user;
 
@@ -81,12 +78,12 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
 
     setState(() => _submitted = true);
     await context.read<AuthCubit>().updateProfile(
-          name: _nameController.text.trim(),
-          location: widget.user.isOwner
-              ? _locationController.text.trim()
-              : widget.user.location,
-          paymentInfo: widget.user.paymentInfo,
-        );
+      name: _nameController.text.trim(),
+      location: widget.user.isOwner
+          ? _locationController.text.trim()
+          : widget.user.location,
+      paymentInfo: widget.user.paymentInfo,
+    );
   }
 
   @override
@@ -129,197 +126,239 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
           duration: const Duration(milliseconds: 180),
           curve: Curves.easeOutCubic,
           padding: EdgeInsets.only(bottom: bottomInset),
-          child: Container(
-            decoration: BoxDecoration(
-              color: palette.parchmentCream.withValues(alpha: 0.97),
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(24),
-              ),
-              border: Border(
-                top: BorderSide(color: palette.parchmentBorder, width: 1.2),
-                left: BorderSide(color: palette.parchmentBorder, width: 1.2),
-                right: BorderSide(color: palette.parchmentBorder, width: 1.2),
-              ),
-              boxShadow: palette.cardShadows,
-            ),
-            child: SafeArea(
-              top: false,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.sizeOf(context).height * 0.85,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Flexible(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-                        child: Form(
-                          key: _formKey,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Center(
-                                child: Container(
-                                  width: 44,
-                                  height: 4,
-                                  decoration: BoxDecoration(
-                                    color: palette.parchmentBorder,
-                                    borderRadius: BorderRadius.circular(999),
-                                  ),
+          child:
+              Container(
+                    decoration: BoxDecoration(
+                      color: palette.parchmentCream.withValues(alpha: 0.97),
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(24),
+                      ),
+                      border: Border(
+                        top: BorderSide(
+                          color: palette.parchmentBorder,
+                          width: 1.2,
+                        ),
+                        left: BorderSide(
+                          color: palette.parchmentBorder,
+                          width: 1.2,
+                        ),
+                        right: BorderSide(
+                          color: palette.parchmentBorder,
+                          width: 1.2,
+                        ),
+                      ),
+                      boxShadow: palette.cardShadows,
+                    ),
+                    child: SafeArea(
+                      top: false,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Flexible(
+                              child: SingleChildScrollView(
+                                padding: const EdgeInsets.fromLTRB(
+                                  20,
+                                  12,
+                                  20,
+                                  16,
                                 ),
-                              ),
-                              const SizedBox(height: 16),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    l10n.profileEditSheetTitle,
-                                    style: theme.textTheme.headlineMedium
-                                        ?.copyWith(
-                                      color: palette.espressoBrown,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    l10n.profileEditSheetSubtitle,
-                                    style: theme.textTheme.bodySmall,
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 18),
-                              if (errorMessage != null) ...[
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 10,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: palette.errorSoft,
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: palette.error.withValues(
-                                        alpha: 0.45,
-                                      ),
-                                    ),
-                                  ),
-                                  child: Row(
+                                child: Form(
+                                  key: _formKey,
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
                                     children: [
-                                      Icon(
-                                        PhosphorIconsRegular.warningCircle,
-                                        size: 18,
-                                        color: palette.error,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(
-                                          errorMessage,
-                                          style: theme.textTheme.bodySmall
-                                              ?.copyWith(
-                                            color: palette.error,
-                                            fontWeight: FontWeight.w600,
+                                      Center(
+                                        child: Container(
+                                          width: 44,
+                                          height: 4,
+                                          decoration: BoxDecoration(
+                                            color: palette.parchmentBorder,
+                                            borderRadius: BorderRadius.circular(
+                                              999,
+                                            ),
                                           ),
                                         ),
                                       ),
+                                      const SizedBox(height: 16),
+                                      Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            l10n.profileEditSheetTitle,
+                                            style: theme
+                                                .textTheme
+                                                .headlineMedium
+                                                ?.copyWith(
+                                                  color: palette.espressoBrown,
+                                                ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            l10n.profileEditSheetSubtitle,
+                                            style: theme.textTheme.bodySmall,
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 18),
+                                      if (errorMessage != null) ...[
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 10,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: palette.errorSoft,
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                            border: Border.all(
+                                              color: palette.error.withValues(
+                                                alpha: 0.45,
+                                              ),
+                                            ),
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              Icon(
+                                                PhosphorIconsRegular
+                                                    .warningCircle,
+                                                size: 18,
+                                                color: palette.error,
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Expanded(
+                                                child: Text(
+                                                  errorMessage,
+                                                  style: theme
+                                                      .textTheme
+                                                      .bodySmall
+                                                      ?.copyWith(
+                                                        color: palette.error,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                      ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        const SizedBox(height: 14),
+                                      ],
+                                      KitabiTextField(
+                                        key: const ValueKey(
+                                          'edit-profile-name-field',
+                                        ),
+                                        controller: _nameController,
+                                        labelText: widget.user.isOwner
+                                            ? l10n.authLibraryNameLabel
+                                            : l10n.authFullNameLabel,
+                                        hintText: widget.user.isOwner
+                                            ? l10n.authLibraryNameHint
+                                            : l10n.authFullNameHint,
+                                        prefixIcon: widget.user.isOwner
+                                            ? PhosphorIconsRegular.storefront
+                                            : PhosphorIconsRegular.user,
+                                        textInputAction: widget.user.isOwner
+                                            ? TextInputAction.next
+                                            : TextInputAction.done,
+                                        enabled: !isLoading,
+                                        validator: (value) {
+                                          if (value == null ||
+                                              value.trim().isEmpty) {
+                                            return widget.user.isOwner
+                                                ? l10n.authErrorLibraryNameRequired
+                                                : l10n.authErrorNameRequired;
+                                          }
+                                          return null;
+                                        },
+                                      ),
+                                      if (widget.user.isOwner) ...[
+                                        const SizedBox(height: 14),
+                                        KitabiTextField(
+                                          key: const ValueKey(
+                                            'edit-profile-location-field',
+                                          ),
+                                          controller: _locationController,
+                                          labelText: l10n
+                                              .authLibraryAddressOptionalLabel,
+                                          hintText: l10n.authLibraryAddressHint,
+                                          prefixIcon:
+                                              PhosphorIconsRegular.mapPin,
+                                          textInputAction: TextInputAction.done,
+                                          enabled: !isLoading,
+                                        ),
+                                      ],
                                     ],
                                   ),
                                 ),
-                                const SizedBox(height: 14),
-                              ],
-                              KitabiTextField(
-                                key: const ValueKey('edit-profile-name-field'),
-                                controller: _nameController,
-                                labelText: widget.user.isOwner
-                                    ? l10n.authLibraryNameLabel
-                                    : l10n.authFullNameLabel,
-                                hintText: widget.user.isOwner
-                                    ? l10n.authLibraryNameHint
-                                    : l10n.authFullNameHint,
-                                prefixIcon: widget.user.isOwner
-                                    ? PhosphorIconsRegular.storefront
-                                    : PhosphorIconsRegular.user,
-                                textInputAction: widget.user.isOwner
-                                    ? TextInputAction.next
-                                    : TextInputAction.done,
-                                enabled: !isLoading,
-                                validator: (value) {
-                                  if (value == null || value.trim().isEmpty) {
-                                    return widget.user.isOwner
-                                        ? l10n.authErrorLibraryNameRequired
-                                        : l10n.authErrorNameRequired;
-                                  }
-                                  return null;
-                                },
                               ),
-                              if (widget.user.isOwner) ...[
-                                const SizedBox(height: 14),
-                                KitabiTextField(
-                                  key: const ValueKey(
-                                    'edit-profile-location-field',
-                                  ),
-                                  controller: _locationController,
-                                  labelText:
-                                      l10n.authLibraryAddressOptionalLabel,
-                                  hintText: l10n.authLibraryAddressHint,
-                                  prefixIcon: PhosphorIconsRegular.mapPin,
-                                  textInputAction: TextInputAction.done,
-                                  enabled: !isLoading,
+                            ),
+                            Container(
+                              padding: const EdgeInsets.fromLTRB(
+                                20,
+                                12,
+                                20,
+                                16,
+                              ),
+                              decoration: BoxDecoration(
+                                color: palette.parchmentCream.withValues(
+                                  alpha: 0.98,
                                 ),
-                              ],
-                            ],
-                          ),
+                                border: Border(
+                                  top: BorderSide(
+                                    color: palette.parchmentBorder,
+                                  ),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: KitabiAnimatedButton(
+                                      label: l10n.commonCancel,
+                                      variant: KitabiButtonVariant.secondary,
+                                      enableShimmer: false,
+                                      onPressed: isLoading
+                                          ? null
+                                          : () => Navigator.of(context).pop(),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    flex: 2,
+                                    child: KitabiAnimatedButton(
+                                      label: l10n.commonSave,
+                                      leadingIcon: PhosphorIconsRegular.check,
+                                      enableShimmer: false,
+                                      isLoading: isLoading,
+                                      onPressed: isLoading
+                                          ? null
+                                          : _saveChanges,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-                      decoration: BoxDecoration(
-                        color: palette.parchmentCream.withValues(alpha: 0.98),
-                        border: Border(
-                          top: BorderSide(color: palette.parchmentBorder),
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: KitabiAnimatedButton(
-                              label: l10n.commonCancel,
-                              variant: KitabiButtonVariant.secondary,
-                              enableShimmer: false,
-                              onPressed: isLoading
-                                  ? null
-                                  : () => Navigator.of(context).pop(),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            flex: 2,
-                            child: KitabiAnimatedButton(
-                              label: l10n.commonSave,
-                              leadingIcon: PhosphorIconsRegular.check,
-                              enableShimmer: false,
-                              isLoading: isLoading,
-                              onPressed: isLoading ? null : _saveChanges,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          )
-              .animate()
-              .fadeIn(duration: const Duration(milliseconds: 220))
-              .slideY(
-                begin: 0.08,
-                end: 0,
-                duration: const Duration(milliseconds: 260),
-                curve: Curves.easeOutCubic,
-              ),
+                  )
+                  .animate()
+                  .fadeIn(duration: const Duration(milliseconds: 220))
+                  .slideY(
+                    begin: 0.08,
+                    end: 0,
+                    duration: const Duration(milliseconds: 260),
+                    curve: Curves.easeOutCubic,
+                  ),
         );
       },
     );

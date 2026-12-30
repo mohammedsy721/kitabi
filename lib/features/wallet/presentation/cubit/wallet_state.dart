@@ -1,3 +1,5 @@
+// حالات محفظة الزبون
+
 import 'package:equatable/equatable.dart';
 
 import '../../data/models/wallet_models.dart';

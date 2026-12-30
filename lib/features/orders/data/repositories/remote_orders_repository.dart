@@ -1,3 +1,5 @@
+// مستودع الطلبات المرتبط بالباك اند
+
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_response.dart';
 import '../../../../core/network/dio_client.dart';
@@ -6,7 +8,6 @@ import '../models/order_item_model.dart';
 import '../models/order_model.dart';
 import 'orders_repository.dart';
 
-/// Production Laravel Sanctum REST API implementation of [OrdersRepository].
 class RemoteOrdersRepository implements OrdersRepository {
   RemoteOrdersRepository({required DioClient dioClient})
     : _dioClient = dioClient;
@@ -51,7 +52,9 @@ class RemoteOrdersRepository implements OrdersRepository {
 
   @override
   Future<OrderModel> getOrderById(int id) async {
-    final response = await _dioClient.get<dynamic>(ApiEndpoints.orderDetail(id));
+    final response = await _dioClient.get<dynamic>(
+      ApiEndpoints.orderDetail(id),
+    );
     return OrderModel.fromJson(
       extractData(response.data, fallbackKey: 'order'),
     );

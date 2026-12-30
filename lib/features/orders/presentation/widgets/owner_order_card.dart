@@ -1,3 +1,5 @@
+// بطاقة الطلب في شاشة صاحب المكتبة
+
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -9,9 +11,6 @@ import '../../data/models/order_model.dart';
 import 'order_status_stepper.dart';
 import 'payment_status_toggle.dart';
 
-/// Library Owner order management card showing Borrower contact details,
-/// status stepper, book summary, inline payment settlement toggle, and quick
-/// status action trigger.
 class OwnerOrderCard extends StatelessWidget {
   const OwnerOrderCard({
     super.key,
@@ -53,7 +52,6 @@ class OwnerOrderCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header row: Order number, date, and order status badge
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -145,7 +143,6 @@ class OwnerOrderCard extends StatelessWidget {
 
             const SizedBox(height: 12),
 
-            // Borrower contact & delivery info pill
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
@@ -217,10 +214,7 @@ class OwnerOrderCard extends StatelessWidget {
             ),
 
             const SizedBox(height: 12),
-            OrderStatusStepper(
-              currentStatus: order.status,
-              compact: true,
-            ),
+            OrderStatusStepper(currentStatus: order.status, compact: true),
 
             if (order.isRejected && order.hasRejectionReason) ...[
               const SizedBox(height: 10),
@@ -247,7 +241,7 @@ class OwnerOrderCard extends StatelessWidget {
             ],
 
             const SizedBox(height: 12),
-            // Books concise list
+
             for (final item in order.items.take(2))
               Padding(
                 padding: const EdgeInsets.only(bottom: 3),
@@ -286,7 +280,6 @@ class OwnerOrderCard extends StatelessWidget {
             Divider(color: palette.parchmentBorder, height: 1),
             const SizedBox(height: 10),
 
-            // Footer: Inline Payment Status Toggle, Total Price, and Update Status CTA
             Row(
               children: [
                 Expanded(

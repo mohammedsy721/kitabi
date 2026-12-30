@@ -1,18 +1,15 @@
+// هياكل التحميل (Shimmer) أثناء جلب البيانات
+
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../theme/app_colors.dart';
 
-/// Paper-toned skeleton loader (`#EDE0C8` -> `#FAF5EB`) for cards and lists.
 class KitabiShimmer extends StatelessWidget {
-  const KitabiShimmer({
-    super.key,
-    required this.child,
-  });
+  const KitabiShimmer({super.key, required this.child});
 
   final Widget child;
 
-  /// Creates a single rounded skeleton block using the parchment shimmer palette.
   factory KitabiShimmer.box({
     Key? key,
     double? width,
@@ -29,19 +26,10 @@ class KitabiShimmer extends StatelessWidget {
     );
   }
 
-  /// Creates a text-line skeleton bar.
-  factory KitabiShimmer.line({
-    Key? key,
-    double? width,
-    double height = 14,
-  }) {
+  factory KitabiShimmer.line({Key? key, double? width, double height = 14}) {
     return KitabiShimmer(
       key: key,
-      child: _ShimmerBlock(
-        width: width,
-        height: height,
-        borderRadius: 8,
-      ),
+      child: _ShimmerBlock(width: width, height: height, borderRadius: 8),
     );
   }
 
@@ -82,7 +70,6 @@ class _ShimmerBlock extends StatelessWidget {
   }
 }
 
-/// Ready-to-use warm paper book card skeleton placeholder.
 class KitabiShimmerBookCard extends StatelessWidget {
   const KitabiShimmerBookCard({super.key});
 

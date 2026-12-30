@@ -1,3 +1,5 @@
+// إدارة طلبات صاحب المكتبة وتحديثها ورفضها
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/config/app_config.dart';
@@ -10,9 +12,6 @@ import '../../data/repositories/orders_repository.dart';
 import 'borrower_orders_cubit.dart';
 import 'owner_orders_state.dart';
 
-/// Manages the Library Owner's incoming borrowing orders dashboard, filtering
-/// by [OrderStatus] & [PaymentStatus], order status lifecycle transitions
-/// (triggering live catalog stock refresh on `sent`), and payment toggling.
 class OwnerOrdersCubit extends Cubit<OwnerOrdersState> {
   OwnerOrdersCubit({
     required OrdersRepository ordersRepository,
@@ -34,7 +33,6 @@ class OwnerOrdersCubit extends Cubit<OwnerOrdersState> {
   OrderStatus? get statusFilter => _statusFilter;
   PaymentStatus? get paymentFilter => _paymentFilter;
 
-  /// Loads incoming orders matching the active filters.
   Future<void> loadOrders({bool preserveExisting = false}) async {
     final epoch = _sessionEpoch;
     final previous = state.orders;
@@ -91,10 +89,8 @@ class OwnerOrdersCubit extends Cubit<OwnerOrdersState> {
     }
   }
 
-  /// Refreshes visible orders without clearing existing cards.
   Future<void> refreshOrders() => loadOrders(preserveExisting: true);
 
-  /// Updates the active [OrderStatus] filter (`null` = All) and reloads.
   Future<void> setStatusFilter(OrderStatus? status) {
     if (_statusFilter == status && state is OwnerOrdersLoaded) {
       return Future<void>.value();
@@ -103,7 +99,6 @@ class OwnerOrdersCubit extends Cubit<OwnerOrdersState> {
     return loadOrders(preserveExisting: state is OwnerOrdersLoaded);
   }
 
-  /// Updates the active [PaymentStatus] filter (`null` = All) and reloads.
   Future<void> setPaymentFilter(PaymentStatus? paymentStatus) {
     if (_paymentFilter == paymentStatus && state is OwnerOrdersLoaded) {
       return Future<void>.value();
@@ -112,14 +107,12 @@ class OwnerOrdersCubit extends Cubit<OwnerOrdersState> {
     return loadOrders(preserveExisting: state is OwnerOrdersLoaded);
   }
 
-  /// Resets both order status and payment filters and reloads all orders.
   Future<void> resetFilters() {
     _statusFilter = null;
     _paymentFilter = null;
     return loadOrders(preserveExisting: state is OwnerOrdersLoaded);
   }
 
-  /// Fetches a single order by [id] (for direct route loads).
   Future<OrderModel?> getOrderById(int id) async {
     try {
       final order = await _ordersRepository.getOrderById(id);
@@ -130,8 +123,6 @@ class OwnerOrdersCubit extends Cubit<OwnerOrdersState> {
     }
   }
 
-  /// Updates [orderId] to [newStatus] as Owner. Transitions to [OrderStatus.sent]
-  /// invoke [_onStockChanged] so catalog inventory refreshes immediately.
   Future<bool> changeOrderStatus(int orderId, OrderStatus newStatus) async {
     final epoch = _sessionEpoch;
     final previousOrders = state.orders;
@@ -221,8 +212,6 @@ class OwnerOrdersCubit extends Cubit<OwnerOrdersState> {
     }
   }
 
-  /// Rejects [orderId] as the Library Owner with an optional [reason] shown
-  /// to the customer. Also triggers catalog stock refresh if stock was restored.
   Future<bool> rejectOrder(int orderId, {String? reason}) async {
     final epoch = _sessionEpoch;
     final previousOrders = state.orders;
@@ -290,7 +279,6 @@ class OwnerOrdersCubit extends Cubit<OwnerOrdersState> {
     }
   }
 
-  /// Toggles [orderId]'s payment settlement to [newPaymentStatus].
   Future<bool> togglePaymentStatus(
     int orderId,
     PaymentStatus newPaymentStatus,
@@ -395,16 +383,10 @@ class OwnerOrdersCubit extends Cubit<OwnerOrdersState> {
     final current = state;
     if (current is OwnerOrdersLoaded &&
         (current.actionError != null || current.actionSuccess != null)) {
-      emit(
-        current.copyWith(
-          clearActionError: true,
-          clearActionSuccess: true,
-        ),
-      );
+      emit(current.copyWith(clearActionError: true, clearActionSuccess: true));
     }
   }
 
-  /// Clears Owner orders state on sign-out or role switch.
   void clearSession() {
     _sessionEpoch++;
     _statusFilter = null;

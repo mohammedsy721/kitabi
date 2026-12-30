@@ -1,3 +1,5 @@
+// نافذة رفض الطلب مع سبب اختياري
+
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -6,11 +8,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/kitabi_widgets.dart';
 import '../../data/models/order_model.dart';
 
-/// Opens a confirmation dialog allowing the Library Owner to reject [order]
-/// with an optional rejection reason shown to the customer.
-///
-/// Returns `null` if cancelled; otherwise returns the trimmed reason string
-/// (empty string if the owner left the optional reason blank).
 Future<String?> showRejectOrderDialog(
   BuildContext context, {
   required OrderModel order,
@@ -53,11 +50,7 @@ class _RejectOrderDialogState extends State<_RejectOrderDialog> {
       ),
       title: Row(
         children: [
-          Icon(
-            PhosphorIconsRegular.xCircle,
-            size: 22,
-            color: palette.error,
-          ),
+          Icon(PhosphorIconsRegular.xCircle, size: 22, color: palette.error),
           const SizedBox(width: 10),
           Expanded(
             child: Text(

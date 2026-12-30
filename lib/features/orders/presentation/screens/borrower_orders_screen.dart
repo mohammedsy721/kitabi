@@ -1,3 +1,5 @@
+// شاشة طلبات الاستعارة للزبون
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -16,15 +18,9 @@ import '../cubit/borrower_orders_cubit.dart';
 import '../cubit/borrower_orders_state.dart';
 import '../widgets/order_card.dart';
 
-/// Borrower's Orders & Previously Borrowed Archive view (`Active` vs `Archive`).
 class BorrowerOrdersScreen extends StatelessWidget {
-  const BorrowerOrdersScreen({
-    super.key,
-    this.onBrowseBooksTap,
-  });
+  const BorrowerOrdersScreen({super.key, this.onBrowseBooksTap});
 
-  /// Optional callback used inside [MainShellScreen] to jump directly to the
-  /// Library Catalog tab when the borrower taps "Browse Books".
   final VoidCallback? onBrowseBooksTap;
 
   Future<void> _confirmAndCancelOrder(
@@ -218,9 +214,9 @@ class BorrowerOrdersScreen extends StatelessWidget {
                                     overflow: TextOverflow.ellipsis,
                                     style: theme.textTheme.headlineSmall
                                         ?.copyWith(
-                                      color: palette.deepInk,
-                                      fontWeight: FontWeight.w800,
-                                    ),
+                                          color: palette.deepInk,
+                                          fontWeight: FontWeight.w800,
+                                        ),
                                   ),
                                   const SizedBox(height: 3),
                                   Text(
@@ -318,7 +314,8 @@ class BorrowerOrdersScreen extends StatelessWidget {
                         padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
                         child: _OrdersEmptyState(
                           filter: activeFilter,
-                          onBrowseBooks: onBrowseBooksTap ??
+                          onBrowseBooks:
+                              onBrowseBooksTap ??
                               () => context.go(AppRoutes.home),
                         ),
                       ),
@@ -337,14 +334,13 @@ class BorrowerOrdersScreen extends StatelessWidget {
                           order: order,
                           index: index,
                           isUpdating: updatingOrderId == order.id,
-                          onTap: () => context.push(
-                            AppRoutes.orderDetailPath(order.id),
-                          ),
+                          onTap: () =>
+                              context.push(AppRoutes.orderDetailPath(order.id)),
                           onCancelTap: order.status == OrderStatus.preparing
                               ? () => _confirmAndCancelOrder(
-                                    context,
-                                    order: order,
-                                  )
+                                  context,
+                                  order: order,
+                                )
                               : null,
                         );
                       },
@@ -472,10 +468,7 @@ class _FilterPill extends StatelessWidget {
 }
 
 class _OrdersEmptyState extends StatelessWidget {
-  const _OrdersEmptyState({
-    required this.filter,
-    required this.onBrowseBooks,
-  });
+  const _OrdersEmptyState({required this.filter, required this.onBrowseBooks});
 
   final OrdersFilter filter;
   final VoidCallback onBrowseBooks;

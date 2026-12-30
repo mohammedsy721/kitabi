@@ -1,6 +1,7 @@
+// نموذج أخطاء الشبكة وترجمة أكواد HTTP
+
 import '../localization/app_localizations.dart';
 
-/// Semantic categories of REST API failures returned by [DioClient].
 enum ApiErrorType {
   network,
   timeout,
@@ -14,8 +15,6 @@ enum ApiErrorType {
   unknown,
 }
 
-/// Clean, localized exception representing HTTP and connectivity errors
-/// returned by the Laravel REST API.
 class ApiException implements Exception {
   const ApiException({
     required this.message,
@@ -29,22 +28,18 @@ class ApiException implements Exception {
   final ApiErrorType type;
   final int? statusCode;
 
-  /// Laravel 422 validation errors keyed by field name.
   final Map<String, List<String>>? fieldErrors;
 
   final Object? rawError;
 
-  /// Convenience getter returning `true` if Laravel 422 field errors are present.
   bool get hasFieldErrors => fieldErrors != null && fieldErrors!.isNotEmpty;
 
-  /// Convenience getter for the first validation message on [field], if any.
   String? firstFieldError(String field) {
     final errors = fieldErrors?[field];
     if (errors == null || errors.isEmpty) return null;
     return errors.first;
   }
 
-  /// Concatenates unique 422 validation messages into a clean user-facing summary.
   String get formattedValidationSummary {
     if (fieldErrors == null || fieldErrors!.isEmpty) return message;
     final seen = <String>{};
@@ -59,7 +54,6 @@ class ApiException implements Exception {
     return lines.isEmpty ? message : lines.join('\n');
   }
 
-  /// Builds an [ApiException] from an HTTP status code and optional Laravel body.
   factory ApiException.fromHttpStatus({
     required int? statusCode,
     required String languageCode,
@@ -74,7 +68,8 @@ class ApiException implements Exception {
         return ApiException(
           statusCode: statusCode,
           type: ApiErrorType.unauthorized,
-          message: parsedMessage ??
+          message:
+              parsedMessage ??
               AppLocalizations.translateForLocale(
                 languageCode,
                 'error_unauthorized',
@@ -85,7 +80,8 @@ class ApiException implements Exception {
         return ApiException(
           statusCode: statusCode,
           type: ApiErrorType.forbidden,
-          message: parsedMessage ??
+          message:
+              parsedMessage ??
               AppLocalizations.translateForLocale(
                 languageCode,
                 'error_forbidden',
@@ -96,7 +92,8 @@ class ApiException implements Exception {
         return ApiException(
           statusCode: statusCode,
           type: ApiErrorType.notFound,
-          message: parsedMessage ??
+          message:
+              parsedMessage ??
               AppLocalizations.translateForLocale(
                 languageCode,
                 'error_not_found',
@@ -108,7 +105,8 @@ class ApiException implements Exception {
         return ApiException(
           statusCode: statusCode,
           type: ApiErrorType.validation,
-          message: firstValidation ??
+          message:
+              firstValidation ??
               parsedMessage ??
               AppLocalizations.translateForLocale(
                 languageCode,
@@ -121,7 +119,8 @@ class ApiException implements Exception {
         return ApiException(
           statusCode: statusCode,
           type: ApiErrorType.tooManyRequests,
-          message: parsedMessage ??
+          message:
+              parsedMessage ??
               AppLocalizations.translateForLocale(
                 languageCode,
                 'error_too_many_requests',
@@ -144,7 +143,8 @@ class ApiException implements Exception {
         return ApiException(
           statusCode: statusCode,
           type: ApiErrorType.unknown,
-          message: parsedMessage ??
+          message:
+              parsedMessage ??
               AppLocalizations.translateForLocale(
                 languageCode,
                 'error_unknown',

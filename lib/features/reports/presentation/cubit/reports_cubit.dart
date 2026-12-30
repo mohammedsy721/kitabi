@@ -1,3 +1,5 @@
+// إدارة حالة التقارير والفترة الزمنية
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/config/app_config.dart';
@@ -9,8 +11,6 @@ import '../../data/models/report_models.dart';
 import '../../data/repositories/reports_repository.dart';
 import 'reports_state.dart';
 
-/// Coordinates role-scoped analytics loading and date-range preset/custom
-/// switching across Borrower and Library Owner report views.
 class ReportsCubit extends Cubit<ReportsState> {
   ReportsCubit({
     required ReportsRepository reportsRepository,
@@ -29,7 +29,6 @@ class ReportsCubit extends Cubit<ReportsState> {
 
   ReportDateRange get activeRange => _activeRange;
 
-  /// Loads analytics metrics for [role] over [range] (defaults to active range).
   Future<void> loadReport({
     required UserRole role,
     int? userId,
@@ -72,12 +71,7 @@ class ReportsCubit extends Cubit<ReportsState> {
       );
       if (isClosed || epoch != _sessionEpoch) return;
 
-      emit(
-        ReportsLoaded(
-          summary: summary,
-          activeRange: _activeRange,
-        ),
-      );
+      emit(ReportsLoaded(summary: summary, activeRange: _activeRange));
     } on ApiException catch (error) {
       if (isClosed || epoch != _sessionEpoch) return;
       emit(
@@ -127,9 +121,7 @@ class ReportsCubit extends Cubit<ReportsState> {
     final nextRange = ReportDateRange(
       preset: ReportDatePreset.custom,
       from: normalizedFrom,
-      to: normalizedTo.isBefore(normalizedFrom)
-          ? normalizedFrom
-          : normalizedTo,
+      to: normalizedTo.isBefore(normalizedFrom) ? normalizedFrom : normalizedTo,
     );
     return loadReport(
       role: role,

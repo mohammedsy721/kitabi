@@ -1,3 +1,5 @@
+// زر تبديل لغة التطبيق
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -6,8 +8,6 @@ import '../localization/app_localizations.dart';
 import '../localization/locale_cubit.dart';
 import '../theme/app_colors.dart';
 
-/// Compact animated pill button to switch between Arabic (`AR`) and
-/// English (`EN`) from anywhere in the app.
 class LanguageToggleButton extends StatelessWidget {
   const LanguageToggleButton({super.key});
 

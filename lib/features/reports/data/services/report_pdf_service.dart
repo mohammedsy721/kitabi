@@ -1,3 +1,5 @@
+// خدمة توليد ومشاركة تقرير PDF بالعربية
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
@@ -9,9 +11,6 @@ import '../../../../core/localization/app_localizations.dart';
 import '../../../orders/data/models/order_enums.dart';
 import '../models/report_models.dart';
 
-/// Generates an offline-ready, Arabic-RTL / English-LTR styled PDF summary of
-/// [LibraryReportSummary] using the bundled Cairo TTF fonts and opens the
-/// native share / save sheet via [Printing.sharePdf].
 class ReportPdfService {
   const ReportPdfService();
 
@@ -28,7 +27,6 @@ class ReportPdfService {
   static const _info = PdfColor.fromInt(0xFF2D6586);
   static const _error = PdfColor.fromInt(0xFFA63A32);
 
-  /// Builds the PDF document bytes for [summary].
   Future<Uint8List> buildReportPdf({
     required LibraryReportSummary summary,
     required AppLocalizations l10n,
@@ -56,10 +54,7 @@ class ReportPdfService {
       creator: l10n.appNameDual,
     );
 
-    final pdfTheme = pw.ThemeData.withFont(
-      base: regularFont,
-      bold: boldFont,
-    );
+    final pdfTheme = pw.ThemeData.withFont(base: regularFont, bold: boldFont);
 
     final breakdown = summary.statusBreakdown;
     final breakdownTotal = breakdown.total;
@@ -96,7 +91,6 @@ class ReportPdfService {
           ),
         ),
         build: (context) => [
-          // Header banner
           pw.Container(
             width: double.infinity,
             padding: const pw.EdgeInsets.all(18),
@@ -152,7 +146,6 @@ class ReportPdfService {
           ),
           pw.SizedBox(height: 18),
 
-          // KPI Summary Section
           _sectionTitle(l10n.reportsPdfSummarySection),
           pw.SizedBox(height: 8),
           pw.Row(
@@ -192,7 +185,6 @@ class ReportPdfService {
           ),
           pw.SizedBox(height: 18),
 
-          // Status Breakdown Table
           _sectionTitle(l10n.reportsPdfStatusSection),
           pw.SizedBox(height: 8),
           _styledTable(
@@ -277,7 +269,6 @@ class ReportPdfService {
     return document.save();
   }
 
-  /// Generates the PDF and opens the native share/export sheet.
   Future<void> exportAndShareReport({
     required LibraryReportSummary summary,
     required AppLocalizations l10n,

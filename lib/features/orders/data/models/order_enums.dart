@@ -1,10 +1,11 @@
+// حالات الطلب وحالة وطرق الدفع
+
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 
-/// Lifecycle states of a Kitabi borrowing order.
 enum OrderStatus {
   preparing('preparing'),
   sent('sent'),
@@ -15,7 +16,6 @@ enum OrderStatus {
 
   final String apiValue;
 
-  /// Normal forward progression steps rendered on the 3-step timeline stepper.
   static const List<OrderStatus> progressionSteps = <OrderStatus>[
     OrderStatus.preparing,
     OrderStatus.sent,
@@ -37,7 +37,6 @@ enum OrderStatus {
     }
   }
 
-  /// Zero-based progression index for timeline steppers (`0..2`, `-1` for rejected).
   int get stepIndex => switch (this) {
     OrderStatus.preparing => 0,
     OrderStatus.sent => 1,
@@ -45,7 +44,6 @@ enum OrderStatus {
     OrderStatus.rejected => -1,
   };
 
-  /// Localized display label using the active [AppLocalizations].
   String localizedLabel(AppLocalizations l10n) => switch (this) {
     OrderStatus.preparing => l10n.orderStatusPreparing,
     OrderStatus.sent => l10n.orderStatusSent,
@@ -53,7 +51,6 @@ enum OrderStatus {
     OrderStatus.rejected => l10n.orderStatusRejected,
   };
 
-  /// Resolves the semantic Phosphor icon representing this status.
   IconData get icon => switch (this) {
     OrderStatus.preparing => PhosphorIconsRegular.hourglassMedium,
     OrderStatus.sent => PhosphorIconsRegular.paperPlaneTilt,
@@ -61,7 +58,6 @@ enum OrderStatus {
     OrderStatus.rejected => PhosphorIconsRegular.xCircle,
   };
 
-  /// Theme-driven foreground status color from [KitabiPalette].
   Color statusColor(KitabiPalette palette) => switch (this) {
     OrderStatus.preparing => palette.warning,
     OrderStatus.sent => palette.info,
@@ -69,7 +65,6 @@ enum OrderStatus {
     OrderStatus.rejected => palette.error,
   };
 
-  /// Theme-driven soft badge background color from [KitabiPalette].
   Color statusSoftColor(KitabiPalette palette) => switch (this) {
     OrderStatus.preparing => palette.warningSoft,
     OrderStatus.sent => palette.infoSoft,
@@ -78,7 +73,6 @@ enum OrderStatus {
   };
 }
 
-/// Payment settlement status for a borrowing order.
 enum PaymentStatus {
   unpaid('unpaid'),
   paid('paid');
@@ -111,7 +105,6 @@ enum PaymentStatus {
   };
 }
 
-/// Customer's selected payment method for a borrowing order.
 enum OrderPaymentMethod {
   cashOnDelivery('cash_on_delivery'),
   electronicShamCash('sham_cash'),

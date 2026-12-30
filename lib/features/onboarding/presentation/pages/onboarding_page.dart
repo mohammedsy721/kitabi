@@ -1,3 +1,5 @@
+// شاشة الترحيب بحركة تقليب صفحات الكتاب
+
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
@@ -16,10 +18,6 @@ import '../../../../core/widgets/kitabi_widgets.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../auth/presentation/cubit/auth_state.dart';
 
-/// Serene, classical-library multi-slide onboarding screen for **Kitabi (كتابي)**.
-///
-/// Always stays interactive until the user explicitly taps Skip, Get Started,
-/// or Create Account (never auto-redirects away like a timed splash screen).
 class OnboardingPage extends StatefulWidget {
   const OnboardingPage({super.key});
 
@@ -39,8 +37,6 @@ class _OnboardingPageState extends State<OnboardingPage> {
     Future<void>.microtask(_primeAuthStateQuietly);
   }
 
-  /// Checks auth status silently without forcibly redirecting away from
-  /// onboarding, so the user always finishes onboarding at their own pace.
   Future<void> _primeAuthStateQuietly() async {
     if (!mounted) return;
     final authCubit = context.read<AuthCubit>();
@@ -53,9 +49,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(AppConfig.onboardingCompletedStorageKey, true);
-    } catch (_) {
-      // Ignore storage failures so navigation always proceeds smoothly.
-    }
+    } catch (_) {}
   }
 
   Future<void> _finishOnboarding({bool openRegister = false}) async {
@@ -148,7 +142,6 @@ class _OnboardingPageState extends State<OnboardingPage> {
         body: Stack(
           fit: StackFit.expand,
           children: [
-            // 1. Luminous warm cotton-paper canvas
             DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -164,19 +157,16 @@ class _OnboardingPageState extends State<OnboardingPage> {
               ),
             ),
 
-            // 2. Whisper-quiet warm radial halo behind illustration area
             IgnorePointer(
               child: CustomPaint(
                 painter: _OnboardingBackdropPainter(palette: palette),
               ),
             ),
 
-            // 3. Foreground onboarding experience
             SafeArea(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Top header: brand mark + calm Skip control
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 10, 20, 4),
                     child: Row(
@@ -249,7 +239,6 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     ),
                   ),
 
-                  // Interactive 3D book-page turning stage
                   Expanded(
                     child: _BookPageTurnStage(
                       pageController: _pageController,
@@ -264,7 +253,6 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     ),
                   ),
 
-                  // Bottom dock: indicators + primary CTA + secondary action
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 6, 24, 18),
                     child: Column(
@@ -334,9 +322,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
                                     key: const ValueKey(
                                       'onboarding-register-btn',
                                     ),
-                                    onPressed: () => _finishOnboarding(
-                                      openRegister: true,
-                                    ),
+                                    onPressed: () =>
+                                        _finishOnboarding(openRegister: true),
                                     style: TextButton.styleFrom(
                                       foregroundColor: palette.espressoBrown,
                                       padding: const EdgeInsets.symmetric(
@@ -347,9 +334,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
                                       l10n.onboardingCreateAccount,
                                       style: theme.textTheme.labelLarge
                                           ?.copyWith(
-                                        color: palette.espressoBrown,
-                                        fontWeight: FontWeight.w700,
-                                      ),
+                                            color: palette.espressoBrown,
+                                            fontWeight: FontWeight.w700,
+                                          ),
                                     ),
                                   )
                                 : const SizedBox.shrink(
@@ -387,10 +374,7 @@ class _OnboardingSlideData {
 }
 
 class _OnboardingSlideView extends StatelessWidget {
-  const _OnboardingSlideView({
-    required this.slide,
-    required this.slideIndex,
-  });
+  const _OnboardingSlideView({required this.slide, required this.slideIndex});
 
   final _OnboardingSlideData slide;
   final int slideIndex;
@@ -415,7 +399,6 @@ class _OnboardingSlideView extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // Editorial framed artwork card
               Container(
                 width: illustrationSize,
                 height: illustrationSize,
@@ -443,9 +426,7 @@ class _OnboardingSlideView extends StatelessWidget {
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(21),
                   child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: palette.parchmentCream,
-                    ),
+                    decoration: BoxDecoration(color: palette.parchmentCream),
                     child: Image.asset(
                       slide.imageAsset,
                       key: ValueKey('onboarding-image-$slideIndex'),
@@ -465,7 +446,6 @@ class _OnboardingSlideView extends StatelessWidget {
               ),
               SizedBox(height: isCompact ? 16 : 24),
 
-              // Quiet editorial slide tag
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
@@ -474,18 +454,12 @@ class _OnboardingSlideView extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: palette.softBeige.withValues(alpha: 0.85),
                   borderRadius: BorderRadius.circular(999),
-                  border: Border.all(
-                    color: palette.parchmentBorder,
-                  ),
+                  border: Border.all(color: palette.parchmentBorder),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      slide.icon,
-                      size: 14,
-                      color: palette.espressoBrown,
-                    ),
+                    Icon(slide.icon, size: 14, color: palette.espressoBrown),
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
@@ -503,24 +477,23 @@ class _OnboardingSlideView extends StatelessWidget {
               ),
               SizedBox(height: isCompact ? 10 : 14),
 
-              // Slide Title
               Text(
                 slide.title,
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: (isCompact
-                        ? theme.textTheme.titleLarge
-                        : theme.textTheme.headlineMedium)
-                    ?.copyWith(
-                  color: palette.espressoBrown,
-                  fontWeight: FontWeight.w700,
-                  height: 1.25,
-                ),
+                style:
+                    (isCompact
+                            ? theme.textTheme.titleLarge
+                            : theme.textTheme.headlineMedium)
+                        ?.copyWith(
+                          color: palette.espressoBrown,
+                          fontWeight: FontWeight.w700,
+                          height: 1.25,
+                        ),
               ),
               SizedBox(height: isCompact ? 8 : 11),
 
-              // Delicate honey-gold ornament divider
               SizedBox(
                 width: 96,
                 child: Row(
@@ -570,7 +543,6 @@ class _OnboardingSlideView extends StatelessWidget {
               ),
               SizedBox(height: isCompact ? 8 : 12),
 
-              // Slide Subtitle
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 312),
                 child: Text(
@@ -592,13 +564,6 @@ class _OnboardingSlideView extends StatelessWidget {
   }
 }
 
-/// Interactive 3D book-page turning stage combining native 1:1 finger-tracked
-/// [PageView] gestures with a GPU-composited physical page fold & shadow layer.
-///
-/// - In **Arabic (RTL)** the book spine is on the right edge: pages lift from
-///   the left and fold smoothly rightward around the spine.
-/// - In **English (LTR)** the book spine is on the left edge: pages lift from
-///   the right and fold smoothly leftward around the spine.
 class _BookPageTurnStage extends StatelessWidget {
   const _BookPageTurnStage({
     required this.pageController,
@@ -620,8 +585,6 @@ class _BookPageTurnStage extends StatelessWidget {
     final hingeAlignment = isRtl ? Alignment.centerRight : Alignment.centerLeft;
     final outerAlignment = isRtl ? Alignment.centerLeft : Alignment.centerRight;
 
-    // Cache each slide inside its own RepaintBoundary so turning frames only
-    // composite GPU matrices & lightweight gradients without rebuilding subtrees.
     final cachedPages = List<Widget>.generate(
       slides.length,
       (index) => RepaintBoundary(
@@ -629,10 +592,7 @@ class _BookPageTurnStage extends StatelessWidget {
           palette: palette,
           hingeAlignment: hingeAlignment,
           outerAlignment: outerAlignment,
-          child: _OnboardingSlideView(
-            slide: slides[index],
-            slideIndex: index,
-          ),
+          child: _OnboardingSlideView(slide: slides[index], slideIndex: index),
         ),
       ),
       growable: false,
@@ -641,16 +601,15 @@ class _BookPageTurnStage extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        // 1. Visual 3D book-page fold layer synced continuously to PageController.
         IgnorePointer(
           child: AnimatedBuilder(
             animation: pageController,
             builder: (context, _) {
               final rawPage =
                   pageController.hasClients &&
-                          pageController.position.hasContentDimensions
-                      ? (pageController.page ?? currentPage.toDouble())
-                      : currentPage.toDouble();
+                      pageController.position.hasContentDimensions
+                  ? (pageController.page ?? currentPage.toDouble())
+                  : currentPage.toDouble();
               final clampedPage = rawPage.clamp(
                 0.0,
                 (slides.length - 1).toDouble(),
@@ -666,23 +625,19 @@ class _BookPageTurnStage extends StatelessWidget {
                 return cachedPages[nextIndex];
               }
 
-              // Smooth sweeping cast shadow projected onto the uncovered page
-              // beneath the lifting leaf.
               final revealCurve = Curves.easeOutCubic.transform(t);
               final nextScale = lerpDouble(0.978, 1.0, revealCurve)!;
               final castShadowAlpha = (0.24 * (1.0 - t)).clamp(0.0, 0.25);
               final shadowEdgeStop = (1.0 - t * 0.85).clamp(0.12, 0.98);
 
-              // Top leaf folds physically around the binding spine (0° -> 90°).
               final turnAngle = (isRtl ? -1.0 : 1.0) * t * (math.pi * 0.50);
               final foldMatrix = Matrix4.identity()
                 ..setEntry(3, 2, 0.00115)
                 ..rotateY(turnAngle);
 
-              // Subtle paper lighting: warm sunlit sheen mid-arc, spine groove
-              // shadow near the binding, and soft fade right as leaf goes edge-on.
-              final sheetOpacity =
-                  t <= 0.86 ? 1.0 : ((1.0 - t) / 0.14).clamp(0.0, 1.0);
+              final sheetOpacity = t <= 0.86
+                  ? 1.0
+                  : ((1.0 - t) / 0.14).clamp(0.0, 1.0);
               final arcSin = math.sin(t * math.pi);
               final sheenAlpha = (0.11 * arcSin).clamp(0.0, 0.12);
               final innerShadowAlpha = (0.18 * t).clamp(0.0, 0.20);
@@ -690,7 +645,6 @@ class _BookPageTurnStage extends StatelessWidget {
               return Stack(
                 fit: StackFit.expand,
                 children: [
-                  // Bottom layer: next page resting flat & gently unveiled.
                   Transform.scale(
                     scale: nextScale,
                     alignment: hingeAlignment,
@@ -724,7 +678,6 @@ class _BookPageTurnStage extends StatelessWidget {
                     ),
                   ),
 
-                  // Top layer: current page lifting & folding smoothly around spine.
                   Opacity(
                     opacity: sheetOpacity,
                     child: Transform(
@@ -770,8 +723,6 @@ class _BookPageTurnStage extends StatelessWidget {
           ),
         ),
 
-        // 2. Native transparent PageView driving continuous 1:1 touch drag,
-        //    RTL/LTR swipe direction, and smooth fling physics.
         PageView.builder(
           key: const ValueKey('onboarding-page-view'),
           controller: pageController,
@@ -785,8 +736,6 @@ class _BookPageTurnStage extends StatelessWidget {
   }
 }
 
-/// Gives each onboarding slide a subtle tactile warm-parchment leaf surface
-/// with a faint spine shadow so the turning sheet reads physically like paper.
 class _BookLeafSurface extends StatelessWidget {
   const _BookLeafSurface({
     required this.palette,
@@ -819,7 +768,7 @@ class _BookLeafSurface extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           child,
-          // Subtle inner binding crease along the book spine edge.
+
           IgnorePointer(
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -850,14 +799,17 @@ class _OnboardingBackdropPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width * 0.5, size.height * 0.34);
     final haloPaint = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          palette.honeyGoldLight.withValues(alpha: 0.22),
-          palette.honeyGoldSoft.withValues(alpha: 0.12),
-          Colors.transparent,
-        ],
-        stops: const [0.0, 0.5, 1.0],
-      ).createShader(Rect.fromCircle(center: center, radius: size.width * 0.72));
+      ..shader =
+          RadialGradient(
+            colors: [
+              palette.honeyGoldLight.withValues(alpha: 0.22),
+              palette.honeyGoldSoft.withValues(alpha: 0.12),
+              Colors.transparent,
+            ],
+            stops: const [0.0, 0.5, 1.0],
+          ).createShader(
+            Rect.fromCircle(center: center, radius: size.width * 0.72),
+          );
     canvas.drawCircle(center, size.width * 0.72, haloPaint);
   }
 

@@ -1,3 +1,5 @@
+// إدارة الإشعارات وفحص مواعيد الإرجاع
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/config/app_config.dart';
@@ -9,8 +11,6 @@ import '../../data/models/notification_model.dart';
 import '../../data/repositories/notifications_repository.dart';
 import 'notifications_state.dart';
 
-/// Manages role-scoped notifications, return-deadline scanning, unread badge
-/// counts, in-app alert banners, and mark-as-read state.
 class NotificationsCubit extends Cubit<NotificationsState> {
   NotificationsCubit({
     required NotificationsRepository notificationsRepository,
@@ -27,8 +27,6 @@ class NotificationsCubit extends Cubit<NotificationsState> {
 
   int get unreadCount => state.unreadCount;
 
-  /// Fetches notifications for [role] and optionally surfaces an in-app banner
-  /// for the top urgent unread reminder.
   Future<void> loadNotifications({
     required UserRole role,
     int? userId,
@@ -41,9 +39,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     if (preserveExisting && state is NotificationsLoaded) {
       emit((state as NotificationsLoaded).copyWith(isRefreshing: true));
     } else {
-      emit(
-        NotificationsLoading(notifications: previous, filter: _filter),
-      );
+      emit(NotificationsLoading(notifications: previous, filter: _filter));
     }
 
     try {
@@ -89,22 +85,11 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     }
   }
 
-  /// Refreshes notifications without blanking visible tiles.
-  Future<void> refreshNotifications({
-    required UserRole role,
-    int? userId,
-  }) => loadNotifications(
-    role: role,
-    userId: userId,
-    preserveExisting: true,
-  );
+  Future<void> refreshNotifications({required UserRole role, int? userId}) =>
+      loadNotifications(role: role, userId: userId, preserveExisting: true);
 
-  /// Scans active return deadlines or incoming alerts on demand and triggers
-  /// [InAppNotificationBanner] when an unread alert exists.
-  Future<void> checkDeadlines({
-    required UserRole role,
-    int? userId,
-  }) async {
+  // فحص مواعيد إرجاع الكتب على الخادم وعرض أهم تنبيه
+  Future<void> checkDeadlines({required UserRole role, int? userId}) async {
     final epoch = _sessionEpoch;
     final previous = state.notifications;
 
@@ -164,7 +149,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     }
   }
 
-  /// Marks a single notification [id] as read.
+  // تحديث حالة القراءة فوراً مع التراجع عند فشل الاتصال
   Future<void> markAsRead(String id) async {
     final epoch = _sessionEpoch;
     final currentList = state.notifications;
@@ -197,7 +182,6 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     }
   }
 
-  /// Marks all notifications for [role] as read.
   Future<void> markAllAsRead({required UserRole role}) async {
     final epoch = _sessionEpoch;
     final currentList = state.notifications;
@@ -257,12 +241,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     final current = state;
     if (current is NotificationsLoaded &&
         (current.actionError != null || current.actionSuccess != null)) {
-      emit(
-        current.copyWith(
-          clearActionError: true,
-          clearActionSuccess: true,
-        ),
-      );
+      emit(current.copyWith(clearActionError: true, clearActionSuccess: true));
     }
   }
 

@@ -1,18 +1,12 @@
+// نماذج بيانات التقارير والمخططات
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../../core/utils/json_parsers.dart';
 
-/// Quick range presets for [ReportsScreen].
-enum ReportDatePreset {
-  last7Days,
-  last30Days,
-  last3Months,
-  thisYear,
-  custom,
-}
+enum ReportDatePreset { last7Days, last30Days, last3Months, thisYear, custom }
 
-/// Selected inclusive `[from, to]` date window for analytics queries.
 class ReportDateRange extends Equatable {
   const ReportDateRange({
     required this.preset,
@@ -39,11 +33,7 @@ class ReportDateRange extends Equatable {
       ReportDatePreset.custom => today.subtract(const Duration(days: 29)),
     };
 
-    return ReportDateRange(
-      preset: preset,
-      from: start,
-      to: today,
-    );
+    return ReportDateRange(preset: preset, from: start, to: today);
   }
 
   int get spanDays => to.difference(from).inDays + 1;
@@ -60,7 +50,6 @@ class ReportDateRange extends Equatable {
   List<Object?> get props => [preset, from, to];
 }
 
-/// Single time bucket in the Orders vs. Borrowed Books grouped bar chart.
 class TimeSeriesPoint extends Equatable {
   const TimeSeriesPoint({
     required this.label,
@@ -92,7 +81,6 @@ class TimeSeriesPoint extends Equatable {
   List<Object?> get props => [label, ordersCount, borrowedBooksCount];
 }
 
-/// Counts of orders by lifecycle status inside the selected window.
 class StatusBreakdown extends Equatable {
   const StatusBreakdown({
     this.preparing = 0,
@@ -128,7 +116,6 @@ class StatusBreakdown extends Equatable {
   List<Object?> get props => [preparing, sent, received, rejected];
 }
 
-/// Borrowed volume statistics for a single book category.
 class CategoryBorrowStat extends Equatable {
   const CategoryBorrowStat({
     required this.categoryId,
@@ -182,7 +169,6 @@ class CategoryBorrowStat extends Equatable {
   ];
 }
 
-/// Complete role-scoped analytics summary rendered by [ReportsScreen].
 class LibraryReportSummary extends Equatable {
   const LibraryReportSummary({
     required this.fromDate,
@@ -241,9 +227,7 @@ class LibraryReportSummary extends Equatable {
     final parsedFrom = JsonParsers.parseDateTime(
       json['from_date'] ?? json['from'],
     );
-    final parsedTo = JsonParsers.parseDateTime(
-      json['to_date'] ?? json['to'],
-    );
+    final parsedTo = JsonParsers.parseDateTime(json['to_date'] ?? json['to']);
 
     return LibraryReportSummary(
       fromDate: parsedFrom,

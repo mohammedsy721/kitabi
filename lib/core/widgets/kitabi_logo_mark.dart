@@ -1,16 +1,11 @@
+// شعار تطبيق كتابي
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Bespoke embossed open-book & honey-gold crest emblem for Kitabi (كتابي).
-///
-/// Uses theme colors strictly via `Theme.of(context)` and [KitabiPalette].
 class KitabiLogoMark extends StatelessWidget {
-  const KitabiLogoMark({
-    super.key,
-    this.size = 96,
-    this.showEmblemRing = true,
-  });
+  const KitabiLogoMark({super.key, this.size = 96, this.showEmblemRing = true});
 
   final double size;
   final bool showEmblemRing;
@@ -28,10 +23,7 @@ class KitabiLogoMark extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  palette.warmIvory,
-                  palette.softBeige,
-                ],
+                colors: [palette.warmIvory, palette.softBeige],
               ),
               border: Border.all(
                 color: palette.honeyGold.withValues(alpha: 0.72),
@@ -80,7 +72,6 @@ class _KitabiBookCrestPainter extends CustomPainter {
     final h = size.height;
     final centerX = w / 2;
 
-    // Outer subtle warm gold arc framing the open book.
     final arcPaint = Paint()
       ..color = accentColor
       ..style = PaintingStyle.stroke
@@ -94,7 +85,6 @@ class _KitabiBookCrestPainter extends CustomPainter {
     canvas.drawArc(arcRect, 0.35, 2.44, false, arcPaint);
     canvas.drawArc(arcRect, -2.79, 2.44, false, arcPaint);
 
-    // Open book cover base.
     final spineStroke = Paint()
       ..color = primaryColor
       ..style = PaintingStyle.stroke
@@ -129,7 +119,6 @@ class _KitabiBookCrestPainter extends CustomPainter {
     canvas.drawPath(leftPage, spineStroke);
     canvas.drawPath(rightPage, spineStroke);
 
-    // Center bookmark ribbon in honey gold.
     final bookmarkPaint = Paint()
       ..color = accentColor
       ..style = PaintingStyle.fill;
@@ -142,7 +131,6 @@ class _KitabiBookCrestPainter extends CustomPainter {
       ..close();
     canvas.drawPath(bookmark, bookmarkPaint);
 
-    // Subtle page ink lines on left & right pages.
     final linePaint = Paint()
       ..color = primaryColor.withValues(alpha: 0.45)
       ..style = PaintingStyle.stroke

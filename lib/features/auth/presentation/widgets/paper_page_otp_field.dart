@@ -1,3 +1,5 @@
+// حقل إدخال رمز OTP على شكل صفحات ورقية
+
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
@@ -6,9 +8,6 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_colors.dart';
 
-/// Normalizes Arabic-Indic (`٠-٩`) and Eastern Arabic (`۰-۹`) digits into
-/// ASCII (`0-9`) so OTP codes and phone numbers work seamlessly regardless of
-/// keyboard locale.
 String normalizeOtpDigits(String raw) {
   const arabicIndic = '٠١٢٣٤٥٦٧٨٩';
   const easternArabic = '۰۱۲۳۴۵۶۷۸۹';
@@ -30,12 +29,6 @@ String normalizeOtpDigits(String raw) {
   return buffer.toString();
 }
 
-/// Artisanal 6-digit OTP field where every digit sits on its own miniature
-/// folded book-page sheet (echoing Kitabi's [PageSheetNavIcon] visual craft).
-///
-/// Backed by a single native [TextField] so SMS One-Time-Code autofill,
-/// clipboard pasting of full 6-digit codes, backspace, and RTL/LTR ordering
-/// work reliably across Android, iOS, and tests.
 class PaperPageOtpField extends StatefulWidget {
   const PaperPageOtpField({
     super.key,
@@ -104,7 +97,6 @@ class _PaperPageOtpFieldState extends State<PaperPageOtpField>
           final activeIndex = code.length.clamp(0, 5);
           final hasFocus = widget.focusNode.hasFocus;
 
-          // Damped sinusoidal shake on error edge.
           final shakeT = _shakeController.value;
           final shakeOffset =
               math.sin(shakeT * math.pi * 5) * (1.0 - shakeT) * 6.5;
@@ -144,8 +136,6 @@ class _PaperPageOtpFieldState extends State<PaperPageOtpField>
                     ),
                   ),
 
-                  // Transparent native TextField enabling keyboard, paste,
-                  // SMS One-Time-Code autofill, and test entry.
                   Opacity(
                     opacity: 0.0,
                     child: TextField(
@@ -212,9 +202,7 @@ class _SinglePaperPageCell extends StatelessWidget {
       curve: Curves.easeOutCubic,
       builder: (context, progress, _) {
         final t = progress.clamp(0.0, 1.0);
-        final liftY = isVerified
-            ? -3.5 * t
-            : (isActive ? -3.0 * t : -1.0 * t);
+        final liftY = isVerified ? -3.5 * t : (isActive ? -3.0 * t : -1.0 * t);
         final scale = isVerified
             ? 1.0 + 0.04 * t
             : (isActive ? 1.0 + 0.035 * t : 1.0);
@@ -249,7 +237,7 @@ class _SinglePaperPageCell extends StatelessWidget {
                         ),
                       ),
                     ),
-                    // Ink-stamped digit or calm writing caret
+
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: AnimatedSwitcher(
@@ -346,7 +334,6 @@ class _OtpPaperPagePainter extends CustomPainter {
       bottomLift: bottomLift,
     );
 
-    // 1. Subtle stacked back-page peeking behind the main sheet.
     canvas.save();
     final center = Offset((left + right) / 2, (top + bottom) / 2);
     canvas.translate(
@@ -396,7 +383,6 @@ class _OtpPaperPagePainter extends CustomPainter {
     );
     canvas.restore();
 
-    // 2. Soft parchment elevation shadow under the front sheet.
     canvas.save();
     canvas.translate(0, lerpDouble(1.1, 2.4, t)!);
     final shadowColor = isVerified
@@ -417,7 +403,6 @@ class _OtpPaperPagePainter extends CustomPainter {
     );
     canvas.restore();
 
-    // 3. Main parchment sheet warm gradient fill.
     final pageRect = Rect.fromLTRB(left, top, right, bottom);
     final Color bottomGradColor = isVerified
         ? palette.successSoft
@@ -438,7 +423,6 @@ class _OtpPaperPagePainter extends CustomPainter {
         ).createShader(pageRect),
     );
 
-    // 4. Delicate notebook/book spine margin & faint horizontal ruled lines.
     final ruleColor = isVerified
         ? palette.success.withValues(alpha: 0.18)
         : (hasError
@@ -454,14 +438,12 @@ class _OtpPaperPagePainter extends CustomPainter {
       ..strokeWidth = 0.7
       ..strokeCap = StrokeCap.round;
 
-    // Left vertical spine margin line
     canvas.drawLine(
       Offset(left + pw * 0.14, top + ph * 0.16),
       Offset(left + pw * 0.14, bottom - ph * 0.14),
       rulePaint,
     );
 
-    // Subtle ruled lines across the sheet
     final lineLeft = left + pw * 0.20;
     final lineRight = right - pw * 0.16;
     canvas.drawLine(
@@ -478,7 +460,6 @@ class _OtpPaperPagePainter extends CustomPainter {
             : ruleColor,
     );
 
-    // 5. Crisp sheet outline.
     final Color borderColor = isVerified
         ? palette.success
         : (hasError
@@ -497,7 +478,6 @@ class _OtpPaperPagePainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round,
     );
 
-    // 6. Cast shadow directly beneath the folded dog-ear flap.
     final foldShadowPath = Path()
       ..moveTo(right - foldSize, top + foldSize)
       ..lineTo(right, top + foldSize)
@@ -512,7 +492,6 @@ class _OtpPaperPagePainter extends CustomPainter {
         ),
     );
 
-    // 7. Folded dog-ear triangular flap.
     final foldRadius = foldSize * 0.22;
     final foldPath = Path()
       ..moveTo(right - foldSize, top)
@@ -526,17 +505,9 @@ class _OtpPaperPagePainter extends CustomPainter {
       ..lineTo(right, top + foldSize)
       ..close();
 
-    final foldRect = Rect.fromLTWH(
-      right - foldSize,
-      top,
-      foldSize,
-      foldSize,
-    );
+    final foldRect = Rect.fromLTWH(right - foldSize, top, foldSize, foldSize);
     final List<Color> foldColors = isVerified
-        ? <Color>[
-            palette.successSoft,
-            palette.success.withValues(alpha: 0.55),
-          ]
+        ? <Color>[palette.successSoft, palette.success.withValues(alpha: 0.55)]
         : (hasError
               ? <Color>[
                   palette.errorSoft,
@@ -565,7 +536,6 @@ class _OtpPaperPagePainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round,
     );
 
-    // 8. Miniature bookmark ribbon unfurling at top-left when active or verified.
     final bookmarkProgress = isVerified ? t : (isActive ? t : 0.0);
     if (bookmarkProgress > 0.04) {
       final bx = left + pw * 0.27;
